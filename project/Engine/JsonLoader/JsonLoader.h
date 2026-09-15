@@ -20,7 +20,7 @@ struct Children
 	std::string	file_name;
 };
 
-struct TrapData
+struct MoveObjectData
 {
 	bool move;
 
@@ -42,7 +42,7 @@ struct JsonData
 	std::string name;
 
 	Transform transform;
-	TrapData trap;
+	MoveObjectData moveObject;
 
 	std::string	file_name;
 
@@ -56,41 +56,11 @@ struct LevelData
 	std::unordered_map<std::string, JsonData> datas;
 };
 
-struct HotReload
-{
-	std::string directoryPath;
-	std::string filename;
-
-	std::string fullpath;
-
-	FILETIME& lastWriteTime;
-};
-
 class JsonLoader
 {
-private:
-	// シングルトンパターンを適用
-	static JsonLoader* instance;
-
-	// コンストラクタ、デストラクタの隠蔽
-	JsonLoader() = default;
-	~JsonLoader() = default;
-	// コピーコンストラクタ、コピー代入演算子の封印
-	JsonLoader(JsonLoader&) = delete;
-	JsonLoader& operator=(JsonLoader&) = delete;
-
 public:
-	/// <summary>
-	/// インスタンスの取得
-	/// </summary>
-	/// <returns></returns>
-	static JsonLoader* GetInstance();
-
-	/// <summary>
-	/// 終了処理
-	/// </summary>
-	void Finalize();
-
+	JsonLoader();
+    ~JsonLoader();
 	/// <summary>
 	/// 初期化
 	/// </summary>
@@ -115,8 +85,6 @@ public:
 	/// <param name="jsonName">保存するJson名</param>
 	/// <param name="Overwrite">上書きするか</param>
 	void LoadJson(const std::string& path, const std::string& jsonName, const bool Overwrite = false);
-
-	void SerchTransformFunctional(const std::string& jsonName, const std::string file_name, std::function<void(Transform transform)> function);
 
 	const std::vector<JsonData> GetJsonData(const std::string& jsonName, const std::string file_name);
 
