@@ -147,7 +147,11 @@ void GameScene::Draw() {
     context.engine.graphics.object3DBase.ShaderDraw();
 
     m_pStage->DrawObject3d();
-    //m_pPlayer->Draw();
+
+    context.engine.graphics.object3DBase.ClearDepth();
+    context.engine.graphics.object3DBase.ShaderDraw();
+
+    m_pPlayer->Draw();
 
     context.engine.graphics.render2DBase.ShaderDraw();
 
