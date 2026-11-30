@@ -273,6 +273,10 @@ void Object3dBase::CreateCSPipeLineState() {
 	hr = m_pDirectXBase->GetDevice()->CreateComputePipelineState(&computePipelineStateDesc, IID_PPV_ARGS(&computePipelineState));
 }
 
+void Object3dBase::ClearDepth() {
+	m_pDirectXBase->ClearDepth();
+}
+
 void Object3dBase::ShaderDraw() {
 	// RootSignatureを設定。PSOに設定しているけど別途設定が必要
 	m_pDirectXBase->GetCommandList()->SetGraphicsRootSignature(rootSignature.Get());

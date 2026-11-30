@@ -60,6 +60,8 @@ public:
 	Microsoft::WRL::ComPtr<ID3D12Device> GetDevice() const { return device.Get(); }
 	Microsoft::WRL::ComPtr<ID3D12GraphicsCommandList> GetCommandList() const { return commandList.Get(); }
 
+	void ClearDepth();
+
 	/// <summary>
 	/// ディスクリプターヒープの作成関数
 	/// </summary>

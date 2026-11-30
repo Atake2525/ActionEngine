@@ -4,11 +4,10 @@
 
 void JumpState::Enter(Player& player) {
     player.JumpStart();
-    
 }
 
 void JumpState::Update(Player& player) {
-    player.HorizontalMove(player.m_airSpeed, player.m_airAccelerationTime, player.m_airDecelerationTime);
+    player.HorizontalMove(player.m_airSpeed, player.m_airAccelerationTime);
     return;
 }
 

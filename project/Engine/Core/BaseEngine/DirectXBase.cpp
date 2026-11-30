@@ -200,6 +200,12 @@ void DirectXBase::Initialize(WinApp& winApp) {
 
 }
 
+void DirectXBase::ClearDepth() {
+    // 深度のみをクリアする
+    D3D12_CPU_DESCRIPTOR_HANDLE dsvHandle = dsvDescriptorHeap->GetCPUDescriptorHandleForHeapStart();
+    commandList->ClearDepthStencilView(dsvHandle, D3D12_CLEAR_FLAG_DEPTH, 1.0f, 0, 0, nullptr);
+}
+
 D3D12_CPU_DESCRIPTOR_HANDLE DirectXBase::CreateOffScreenRenderTargetView(Microsoft::WRL::ComPtr<ID3D12Resource> resource) {
 
     device->CreateRenderTargetView(resource.Get(), &rtvDesc, GetCPUDescriptorHandle(rtvDescriptorHeap, device->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_RTV), 2));
