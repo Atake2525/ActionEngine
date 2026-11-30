@@ -1,29 +1,26 @@
-#include "Grayscale.PS.hlsl"
+#include "Fullscreen.hlsli"
+#pragma once
 
 struct Vignette
 {
     int enableVignette;
-    float intensity; //!< ‹P“x
+    float intensity; // è¼åº¦
     float scale;
 };
 ConstantBuffer<Vignette> gVigentte : register(b1);
 
-PixelShaderOutput ShadingVignetting(VertexShaderOutput input)
+PixelShaderOutput ShadingVignette(VertexShaderOutput input, PixelShaderOutput output)
 {
-    PixelShaderOutput output;
-    output = ShadingGrayscale(input); 
-    //output.color = gTexture.Sample(gSampler, input.texcoord);
-    
     if (gVigentte.enableVignette)
     {
-         // üˆÍ‚ğ0‚ÉA’†S‚É‚È‚é‚Ù‚Ç–¾‚é‚­‚È‚é—l‚ÉŒvZ‚Å’²®
+         // å‘¨å›²ã‚’0ã«ã€ä¸­å¿ƒã«ãªã‚‹ã»ã©æ˜ã‚‹ããªã‚‹æ§˜ã«è¨ˆç®—ã§èª¿æ•´
         float2 correct = input.texcoord * (1.0f - input.texcoord.yx * 1.0f);
-        // correct‚¾‚¯‚ÅŒvZ‚·‚é‚Æ’†S‚ÌÅ‘å’l‚ª0.0625‚ÅˆÃ‚·‚¬‚é‚Ì‚Åscale‚Å’²®B‚±‚Ì—á‚Å‚Í16”{‚µ‚Ä‚P‚É‚µ‚Ä‚¢‚é
+        // correctã ã‘ã§è¨ˆç®—ã™ã‚‹ã¨ä¸­å¿ƒã®æœ€å¤§å€¤ãŒ0.0625ã§æš—ã™ãã‚‹ã®ã§scaleã§èª¿æ•´ã€‚ã“ã®ä¾‹ã§ã¯16å€ã—ã¦ï¼‘ã«ã—ã¦ã„ã‚‹
         float vignette = correct.x * correct.y * gVigentte.intensity;
-        // ‚Æ‚è‚ ‚¦‚¸0.8æ‚Å‚»‚ê‚Á‚Û‚­‚µ‚Ä‚İ‚½
+        // ã¨ã‚Šã‚ãˆãš0.8ä¹—ã§ãã‚Œã£ã½ãã—ã¦ã¿ãŸ
         vignette = saturate(pow(vignette, gVigentte.scale));
-        // ŒW”‚Æ‚µ‚ÄæZ
-        output.color.rgb *= vignette;
+        // ä¿‚æ•°ã¨ã—ã¦ä¹—ç®—
+        output.color.rgb = vignette;
     }
     
     return output;

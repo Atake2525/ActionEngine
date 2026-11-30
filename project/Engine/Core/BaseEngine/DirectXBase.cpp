@@ -6,6 +6,7 @@
 #include "TextureManager.h"
 #include "SrvManager.h"
 #include "OffScreenRendering.h"
+#include "ShaderSourceLoader.h"
 
 #pragma comment(lib, "d3d12.lib")
 #pragma comment(lib, "dxgi.lib")
@@ -402,8 +403,10 @@ void DirectXBase::CreateDXCCompiler() {
     assert(SUCCEEDED(hr));
 
     // 現時点でincludeはしないが、includeに対応するために設定を行っておく
-    hr = dxcUtils->CreateDefaultIncludeHandler(&includeHandler);
-    assert(SUCCEEDED(hr));
+   /* hr = dxcUtils->CreateDefaultIncludeHandler(&includeHandler);
+    assert(SUCCEEDED(hr));*/
+    includeHandler = Microsoft::WRL::Make<ShaderSource::Utf8IncludeHandler>(dxcUtils.Get());
+    assert(includeHandler != nullptr);
 }
 
 void DirectXBase::CreateSwapChain() {

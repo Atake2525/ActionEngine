@@ -4,6 +4,7 @@
 #include "Vector2.h"
 #include "Vector4.h"
 #include "Vector3.h"
+#include "Matrix4x4.h"
 #include <stdint.h>
 #pragma once
 
@@ -40,6 +41,19 @@ struct Dissolve
 	Vector3 edgeColor;
 	float threshold;
 	//float edgerange;
+};
+
+struct alignas(16) MotionBlur // サイズを16バイトの倍率に合わせる
+{
+	Matrix4x4 inverseViewProjection();
+	Matrix4x4 previousViewProjection();
+
+	Vector2 inverseSize();
+	float exposureScale = 0.5f; // 何フレーム分の移動をぼかすか
+	float strength = 1.0f; // 元画像との混合率 0 ~ 1
+
+	uint32_t sampleCount = 12;
+	float maxBlurPixels = 24.0f;
 };
 
 class DirectXBase;
@@ -107,7 +121,7 @@ private:
 	D3D12_STATIC_SAMPLER_DESC staticSamplers[1] = {};
 	// Resource作る度に配列を増やしす
 	// RootParameter作成、PixelShaderのMatrixShaderのTransform
-	D3D12_ROOT_PARAMETER rootParameters[7] = {};
+	D3D12_ROOT_PARAMETER rootParameters[8] = {};
 	// シリアライズしてバイナリにする
 	Microsoft::WRL::ComPtr<ID3DBlob> signatureBlob = nullptr;
 	Microsoft::WRL::ComPtr<ID3DBlob> errorBlob = nullptr;
@@ -150,8 +164,8 @@ private:
 	BoxFilter* boxFilter = nullptr;
 	Microsoft::WRL::ComPtr<ID3D12Resource> boxFilterResource;
 
-	/*GaussianFilter* gaussianFilter = nullptr;
-	Microsoft::WRL::ComPtr<ID3D12Resource> gaussianFilterResource;*/
+	GaussianFilter* gaussianFilter = nullptr;
+	Microsoft::WRL::ComPtr<ID3D12Resource> gaussianFilterResource;
 
     Dissolve* dissolve = nullptr;
     Microsoft::WRL::ComPtr<ID3D12Resource> dissolveResource;

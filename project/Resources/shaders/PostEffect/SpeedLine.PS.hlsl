@@ -60,10 +60,9 @@ float SpeedLineAlpha(float2 uv)
     return saturate(lineValue * radialMask * edgeMask * flowMask * gSpeedLine.intensity * gSpeedLine.color.a);
 }
 
-PixelShaderOutput main(VertexShaderOutput input)
+PixelShaderOutput ShadingSpeedLine(VertexShaderOutput input)
 {
     PixelShaderOutput output;
-    output = ShadingDissolve(input);
 
     float alpha = SpeedLineAlpha(input.texcoord);
     output.color.rgb = lerp(output.color.rgb, output.color.rgb + gSpeedLine.color.rgb, alpha);
