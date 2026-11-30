@@ -7,6 +7,7 @@
 #include "GameTime.h"
 #include "CollisionManager.h"
 #include <algorithm>
+#include <cmath>
 #include "EasingUtility.h"
 #include <thread>
 #include "SettingManager.h"
@@ -19,14 +20,20 @@
 #include "WallRunState.h"
 #include "WallJumpState.h"
 #include "AirControlState.h"
+#include "PlayerActionResolver.h"
+#include "PlayerMovementCalculator.h"
 #include "EngineContext.h"
 
 
 using namespace std;
 
+namespace
+{
+    constexpr char kWalkSoundPath[] = "Resources/sound/walk_sound.wav";
+    constexpr char kWalkSoundName[] = "walk_sound";
+    constexpr float kPi = 3.14159265358979323846f;
+}
 
-// 斜め移動の速度補間
-constexpr float INV_SQRT2 = 0.70710678f; // 1 / sqrt(2)
 
 Player::~Player()
 {
@@ -38,7 +45,9 @@ Player::~Player()
 
 void Player::Initialize(Camera* camera, const std::string& jsonName)
 {
-    AppContext& ctx = *m_pContext;
+    AppContext& context = *m_pContext;
+    context.engine.assets.audio.LoadWave(kWalkSoundPath, kWalkSoundName);
+
     // カメラのセット
     m_pCamera = camera;
     // カメラの初期設定
@@ -46,32 +55,38 @@ void Player::Initialize(Camera* camera, const std::string& jsonName)
     m_fov = m_fovDefault;
     m_fovBefore = m_fov;
     m_fovAfter = m_fovDefault;
+    m_orbitCameraParam.distance = 1.7f;
 
     // JsonDataからステージ情報を取得してプレイヤーの初期位置とゴールの位置を設定する処理
-    if (ctx.engine.assets.json.CheckJsonLoaded(jsonName))
+    if (context.engine.assets.json.CheckJsonLoaded(jsonName))
     {
         // スタート地点の取得
-        vector<JsonData> data = ctx.engine.assets.json.GetJsonData(jsonName, "startpoint");
+        vector<JsonData> data = context.engine.assets.json.GetJsonData(jsonName, "startpoint");
         // スタート地点が設定されていない又はjsonが読み込めなかった場合はデフォルト位置を使用
         if (!data.empty())
         {
             m_transform = data[0].transform;
-            m_firstTransform = data[0].transform;
         }
     }
 
-    Model* model = ctx.engine.assets.models.LoadModel("Resources/Model/obj/Player", "PlayerCollision.obj", false);
+    Model* model = context.engine.assets.models.LoadModel("Resources/Model/obj/Player", "PlayerCollision.obj", false);
     // プレイヤーモデルの初期化
-    m_pModel = ctx.game.object3dFactory.Create();
+    m_pModel = context.game.object3dFactory.Create();
     m_pModel->SetModel(model);
     m_pModel->SetTransform(m_transform);
     //m_pModel->CreateCapsule();
-
-    model = ctx.engine.assets.models.LoadModel("Resources/Model/gltf/char", "noHeadIdle.gltf", true);
-    m_pDrawModel = ctx.game.object3dFactory.Create();
+    
+    std::string modelDirectoryPath = "Resources/Model/gltf/char";
+    model = context.engine.assets.models.LoadModel(modelDirectoryPath, "Idle.gltf", true);
+    model->AddAnimation(modelDirectoryPath, "dash.gltf", "run");
+    model->AddAnimation(modelDirectoryPath, "crouch.gltf", "crouch");
+    model->AddAnimation(modelDirectoryPath, "jump.gltf", "jump");
+    model->AddAnimation(modelDirectoryPath, "fall.gltf", "fall");
+    model->AddAnimation(modelDirectoryPath, "sneak.gltf", "sneak");
+    m_pDrawModel = context.game.object3dFactory.Create();
     m_pDrawModel->SetModel(model);
     // 初期モデル以外の移動アニメーションも起動時にまとめて読み込んでおく。
-   /* m_pDrawModel->AddAnimationsThreaded("Resources/Model/gltf/char", {
+    /*m_pDrawModel->AddAnimationsThreaded("Resources/Model/gltf/char", {
         "sneak.gltf",
         "walk.gltf",
         "walk_back.gltf",
@@ -84,13 +99,13 @@ void Player::Initialize(Camera* camera, const std::string& jsonName)
     m_playerAABB = m_pModel->GetAABB();
     m_playerAABB += m_transform.position;
     m_playerHeight = AABB::GetSize(m_playerAABB).y;
-    ctx.world.collision.AddCollisionTarget(m_playerAABB, "Player");
+    context.world.collision.AddCollisionTarget(m_playerAABB, "Player");
 
     // カメラの高さをモデルの高さに合わせて調整 (ちょっとだけ低くする)
     m_cameraBaseTransform.position.y = m_playerAABB.max.y - m_transform.position.y - AABB::GetSize(m_playerAABB).y * m_eyeHeight;
 
     // コントロールモードの初期設定
-    if (ctx.engine.platform.input.IsConnectedController())
+    if (context.engine.platform.input.IsConnectedController())
     {
         m_controlMode = ControlMode::Gamepad;
     }
@@ -99,7 +114,7 @@ void Player::Initialize(Camera* camera, const std::string& jsonName)
         m_controlMode = ControlMode::KeyboardMouse;
     }
 
-    m_pInput = &ctx.engine.platform.input;
+    m_pInput = &context.engine.platform.input;
 
     // デバッグ用の初期設定
 #ifndef NDEBUG
@@ -115,35 +130,55 @@ void Player::Initialize(Camera* camera, const std::string& jsonName)
 
 void Player::Update()
 {
-    m_transform = m_pModel->GetTransform();
-    m_playerAABB = m_pModel->GetAABB();
+    if (!m_IsFreeze)
+    {
+        m_transform = m_pModel->GetTransform();
+        m_playerAABB = m_pModel->GetAABB();
 
-    m_delta = m_pContext->engine.platform.time.GetDeltaTime();
+        m_delta = m_pContext->engine.platform.time.GetDeltaTime();
+        m_actualHorizontalSpeed = 0.0f;
 
-    m_fov = m_pCamera->GetfovY();
+        m_fov = m_pCamera->GetfovY();
 
 #ifndef NDEBUG
 
-    if (m_pInput->TriggerKey(DIK_F3))
-    {
-        m_debugMode = !m_debugMode;
-    }
-    if (m_debugMode)
-    {
-        // デバッグUIの更新
-        UpdateDebugUI();
-    }
+        if (m_pInput->TriggerKey(DIK_F3))
+        {
+            m_debugMode = !m_debugMode;
+        }
+        if (m_debugMode)
+        {
+            // デバッグUIの更新
+            UpdateDebugUI();
+        }
 #endif // !NDEBUG
 
 #ifndef NDEBUG
-    // デバッグビルドの処理
+        // デバッグビルドの処理
 
-    if (m_godMode)
-    {
-        MovementGodMode();
-    }
-    else
-    {
+        if (m_godMode)
+        {
+            MovementGodMode();
+        }
+        else
+        {
+            // 入力の処理
+            HandleInput();
+            // 状態の更新
+            UpdateState();
+            // 回転処理
+            Rotate();
+            // 移動処理
+            Move();
+            ApplyCollision();
+
+            // 重力の適用
+            ApplyGravity();
+        }
+
+#else
+        // リリースモードの処理
+
         // 入力の処理
         HandleInput();
         // 状態の更新
@@ -156,43 +191,25 @@ void Player::Update()
 
         // 重力の適用
         ApplyGravity();
-    }
-
-#else
-    // リリースモードの処理
-
-    // 入力の処理
-    HandleInput();
-    // 状態の更新
-    UpdateState();
-    // 回転処理
-    Rotate();
-    // 移動処理
-    Move();
-    ApplyCollision();
-
-    // 重力の適用
-    ApplyGravity();
 #endif // !NDEBUG
 
-    UpdateModelAnimation();
+        UpdateModelAnimation();
 
-    m_transform.rotate += m_velocity.rotate;
-    m_pModel->SetTransform(m_transform);
+        m_transform.rotate += m_velocity.rotate;
+        m_pModel->SetTransform(m_transform);
 
-    if (!m_isFirstInput)
-    {
-        m_pModel->SetTransform(m_firstTransform);
+        m_pDrawModel->SetTransform(m_transform);
+        Vector3 modelRotate = m_cameraBaseTransform.rotate;
+        modelRotate.x = 0.0f;
+        m_pDrawModel->SetRotate(modelRotate);
+        ApplyCameraEffect();
+        m_pModel->Update();
+        m_pCamera->SetTransform(m_cameraBaseTransform + m_cameraEffectTransform);
+        m_orbitCameraParam.target = { m_transform.position.x, m_transform.position.y + m_cameraHeight, m_transform.position.z };
+        m_orbitCameraParam.pitch = m_cameraBaseTransform.rotate.x;
+        m_orbitCameraParam.yaw = m_cameraBaseTransform.rotate.y;
+        UpdateCameraParent();
     }
-
-    m_pDrawModel->SetTransform(m_transform);
-    Vector3 modelRotate = m_cameraBaseTransform.rotate;
-    modelRotate.x = 0.0f;
-    m_pDrawModel->SetRotate(modelRotate);
-    ApplyCameraEffect();
-    m_pModel->Update();
-    m_pCamera->SetTransform(m_cameraBaseTransform + m_cameraEffectTransform);
-    UpdateCameraParent();
 }
 
 void Player::ChangeState(std::unique_ptr<PlayerBaseState> nextState)
@@ -221,7 +238,7 @@ void Player::UpdateModel() {
 
 void Player::Draw()
 {
-    //m_pDrawModel->Draw();
+    m_pDrawModel->Draw();
 }
 
 void Player::UpdateState()
@@ -240,12 +257,6 @@ void Player::UpdateState()
         return;
     }
 
-    // 入力が入ったら最初の入力フラグを立てる
-    if (m_command.move.x != 0.0f || m_command.move.y != 0.0f)
-    {
-        m_isFirstInput = true;
-    }
-
     if (m_onGround)
     {
         int statePoint = static_cast<int>(Sign((Sign(m_command.move.x) * m_command.move.x) + (Sign(m_command.move.y) * m_command.move.y)));
@@ -262,34 +273,24 @@ void Player::UpdateState()
         m_state = WalkState::Falling;
     }
     // 地面空の高さがほぼ0になっていれば地上判定を行う
-    if (!m_onGround && m_velocity.position.y <= 0.0f && groundDistance <= 0.01f)
+    if (!m_onGround && m_verticalVelocity <= 0.0f && groundDistance <= 0.01f)
     {
         m_onGround = true;
+        m_verticalVelocity = 0.0f;
     }
 
-    if (m_onGround && m_isWallRunning)
-    {
-        ChangeState(std::make_unique<RunState>());
-    }
-    else
-    {
-        ChangeState(std::make_unique<AirControlState>());
-    }
+    const bool wantsToCrouch = m_command.crouch && !m_isClimbing && !m_isWallRunning;
+    const bool needsCrouchForClearance = m_crouchTimer > 0.0f && !CanUncrouch();
 
-    if (m_command.crouch && !m_isClimbing && !m_isWallRunning)
-    {
-        ChangeState(std::make_unique<CrouchState>());
-    }
-    else if (CanUncrouch() && m_pCurrentState->GetStateId() == PlayerStateId::Crouch)
-    {
-        ChangeState(std::make_unique<RunState>());
-    }
-    UpdateParkourState();
+    UpdateActionState(wantsToCrouch, needsCrouchForClearance);
 
 }
 
-void Player::UpdateParkourState()
+void Player::UpdateActionState(bool wantsToCrouch, bool needsCrouchForClearance)
 {
+    // 通常移動Stateの判定は、これまで通り壁走り判定前の状態を基準にする。
+    const bool wasWallRunning = m_isWallRunning;
+
     // 落下中かつオブジェクトに衝突している、移動方向が前に向いている時に壁走り
     if (CheckWallRunStart())
     {
@@ -309,25 +310,53 @@ void Player::UpdateParkourState()
         m_isClimbing = true;
     }
 
-    if (m_isWallRunning)
-    {
-        ChangeState(std::make_unique<WallRunState>());
-    }
+    PlayerActionContext actionContext;
+    actionContext.wasWallRunning = wasWallRunning;
+    actionContext.isWallRunning = m_isWallRunning;
+    actionContext.isOnGround = m_onGround;
+    actionContext.wantsToCrouch = wantsToCrouch;
+    actionContext.needsCrouchForClearance = needsCrouchForClearance;
+    actionContext.jumpRequested = m_command.jump;
+    actionContext.isClimbing = m_isClimbing;
 
-    // ジャンプ入力があったらジャンプ処理
-    if (m_command.jump)
+    const PlayerStateTransitionPlan plan = PlayerActionResolver::Resolve(actionContext);
+    ApplyStateTransitionPlan(plan);
+}
+
+void Player::ApplyStateTransitionPlan(const PlayerStateTransitionPlan& plan)
+{
+    // Stateの優先度に応じて切り替える
+    for (std::size_t index = 0; index < plan.GetCount(); index++)
     {
-        if (m_onGround)
+        const PlayerStateId stateId = plan.GetStateId(index);
+
+        if (stateId == PlayerStateId::Run)
+        {
+            ChangeState(std::make_unique<RunState>());
+        }
+        else if (stateId == PlayerStateId::Crouch)
+        {
+            ChangeState(std::make_unique<CrouchState>());
+        }
+        else if (stateId == PlayerStateId::Jump)
         {
             ChangeState(std::make_unique<JumpState>());
         }
-        if (m_isWallRunning)
+        else if (stateId == PlayerStateId::WallRun)
+        {
+            ChangeState(std::make_unique<WallRunState>());
+        }
+        else if (stateId == PlayerStateId::WallJump)
         {
             ChangeState(std::make_unique<WallJumpState>());
         }
-        if (m_isClimbing)
+        else if (stateId == PlayerStateId::Climbing)
         {
             ChangeState(std::make_unique<ClimbingState>());
+        }
+        else if (stateId == PlayerStateId::AirControl)
+        {
+            ChangeState(std::make_unique<AirControlState>());
         }
     }
 }
@@ -396,15 +425,19 @@ const bool Player::CheckWallRunEnd()
 
 bool Player::CanUncrouch()
 {
-    AABB pAABB = m_playerAABB;
-    pAABB.max.y = pAABB.min.y + m_playerHeight;
-    // オブジェクトと上方向に貫通していたらcrouchを続けるようにする
-    float penetration = m_pContext->world.collision.GetAllPenetrationForAABB(pAABB).y;
-    if (penetration != 0.0f)
+    // 現在の頭頂部から立ち状態の頭頂部までに障害物があるかを確認する
+    AABB headroomAABB = m_playerAABB;
+    headroomAABB.min.y = m_playerAABB.min.y + m_playerHeight + m_crouchHeight;
+    headroomAABB.max.y = m_playerAABB.min.y + m_playerHeight;
+
+    if (headroomAABB.min.y >= headroomAABB.max.y)
     {
-        return false;
+        return true;
     }
-    return true;
+
+    const std::vector<AABB> collisions =
+        m_pContext->world.collision.GetCollisionObjectAABBsForAABB(headroomAABB);
+    return collisions.empty();
 }
 
 const bool Player::CanClimbing()
@@ -483,8 +516,6 @@ void Player::HandleInput()
 
         m_command.jump = m_pInput->TriggerKeyInt(keyBind.keyboardConfig.GetAction(Setting::Action::Jump)) != 0;
         m_command.crouch = m_pInput->PushKeyInt(keyBind.keyboardConfig.GetAction(Setting::Action::Crouch)) != 0;
-        m_command.run = m_pInput->PushKeyInt(keyBind.keyboardConfig.GetAction(Setting::Action::Run)) != 0;
-
         m_command.eye = m_pInput->GetMouseVel3() * keyBind.sensitivity.mouse * 0.01f;
         break;
     case Player::ControlMode::Gamepad:
@@ -495,8 +526,6 @@ void Player::HandleInput()
         // gamepadはDPadやスティックの入力の可能性もあるので対応する
         m_command.jump = m_pInput->TriggerButton(keyBind.controllerConfig.GetControllerAction(Setting::Action::Jump)) != 0;
         m_command.crouch = m_pInput->PushButton(keyBind.controllerConfig.GetControllerAction(Setting::Action::Crouch)) != 0;
-        m_command.run = m_pInput->PushButton(keyBind.controllerConfig.GetControllerAction(Setting::Action::Run)) != 0;
-
         m_command.eye = m_pInput->GetRightJoyStickVelocity() * keyBind.sensitivity.controller * 0.1f;
     }
     if (keyBind.sensitivity.invertX)
@@ -535,7 +564,7 @@ void Player::Move() {
     m_playerAABB.max.y = m_playerAABB.min.y + m_playerHeight + m_crouchHeight;
 }
 
-void Player::HorizontalMove(const float speed, const float accelerationTime, const float decelerationTime) {
+void Player::HorizontalMove(float speed, float accelerationTime) {
     // Y軸回転から前後左右の回転を取得する
     Vector3 forward = {
         std::sin(m_cameraBaseTransform.rotate.y),
@@ -549,31 +578,14 @@ void Player::HorizontalMove(const float speed, const float accelerationTime, con
     };
     // 移動方向を作る
     Vector3 inputDir = right * m_command.move.x + forward * m_command.move.y;
-    // 長さが1を超える場合は正規化する
-    inputDir = Normalize(inputDir);
+    m_horizontalVelocity = PlayerMovementCalculator::CalculateHorizontalVelocity(
+        inputDir,
+        m_horizontalVelocity,
+        speed,
+        accelerationTime,
+        m_delta);
 
-    // 空中での目標速度を計算する
-    Vector3 targetVelocity = inputDir * speed * m_delta;
-
-    Vector3 velocity = m_horizontalVelocity;
-    // 現在の速度から目標速度へ、一定量だけ近づける
-    Vector3 diff = targetVelocity - velocity;
-    float distance = Length(diff);
-    float deceleration = speed / decelerationTime;
-    float acceleration = speed / accelerationTime;
-    float step = acceleration * m_delta * m_delta;
-
-    if (distance <= step)
-    {
-        velocity = targetVelocity;
-    }
-    else
-    {
-        velocity += diff / distance * step;
-    }
-    m_horizontalVelocity = velocity;
-
-    m_playerSpeed = Length(velocity);
+    m_playerSpeed = Length(m_horizontalVelocity);
 
 }
 
@@ -584,20 +596,23 @@ void Player::WallRunStart() {
     pAABB += Vector3{ m_velocity.position.x, 0.0f, m_velocity.position.z };
     m_wallPenetration = m_pContext->world.collision.GetPenetrationForAABB(pAABB);
 
+    m_isDecelVelY = false;
+    m_wallRunFallTimer = 0.0f;
+    m_wallRunFallTime = 0.0f;
 
-
-    // 一定の速度以上で落下していた場合落下速度を行くり落とすようにする
-    if (m_velocity.position.y < m_wallRunFallThreshold)
+    // 一定の速度以上で落下していた場合、落下速度をゆっくり0へ近づける。
+    if (m_verticalVelocity < m_wallRunFallThreshold)
     {
         m_isDecelVelY = true;
-        // 落下速度に応じて落下速度が0になるまでの時間を計算する 最大はm_maxDecelVelYTime
-        m_wallRunFallTime = std::fabs(m_velocity.position.y + 0.2f) * 2.0f;
+        // 60fps時の従来の減衰時間に合わせて、秒速から停止時間を求める。
+        constexpr float kWallRunFallDeceleration = 30.0f;
+        m_wallRunFallTime = std::fabs(m_verticalVelocity - m_wallRunFallThreshold) / kWallRunFallDeceleration;
         m_wallRunFallTime = std::min(m_wallRunFallTime, m_maxwallRunFallTime);
         if (m_wallRunFallTime == 0.0f) // m_decelVelYTimeが0.0fだとエラーになるため 0.05fとする
         {
             m_wallRunFallTime = 0.05f;
         }
-        m_velYBefore = m_velocity.position.y;
+        m_velYBefore = m_verticalVelocity;
     }
     else
     {
@@ -693,12 +708,12 @@ void Player::StartClimbing()
     m_climbingTimer = 0.0f;
     m_climbingStep = 0;
     m_isClimbingMotion = true;
-    //m_isClimbing = true;
-    //m_onGround = true;
     m_state = WalkState::Idle;
     m_isWallRunning = false;
     m_wallPenetration = Vector3::Zero;
     m_velocity.position = Vector3::Zero;
+    m_horizontalVelocity = Vector3::Zero;
+    m_verticalVelocity = 0.0f;
 }
 
 void Player::Climbing()
@@ -722,6 +737,8 @@ void Player::Climbing()
     m_transform.position = climbingPosition;
     m_playerAABB += moveDelta;
     m_velocity.position = Vector3::Zero;
+    m_horizontalVelocity = Vector3::Zero;
+    m_verticalVelocity = 0.0f;
     m_playerSpeed = 0.0f;
     m_onGround = true;
 
@@ -742,20 +759,15 @@ void Player::Climbing()
 
 void Player::JumpStart()
 {
-    // ジャンプ開始時の初速を計算
-    float gravityPerFrame = max(-m_gravity.y * m_delta, 0.0f);
-    float jumpStartVelocity = sqrtf(2.0f * gravityPerFrame * m_jumpHeight);
     if (m_onGround) // 設置状態のジャンプ処理
     {
-        m_verticalVelocity = jumpStartVelocity;
+        m_verticalVelocity = PlayerMovementCalculator::CalculateJumpVelocity(m_gravity.y, m_jumpHeight);
+        m_onGround = false;
     }
 }
 
 void Player::WallJumpStart() {
-    // ジャンプ開始時の初速を計算 
-    float gravityPerFrame = max(-m_gravity.y * m_delta, 0.0f);
-    float jumpStartVelocity = sqrtf(2.0f * gravityPerFrame * m_jumpHeight);
-    m_verticalVelocity = jumpStartVelocity;
+    m_verticalVelocity = PlayerMovementCalculator::CalculateJumpVelocity(m_gravity.y, m_jumpHeight);
 
     Vector3 wallJumpDir = {
         -m_wallPenetration.x,
@@ -765,7 +777,7 @@ void Player::WallJumpStart() {
     if (Length(wallJumpDir) > 0.0f)
     {
         wallJumpDir = Normalize(wallJumpDir);
-        m_horizontalVelocity += wallJumpDir * 0.7f;
+        m_horizontalVelocity += wallJumpDir * m_wallJumpHorizontalSpeed;
     }
 
     m_isWallRunning = false;
@@ -779,6 +791,10 @@ void Player::ApplyCollision()
     Vector3 penetration = m_pContext->world.collision.GetPenetration();
     m_transform.position -= penetration;
     m_playerAABB -= penetration;
+
+    const Vector3 actualMovement = m_velocity.position - penetration;
+    const Vector3 actualHorizontalMovement = { actualMovement.x, 0.0f, actualMovement.z };
+    m_actualHorizontalSpeed = Length(actualHorizontalMovement) / max(m_delta, 0.0001f);
 }
 
 void Player::ApplyGravity()
@@ -786,19 +802,25 @@ void Player::ApplyGravity()
     // 重力の適用処理の実装
     if (!m_onGround && !m_isWallRunning) // 空中にいてもウォールラン中ならば重力の処理は実行しない
     {
-        float fallVelocity = m_verticalVelocity + m_gravity.y * m_delta;
-        float groundDist = m_pContext->world.collision.GetMaxGroundDistanceForAABB(m_playerAABB);
-        // 落下速度の上限
-        m_verticalVelocity += m_gravity.y * m_delta;
-        m_verticalVelocity = max(fallVelocity, -groundDist);
+        const float groundDistance = m_pContext->world.collision.GetMaxGroundDistanceForAABB(m_playerAABB);
+        m_verticalVelocity = PlayerMovementCalculator::CalculateFallVelocity(
+            m_verticalVelocity,
+            m_gravity.y,
+            groundDistance,
+            m_delta);
     }
 }
 
 void Player::UpdateVelocity()
 {
     // 移動方向の計算
-    m_velocity.position = m_horizontalVelocity;
-    m_velocity.position.y = m_verticalVelocity;
+    const bool applyGravity = !m_onGround && !m_isWallRunning;
+    m_velocity.position = PlayerMovementCalculator::CalculateFrameMovement(
+        m_horizontalVelocity,
+        m_verticalVelocity,
+        m_gravity.y,
+        applyGravity,
+        m_delta);
     m_playerAABB += m_velocity.position;
 }
 
@@ -856,8 +878,12 @@ void Player::UpdateCameraFov() {
     // Fov変更処理の実装
     m_fov = m_pCamera->GetfovY();
     m_fovPre = m_fov;
+
+    // 浮動小数点の誤差で最高速度判定を逃さないよう、わずかに余裕を持たせる
+    constexpr float kRunFovSpeedThreshold = 0.99f;
+
     // 移動速度がダッシュ速度ならFovを広げる
-    if (m_playerSpeed >= m_runSpeed && !m_isRunFov)
+    if (m_playerSpeed >= m_runSpeed * kRunFovSpeedThreshold && !m_isRunFov)
     {
         m_fovChangeTimer = 0.0f;
         m_fovBefore = m_fov;
@@ -879,7 +905,11 @@ void Player::UpdateCameraFov() {
 }
 
 void Player::UpdateCrouchCamera() {
-    if (m_command.crouch)
+    // 入力を離しても頭上に空間がなければ、カメラと当たり判定を戻さない
+    const bool shouldCrouch =
+        m_command.crouch || (m_crouchTimer > 0.0f && !CanUncrouch());
+
+    if (shouldCrouch)
     {
         m_crouchTimer += m_delta / m_crouchTime;
     }
@@ -899,13 +929,11 @@ void Player::UpdateCrouchCamera() {
 void Player::UpdateHeadBob() {
     // テスト実装
 
-    // m_horizontalVelocity は1フレームの移動量なので秒速に戻す
-    float horizontalSpeed =
-        Length(Vector3{
-            m_horizontalVelocity.x,
-            0.0f,
-            m_horizontalVelocity.z
-            }) / max(m_delta, 0.0001f);
+    const float horizontalSpeed = Length(Vector3{
+        m_horizontalVelocity.x,
+        0.0f,
+        m_horizontalVelocity.z
+        });
 
     float speedRate = clamp(horizontalSpeed / m_runSpeed, 0.0f, 1.0f);
 
@@ -919,7 +947,21 @@ void Player::UpdateHeadBob() {
     const float moveAmplitude = 0.08f;
     float amplitude = Lerp(idleAmplitude, moveAmplitude, speedRate);
 
+    const float previousHeadBobTimer = m_headBobTimer;
     m_headBobTimer += m_delta * frequency;
+
+    // sin波の極値は PI / 2 から PI 間隔で現れる。
+    // 前フレームから極値をまたいだタイミングで歩行音を再生する。
+    constexpr float kFirstExtremum = kPi * 0.5f;
+    const float previousExtremumIndex = std::floor((previousHeadBobTimer - kFirstExtremum) / kPi);
+    const float currentExtremumIndex = std::floor((m_headBobTimer - kFirstExtremum) / kPi);
+    constexpr float kWalkSoundMinSpeedRate = 0.05f;
+    const bool shouldPlayWalkSound =
+        m_onGround && m_actualHorizontalSpeed >= m_runSpeed * kWalkSoundMinSpeedRate;
+    if (shouldPlayWalkSound && currentExtremumIndex > previousExtremumIndex)
+    {
+        m_pContext->engine.assets.audio.Play(kWalkSoundName);
+    }
 
     float bobY = std::sin(m_headBobTimer) * amplitude;
 
@@ -937,18 +979,59 @@ void Player::ApplyCameraEffect()
 }
 
 void Player::UpdateModelAnimation() {
-    std::string animName = "DefaultAnimation";
-
-    if (m_state == WalkState::Falling)
+    if (m_pInput->TriggerKey(DIK_T))
     {
-        animName = "fall";
-    }
-    else if (m_state == WalkState::Idle)
-    {
-        animName = "DefaultAnimation";
+        return;
     }
 
-    if (m_pDrawModel->GetCurrentAnimationKey() != animName)
+    const std::string currentAnimationKey = m_pDrawModel->GetCurrentAnimationKey();
+    std::string animName = currentAnimationKey;
+
+    // WalkStateの更新タイミングに依存せず、確定した行動Stateから選ぶ。
+    switch (m_pCurrentState->GetStateId())
+    {
+    case PlayerStateId::Run:
+        if (m_playerSpeed != 0.0f)
+        {
+            animName = "run";
+        }
+        else
+        {
+            animName = "DefaultAnimation";
+        }
+        break;
+    case PlayerStateId::Crouch:
+        if (m_playerSpeed != 0.0f)
+        {
+            animName = "sneak";
+        }
+        else
+        {
+            animName = "crouch";
+        }
+        break;
+
+    case PlayerStateId::Jump:
+    case PlayerStateId::WallJump:
+        animName = "jump";
+        break;
+    case PlayerStateId::AirControl:
+        if (m_verticalVelocity > 0.0f)
+        {
+            animName = "jump";
+        }
+        else
+        {
+            animName = "fall";
+        }
+        break;
+    case PlayerStateId::WallRun:
+    case PlayerStateId::Climbing:
+        // 専用アニメーションがない行動は、State側の設定を維持する。
+        break;
+    }
+
+    if (currentAnimationKey != animName)
     {
         m_pDrawModel->ChangePlayAnimation(animName);
     }
@@ -1014,8 +1097,6 @@ void Player::UpdateDebugUI() {
 
         ImGui::Text("Gravity: (%.2f, %.2f, %.2f)",
             m_gravity.x, m_gravity.y, m_gravity.z);
-        ImGui::DragFloat("Move Speed", &m_moveSpeed, 0.1f, 0.0f, 100.0f);
-
         ImGui::DragFloat("Jump Height", &m_jumpHeight, 0.01f, 0.0f, 10.0f);
         ImGui::DragFloat3("Gravity", &m_gravity.x, 0.1f);
 
@@ -1054,13 +1135,10 @@ void Player::UpdateDebugUI() {
 
         if (ImGui::TreeNode("Speed")) {
             // プレイヤーの速度
-            float speed = m_playerSpeed / m_delta;
-            ImGui::Text("Speed : %f", speed);
+            ImGui::Text("Speed : %f", m_playerSpeed);
             // 歩行速度
-            ImGui::Text("Run Speed : %f", &m_runSpeed);
-            ImGui::Text("Crounch Speed : %f", &m_crounchSpeed);
-            // 減速時間
-            ImGui::DragFloat("Decel Time", &m_decelTime, 0.01f);
+            ImGui::Text("Run Speed : %f", m_runSpeed);
+            ImGui::Text("Crouch Speed : %f", m_crounchSpeed);
             ImGui::TreePop();
         }
 
@@ -1110,8 +1188,19 @@ void Player::UpdateDebugUI() {
                 m_cameraEffectTransform.rotate.x, m_cameraEffectTransform.rotate.y, m_cameraEffectTransform.rotate.z);
             ImGui::TreePop();
         }
+        if (ImGui::TreeNode("OrbitCamera"))
+        {
+            ImGui::Text("Pos: (%.2f, %.2f, %.2f", m_orbitCameraParam.target.x, m_orbitCameraParam.target.y, m_orbitCameraParam.target.z);
+            ImGui::Text("Pitch: %.2f", m_orbitCameraParam.pitch);
+            ImGui::Text("Yaw: %.2f", m_orbitCameraParam.yaw);
+            ImGui::Separator();
+            ImGui::DragFloat("Distance", &m_orbitCameraParam.distance, 0.1f);
+            ImGui::TreePop();
+        }
 
         ImGui::SliderFloat("FOV", &m_fov, 30.0f, 120.0f);
+        ImGui::SliderFloat("DefaultFov", &m_fovDefault, 0.0f, 200.0f);
+        ImGui::SliderFloat("DefaultFov", &m_fovRun, 0.0f, 200.0f);
     }
 
     ImGui::End();
