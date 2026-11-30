@@ -9,50 +9,45 @@
 #include <functional>
 #include "SceneManager.h"
 #include "ModelManager.h"
+#include "EngineContext.h"
 
 using namespace std;
 
+void TutorialStage::SetContext(AppContext& context)
+{
+    BaseStage::SetContext(context);
+}
+
 void TutorialStage::Initialize(Player* player, Camera* camera)
 {
-    OffScreenRendering::GetInstance()->SetGrayscaleColor(GRAYSCALE_SEPIA);
+    AppContext& ctx = *m_pContext;
+    ctx.engine.graphics.offScreen.SetGrayscaleColor(GRAYSCALE_SEPIA);
 
-    JsonLoader::GetInstance()->LoadJson("Resources/Json/Stage/Tutorial3.json", "TutorialStage", false);
+    ctx.engine.assets.json.LoadJson("Resources/Json/Stage/Tutorial3.json", "TutorialStage", false);
 
     // ステージオブジェクトの初期化
-    stageObject = make_unique<Object3d>();
-    stageObject->Initialize();
-    Model* model = ModelManager::GetInstance()->LoadModel("Resources/Model/obj/Stage/TutorialStage3", "Model.obj");
-    stageObject->SetModel(model);
-    stageObject->SetEnableLighting(true);
-    stageObject->Update();
+    m_pStageObject = ctx.game.object3dFactory.Create();
+    Model* model = ctx.engine.assets.models.LoadModel("Resources/Model/obj/Stage/TutorialStage3", "Model.obj");
+    m_pStageObject->SetModel(model);
+    m_pStageObject->SetEnableLighting(true);
+    m_pStageObject->Update();
 
-    collisionObject = make_unique<Object3d>();
-    collisionObject->Initialize();
-    model = ModelManager::GetInstance()->LoadModel("Resources/Model/obj/Stage/TutorialStage3", "Collision.obj", false);
-    collisionObject->SetModel(model);
-    collisionObject->Update();
+    m_pCollisionObject = ctx.game.object3dFactory.Create();
+    model = ctx.engine.assets.models.LoadModel("Resources/Model/obj/Stage/TutorialStage3", "Collision.obj", false);
+    m_pCollisionObject->SetModel(model);
+    m_pCollisionObject->Update();
     
-    CollisionManager::GetInstance()->AddCollision(collisionObject.get());
+    ctx.world.collision.AddCollision(m_pCollisionObject.get());
 
     // トラップの初期化
-    trap = make_unique<Trap>();
-    trap->Initialize("TutorialStage");
+    m_pMoveObject = make_unique<MoveObject>();
+    m_pMoveObject->SetContext(ctx);
+    m_pMoveObject->Initialize("TutorialStage");
 
     // ゴールの初期化
-    goal = make_unique<Goal>();
-    goal->Initialize("TutorialStage", player);
-
-    float windowSizeX = float(WinApp::GetInstance()->GetkClientWidth());
-    for (int i = 0; i < 4; i++)
-    {
-        tutorialSprites[i] = make_unique<Sprite>(); 
-        tutorialSprites[i]->Initialize("Resources/Sprite/tutorialUI/tutorial" + to_string(i + 1) + ".png");
-        tutorialSprites[i]->SetAnchorPoint({ 1.0f, 0.0f });
-        tutorialSprites[i]->SetPosition({ windowSizeX, 50.0f * i });
-        tutorialSprites[i]->SetScale({ 300.0f, 50.0f });
-        tutorialSprites[i]->Update();
-    }
-
+    m_pGoal = make_unique<Goal>();
+    m_pGoal->SetContext(ctx);
+    m_pGoal->Initialize("TutorialStage", player);
 
     m_player = player;
     m_camera = camera;
@@ -65,60 +60,57 @@ std::string TutorialStage::GetJsonName()
 
 void TutorialStage::Update()
 {
+    AppContext& ctx = *m_pContext;
 #ifndef NDEBUG
-    if (Input::GetInstance()->TriggerKey(DIK_RETURN))
+    if (ctx.engine.platform.input.TriggerKey(DIK_RETURN))
     {
-        goal->SetGoal();
+        m_pGoal->SetGoal();
     }
 #endif // !NDEBUG
 
-    if (m_player->GetTransform().translate.y < -120.0f)
+    if (m_player->GetTransform().position.y < -120.0f)
     {
-        FadeManager::GetInstance()->FadeOut(0.5f);
+        ctx.engine.presentation.fade.FadeOut(0.5f);
 
         std::function func = [this]() {
-            OffScreenRendering::GetInstance()->SetGrayscaleIntensity(0.0f);
-            SceneManager::GetInstance()->SetNextScene("GAMESCENE");
+            m_pContext->engine.graphics.offScreen.SetGrayscaleIntensity(0.0f);
+            m_pContext->game.sceneManager.SetNextScene("GAMESCENE");
             };
 
-        FadeManager::GetInstance()->SetFinishedFadeFunction(func);
+        ctx.engine.presentation.fade.SetFinishedFadeFunction(func);
     }
 
-    stageObject->Update();
+    m_pStageObject->Update();
 
-    trap->Update();
+    m_pMoveObject->Update();
 
-    goal->Update();
+    m_pGoal->Update();
 }
 
 void TutorialStage::DrawObject3d()
 {
-    stageObject->Draw();
-    trap->Draw();
-    goal->DrawGoalObject();
-    for (int i = 0; i < 4; i++)
-    {
-        tutorialSprites[i]->Update();
-    }
+    m_pStageObject->Draw();
+    m_pMoveObject->Draw();
+    m_pGoal->DrawGoalObject();
 }
 
 void TutorialStage::DrawFrontSprite() {}
 
 void TutorialStage::DrawBackSprite()
 {
-    goal->DrawResult();
+    m_pGoal->DrawResult();
 }
 
 void TutorialStage::Finalize()
 {
-    if (collisionObject)
+    AppContext& ctx = *m_pContext;
+    if (m_pCollisionObject)
     {
-        CollisionManager::GetInstance()->DeleteCollision(collisionObject.get());
+        ctx.world.collision.DeleteCollision(m_pCollisionObject.get());
     }
-    if (wallRunObject)
+    if (m_pWallRunObject)
     {
-        CollisionManager::GetInstance()->DeleteCollision(wallRunObject.get());
-        CollisionManager::GetInstance()->DeleteWallDashCollision(wallRunObject.get());
+        ctx.world.collision.DeleteCollision(m_pWallRunObject.get());
     }
-    JsonLoader::GetInstance()->DeleteJson("TutorialStage");
+    ctx.engine.assets.json.DeleteJson("TutorialStage");
 }

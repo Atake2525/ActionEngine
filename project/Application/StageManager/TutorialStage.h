@@ -1,13 +1,15 @@
 #include "BaseStage.h"
 #include "Object3d.h"
 #include "Sprite.h"
-#include "Trap.h"
+#include "MoveObject.h"
 #include "Goal.h"
 
 #pragma once
 class TutorialStage : public BaseStage
 {
 public:
+    void SetContext(AppContext& context) override;
+
     /// <summary>
     /// 初期化
     /// </summary>
@@ -15,7 +17,7 @@ public:
     /// <summary>
     /// JsonNameの取得
     /// </summary>
-    virtual std::string GetJsonName();
+    std::string GetJsonName() override;
     /// <summary>
     /// 更新処理
     /// </summary>
@@ -41,15 +43,10 @@ private:
     Player* m_player = nullptr;
     Camera* m_camera = nullptr;
     // ステージに必要なものの宣言
-    std::unique_ptr<Object3d> stageObject;
-    std::unique_ptr<Object3d> wallRunObject;
-    std::unique_ptr<Object3d> collisionObject;
-    std::unique_ptr<Trap> trap;
-    std::unique_ptr<Goal> goal;
-
-
-
-    std::array< std::unique_ptr<Sprite>, 4> tutorialSprites;
-
+    std::unique_ptr<Object3d> m_pStageObject;
+    std::unique_ptr<Object3d> m_pWallRunObject;
+    std::unique_ptr<Object3d> m_pCollisionObject;
+    std::unique_ptr<MoveObject> m_pMoveObject;
+    std::unique_ptr<Goal> m_pGoal;
 };
 

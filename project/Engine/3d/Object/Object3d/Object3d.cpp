@@ -28,12 +28,24 @@ Object3d::~Object3d()
 
 }
 
+void Object3d::SetContext(Object3dContext& context) {
+    m_pDirectXBase = &context.directXBase;
+    m_pSrvManager = &context.srvManager;
+    m_pObject3dBase = &context.object3dBase;
+    m_pGameTime = &context.gameTime;
+}
+
 void Object3d::Initialize() {
+    assert(m_pObject3dBase);
+    Initialize(*m_pObject3dBase);
+}
+
+void Object3d::Initialize(Object3dBase& object3dBase) {
 
     //// Resourceの作成
-    CreateTransformationMatrixResource();
+    CreateTransformationMatrixResource(object3dBase.GetDirectXBase());
     //CreateLightResource();
-    CreateCameraResource();
+    CreateCameraResource(object3dBase.GetDirectXBase());
 
     // 書き込むためのアドレスを取得
     transformationMatrixResource->Map(0, nullptr, reinterpret_cast<void**>(&transformationMatrix));
@@ -64,33 +76,57 @@ void Object3d::Initialize() {
     cameraData->farClipDistance = 1000.0f;
     cameraData->drawHeihgt = 1.0f;
 
-    camera = Object3dBase::GetInstance()->GetDefaultCamera();
+    camera = object3dBase.GetDefaultCamera();
 
-    cullingTemplateResource = DirectXBase::GetInstance()->CreateBufferResource(sizeof(CullingTemplate));
+    cullingTemplateResource = object3dBase.GetDirectXBase().CreateBufferResource(sizeof(CullingTemplate));
     cullingTemplateResource->Map(0, nullptr, reinterpret_cast<void**>(&cullingTemplateData));
 
     cullingTemplateData->drawHeight = -1.0f;
     privateCullingData.drawHeight = 100.0f;
 
-    InitializeMaterial();
+    InitializeMaterial(object3dBase.GetDirectXBase());
 }
 
 void Object3d::Update() {
+    assert(m_pDirectXBase);
+    assert(m_pObject3dBase);
+    assert(m_pGameTime);
+
+    auto commandList = m_pDirectXBase->GetCommandList();
+    Object3dUpdateContext context{
+        m_pGameTime->GetDeltaTime(),
+        *commandList.Get(),
+        *m_pObject3dBase,
+    };
+    Update(context);
+}
+
+void Object3d::Update(Object3dUpdateContext& context) {
 
     Matrix4x4 localMatrix = model_->GetModelData().rootNode.localMatrix;
 
 
     // 3DのTransform処理
-    worldMatrix = MakeAffineMatrix(transform.scale, transform.rotate, transform.translate);
+    worldMatrix = MakeAffineMatrix(transform.scale, transform.rotate, transform.position);
     worldMatrix = Multiply(worldMatrix, rotateQuaternionMatrix);
 
     if (model_->IsAnimation() && startAnimation)
     {
-        animationTime += animationSpeed / std::round(1.0f / GameTime::GetInstance()->GetDeltaTime()); // 時刻を進める。1/60で固定してあるが、計測した時間を使って可変フレーム対応する方が望ましい
-        animationTime = std::fmod(animationTime, animation[animationKey].duration); // 最後まで行ったら最初からリピート再生。リピートしなくても別に良い
-        if (animationTime < 0.0f) // 逆再生に備えてanimationTimeが0を下回ったら最後のアニメーション時間を代入
+        // フレーム数ではなく実際の経過秒数で進め、FPSによる再生時間の差を抑える。
+        animationTime += animationSpeed * context.deltaTime;
+        const float duration = animation[animationKey].duration;
+        // 長さ0のアニメーションではfmodによる0除算を避け、先頭姿勢を使う。
+        if (duration > 0.0f)
         {
-            animationTime = animation[animationKey].duration;
+            animationTime = std::fmod(animationTime, duration);
+        }
+        else
+        {
+            animationTime = 0.0f;
+        }
+        if (animationTime < 0.0f) // 逆再生で負になった時刻をループ範囲に戻す。
+        {
+            animationTime += duration;
         }
     }
     if (model_->IsAnimation())
@@ -101,7 +137,9 @@ void Object3d::Update() {
         }
         if (changingAnimation && startAnimation)
         {
-            ChangeAnimation(animation[beforAnimationKey], animation[animationKey], animationTime, changeAnimationSpeed);
+            // 補間元は切り替え時に保存した姿勢。切り替え先の再生時刻は補間中も進む。
+            // startAnimationがfalseの間は補間率も進めず、その時点の姿勢を維持する。
+            ChangeAnimation(animation[animationKey], animationTime, changeAnimationSpeed, context.deltaTime);
         }
         UpdateSkelton(skeleton);
         UpdateSkinCluster(skinCluster, skeleton);
@@ -142,12 +180,12 @@ void Object3d::Update() {
         const Matrix4x4& viewProjectionMatrix = camera->GetViewProjectionMatrix();
         worldViewProjectionMatrix = Multiply(worldMatrix, viewProjectionMatrix);
 
-        Vector3 clipPos = MatrixTransform(transform.translate, worldViewProjectionMatrix);
+        Vector3 clipPos = MatrixTransform(transform.position, worldViewProjectionMatrix);
 
         // NDC → スクリーン座標
-        float screenX = (clipPos.x * 0.5f + 0.5f) * (float)WinApp::GetInstance()->GetkClientWidth();
-        float screenY = (1.0f - (clipPos.y * 0.5f + 0.5f)) * (float)WinApp::GetInstance()->GetkClientHeight();
-        float t = screenX;
+        /*float screenX = (clipPos.x * 0.5f + 0.5f) * (float)m_pWinApp->GetkClientWidth();
+        float screenY = (1.0f - (clipPos.y * 0.5f + 0.5f)) * (float)m_pWinApp->GetkClientHeight();
+        float t = screenX;*/
     }
     else {
         worldViewProjectionMatrix = worldMatrix;
@@ -161,13 +199,13 @@ void Object3d::Update() {
         transformationMatrix->WorldInverseTranspose = Inverse(worldMatrix);
         if (model_->IsAnimation())
         {
-            DirectXBase::GetInstance()->GetCommandList()->SetComputeRootSignature(Object3dBase::GetInstance()->GetComputeRootSignature().Get());
-            DirectXBase::GetInstance()->GetCommandList()->SetPipelineState(Object3dBase::GetInstance()->GetComputePipelineState().Get());
+            context.commandList.SetComputeRootSignature(context.object3dBase.GetComputeRootSignature().Get());
+            context.commandList.SetPipelineState(context.object3dBase.GetComputePipelineState().Get());
         }
     }
 
     // Culling用データの更新
-    CullingTemplate data = Object3dBase::GetInstance()->GetCullingTemplate() + privateCullingData;
+    CullingTemplate data = context.object3dBase.GetCullingTemplate() + privateCullingData;
     cullingTemplateData->drawHeight = data.drawHeight;
 
     UpdateAABB();
@@ -182,40 +220,58 @@ void Object3d::UpdateSkinCluster(std::vector<SkinCluster>& skinCluster, const Sk
         for (size_t jointIndex = 0; jointIndex < skeleton.joints.size(); ++jointIndex)
         {
             assert(jointIndex < skinCluster[skinIndex].inverseBindPoseMatrices.size());
-            skinCluster[skinIndex].mappedPalette[jointIndex].skeletonSpaceMatrix = Multiply(skinCluster[skinIndex].inverseBindPoseMatrices[jointIndex], skeleton.joints[jointIndex].skeletonSpaceMatrix);
-            skinCluster[skinIndex].mappedPalette[jointIndex].skeletonSpaceInverseTransposeMatrix = Transpose(Inverse(skinCluster[skinIndex].mappedPalette[jointIndex].skeletonSpaceMatrix));
+            // UPLOADヒープはCPUで読み返さず、通常のCPUメモリ上で計算を完了してから書き込む。
+            const Matrix4x4 skeletonSpaceMatrix = Multiply(
+                skinCluster[skinIndex].inverseBindPoseMatrices[jointIndex],
+                skeleton.joints[jointIndex].skeletonSpaceMatrix);
+            const WellForGPU palette{
+                skeletonSpaceMatrix,
+                Transpose(Inverse(skeletonSpaceMatrix))
+            };
+            skinCluster[skinIndex].mappedPalette[jointIndex] = palette;
         }
     }
 }
 
 void Object3d::Draw() {
+    assert(m_pDirectXBase);
+
+    auto commandList = m_pDirectXBase->GetCommandList();
+    Draw(*commandList.Get());
+}
+
+void Object3d::Draw(ID3D12GraphicsCommandList& commandList) {
 
     // wvp用のCBufferの場所を設定
-    DirectXBase::GetInstance()->GetCommandList()->SetGraphicsRootConstantBufferView(1, transformationMatrixResource->GetGPUVirtualAddress());
+    commandList.SetGraphicsRootConstantBufferView(1, transformationMatrixResource->GetGPUVirtualAddress());
 
-    DirectXBase::GetInstance()->GetCommandList()->SetGraphicsRootConstantBufferView(3, cameraResource->GetGPUVirtualAddress());
+    commandList.SetGraphicsRootConstantBufferView(3, cameraResource->GetGPUVirtualAddress());
 
-    DirectXBase::GetInstance()->GetCommandList()->SetGraphicsRootConstantBufferView(13, cullingTemplateResource->GetGPUVirtualAddress());
+    commandList.SetGraphicsRootConstantBufferView(13, cullingTemplateResource->GetGPUVirtualAddress());
 
     // 3Dモデルが割り当てられていれば描画する
     if (model_) {
         // wvp用のCBufferの場所を設定
-        DirectXBase::GetInstance()->GetCommandList()->SetGraphicsRootConstantBufferView(0, materialResource->GetGPUVirtualAddress());
+        commandList.SetGraphicsRootConstantBufferView(0, materialResource->GetGPUVirtualAddress());
         model_->Draw();
     }
 }
 
-void Object3d::CreateTransformationMatrixResource() {
-    transformationMatrixResource = DirectXBase::GetInstance()->CreateBufferResource(sizeof(TransformationMatrix));
+void Object3d::CreateTransformationMatrixResource(DirectXBase& directXBase) {
+    transformationMatrixResource =  directXBase.CreateBufferResource(sizeof(TransformationMatrix));
 }
 
-void Object3d::CreateCameraResource() {
-    cameraResource = DirectXBase::GetInstance()->CreateBufferResource(sizeof(CameraForGPU));
+void Object3d::CreateCameraResource(DirectXBase& directXBase) {
+    cameraResource = directXBase.CreateBufferResource(sizeof(CameraForGPU));
 }
 
-void Object3d::SetModel(Model* model) {
+void Object3d::SetModel(Model* model, SkinClusterContext* context) {
     // モデルを検索してセットする
     model_ = model;
+    // モデル変更でJointの数や順序が変わるため、以前のモデルの補間情報を破棄する。
+    changingAnimation = false;
+    changeAnimationTime = 0.0f;
+    animationBlendStartPose.clear();
     first = model_->GetMeshAABB();
     aabb = first;
     auto multimeshAABBData = model_->GetMultiMeshAABB();
@@ -227,10 +283,13 @@ void Object3d::SetModel(Model* model) {
     CreateCapsule();
     if (model_->IsAnimation())
     {
+        SkinClusterContext localContext{ *m_pSrvManager, *m_pDirectXBase };
+        SkinClusterContext& skinClusterContext = context ? *context : localContext;
+
         animation = model_->GetAnimation();
         skeleton = CreateSkelton(model_->GetModelData().rootNode);
         skinCluster.resize(model_->GetModelData().matVertexData.size());
-        skinCluster = CreateSkinCluster(skeleton, model_->GetModelData());
+        skinCluster = CreateSkinCluster(skeleton, model_->GetModelData(), skinClusterContext);
         model_->SetSkinCluster(skinCluster);
         // GPUskinning用リソースはModel側でメッシュ数に合わせて確保する。
         model_->CreateSkinningResources(skeleton);
@@ -243,6 +302,11 @@ void Object3d::SetModel(Model* model) {
 void Object3d::ResetAnimationTime()
 {
     animationTime = 0.0f;
+    // 先頭姿勢を直接適用する操作なので、残っている補間を中止する。
+    // 中止しないと、次回Updateで保存済みの古い姿勢へ引き戻されてしまう。
+    changingAnimation = false;
+    changeAnimationTime = 0.0f;
+    animationBlendStartPose.clear();
     ApplyAnimation(skeleton, animation[animationKey], animationTime);
     UpdateSkelton(skeleton);
     UpdateSkinCluster(skinCluster, skeleton);
@@ -250,10 +314,27 @@ void Object3d::ResetAnimationTime()
 
 void Object3d::ChangePlayAnimation(const std::string key)
 {
+    // 毎フレーム同じキーを要求されても、再生時刻と補間率をリセットしない。
+    // 同じアニメーションを先頭から再生し直す場合はResetAnimationTimeを使う。
+    if (animationKey == key)
+    {
+        return;
+    }
+
     if (animation.contains(key))
     {
-        beforAnimationKey = animationKey;
+        // 古いアニメーションを再計算せず、直前の更新で得られた実際の姿勢をコピーする。
+        // 例: Idle→Runの途中でCrouchへ変わった場合も、IdleとRunが混ざった姿勢からつなぐ。
+        // 保存するのはJointのローカル姿勢で、Object3dのワールド座標ではない。
+        animationBlendStartPose.clear();
+        animationBlendStartPose.reserve(skeleton.joints.size());
+        for (const Joint& joint : skeleton.joints)
+        {
+            animationBlendStartPose.push_back(joint.transform);
+        }
         animationKey = key;
+        // 切り替え先は先頭から再生する。ここではJointを書き換えず、次回Updateで補間する。
+        animationTime = 0.0f;
         changingAnimation = true;
         changeAnimationTime = 0.0f;
         //Log("再生されるアニメーションが変更されました\n");
@@ -280,11 +361,11 @@ void Object3d::AddAnimation(std::string directoryPath, std::string fileName, std
     }
 }
 
-void Object3d::AddAnimationsThreaded(const std::string& directoryPath, const std::vector<std::string>& filenames) {
+void Object3d::AddAnimationsThreaded(const std::string& directoryPath, const std::vector<std::string>& fileNames) {
     if (model_->IsAnimation())
     {
         // 読み込みはModel側で並列実行し、Object3d側は反映済みのテーブルを受け取るだけにする。
-        model_->AddAnimationsThreaded(directoryPath, filenames);
+        model_->AddAnimationsThreaded(directoryPath, fileNames);
         animation = model_->GetAnimation();
         Log("アニメーションの並列読み込み完了\n");
     }
@@ -296,9 +377,12 @@ void Object3d::AddAnimationsThreaded(const std::string& directoryPath, const std
 }
 
 void Object3d::PlayDefaultAnimation() {
-    beforAnimationKey = animationKey;
+    // 通常の補間付き切り替えとは異なり、補間を中止してDefaultAnimationを選択する。
+    // 再生時刻はリセットせず、次回UpdateのApplyAnimationで姿勢を適用する。
     animationKey = "DefaultAnimation";
     changingAnimation = false;
+    changeAnimationTime = 0.0f;
+    animationBlendStartPose.clear();
     Log("initialized animation");
     Log("アニメーションを初期化しました\n");
     if (!model_->IsAnimation())
@@ -332,8 +416,8 @@ void Object3d::SetRotateInDegree(const Vector3& rotate) {
     transform.rotate = SwapRadian(rotate);
 }
 
-void Object3d::SetTransform(const Vector3& translate, const Vector3& scale, const Vector3& rotate) {
-    transform.translate = translate;
+void Object3d::SetTransform(const Vector3& position, const Vector3& scale, const Vector3& rotate) {
+    transform.position = position;
     transform.scale = scale;
     transform.rotate = rotate;
 }
@@ -364,76 +448,68 @@ void Object3d::ApplyAnimation(Skeleton& skeleton, const Animation& animation, fl
         // 対象のJointのAnimationがあれば、値の適用を行う。 下記のif分はc++17から可能になった初期化付きif文
         if (auto it = animation.nodeAnimations.find(joint.name); it != animation.nodeAnimations.end()) {
             const NodeAnimation& rootNodeAnimation = (*it).second;
-            joint.transform.translate = CalculateValue(rootNodeAnimation.translate, animationTime);
+            joint.transform.position = CalculateValue(rootNodeAnimation.position, animationTime);
             joint.transform.rotate = CalculateValue(rootNodeAnimation.rotate, animationTime);
             joint.transform.scale = CalculateValue(rootNodeAnimation.scale, animationTime);
         }
     }
 }
 
-const bool Object3d::ChangeAnimation(Animation& beforAnimation, Animation& afterAnimation, float animationTime, float changeTime)
+bool Object3d::ChangeAnimation(const Animation& afterAnimation, float animationTime, float changeTime, float deltaTime)
 {
-    changeAnimationTime += 1.0f / 60.0f / changeTime;
-    float beforFrameTime = animationTime;
-    beforFrameTime = std::fmod(beforFrameTime, beforAnimation.duration);
-    float afterFrameTime = animationTime;
-    afterFrameTime = std::fmod(afterFrameTime, afterAnimation.duration);
-    for (Joint& joint : skeleton.joints)
+    // 開始姿勢はChangePlayAnimationで、現在のSkeletonと同じJoint順に保存しておく。
+    assert(animationBlendStartPose.size() == skeleton.joints.size());
+    // 補間率 += 経過秒数 / 補間にかける秒数。例: 0.4秒の遷移なら0.2秒後に約0.5になる。
+    // 負のdeltaTimeでは巻き戻さず、changeTimeが0以下ならその更新で補間を完了する。
+    if (changeTime > 0.0f)
     {
-        Vector3 beforTranslate, afterTranslate;
-        Quaternion beforRotate, afterRotate;
-        Vector3 beforScale, afterScale;
-        beforTranslate = joint.transform.translate;
-        beforRotate = joint.transform.rotate;
-        beforScale = joint.transform.scale;
-        bool beforSuccess = false, afterSuccess = false;
-        // 対象のJointのAnimationがあれば、値の適用を行う。 下記のif分はc++17から可能になった初期化付きif文
-        if (auto it = beforAnimation.nodeAnimations.find(joint.name); it != beforAnimation.nodeAnimations.end()) {
-            const NodeAnimation rootNodeAnimation = (*it).second;
-            beforTranslate = CalculateValue(rootNodeAnimation.translate, beforFrameTime);
-            beforRotate = CalculateValue(rootNodeAnimation.rotate, beforFrameTime);
-            beforScale = CalculateValue(rootNodeAnimation.scale, beforFrameTime);
-            beforSuccess = true;
-        }
+        changeAnimationTime = std::clamp(changeAnimationTime + std::max(deltaTime, 0.0f) / changeTime, 0.0f, 1.0f);
+    }
+    else
+    {
+        changeAnimationTime = 1.0f;
+    }
 
-        // 対象のJointのAnimationがあれば、値の適用を行う。 下記のif分はc++17から可能になった初期化付きif文
+    float afterFrameTime = 0.0f;
+    if (afterAnimation.duration > 0.0f)
+    {
+        afterFrameTime = std::fmod(animationTime, afterAnimation.duration);
+    }
+    else
+    {
+        afterFrameTime = 0.0f;
+    }
+
+    for (size_t index = 0; index < skeleton.joints.size(); ++index)
+    {
+        Joint& joint = skeleton.joints[index];
+        // 開始姿勢は補間中ずっと固定する。毎フレームの補間結果を元にすると、
+        // 補間率と見た目の進み方が一致しなくなるため、保存した値を使う。
+        const QuaternionTransform& beforePose = animationBlendStartPose[index];
+        // 切り替え先にこのJointのデータがなければ、開始時の姿勢を維持する。
+        QuaternionTransform afterPose = beforePose;
+
         if (auto it = afterAnimation.nodeAnimations.find(joint.name); it != afterAnimation.nodeAnimations.end()) {
-            const NodeAnimation rootNodeAnimation = (*it).second;
-            afterTranslate = CalculateValue(rootNodeAnimation.translate, afterFrameTime);
-            afterRotate = CalculateValue(rootNodeAnimation.rotate, afterFrameTime);
-            afterScale = CalculateValue(rootNodeAnimation.scale, afterFrameTime);
-            afterSuccess = true;
+            const NodeAnimation& rootNodeAnimation = (*it).second;
+            afterPose.position = CalculateValue(rootNodeAnimation.position, afterFrameTime);
+            afterPose.rotate = CalculateValue(rootNodeAnimation.rotate, afterFrameTime);
+            afterPose.scale = CalculateValue(rootNodeAnimation.scale, afterFrameTime);
         }
 
-        changeAnimationTime = std::clamp(changeAnimationTime, 0.0f, 1.0f);
-
-        if (beforSuccess && afterSuccess)
-        {
-            // 両方の処理ができていれば実行する
-            joint.transform.translate = Lerp(beforTranslate, afterTranslate, changeAnimationTime);
-            joint.transform.rotate = Slerp(beforRotate, afterRotate, changeAnimationTime);
-            joint.transform.scale = Lerp(beforScale, afterScale, changeAnimationTime);
-        }
-        if (changeAnimationTime == 1.0f)
-        {
-            for (Joint& joint : skeleton.joints)
-            {
-                // 対象のJointのAnimationがあれば、値の適用を行う。 下記のif分はc++17から可能になった初期化付きif文
-                if (auto it = afterAnimation.nodeAnimations.find(joint.name); it != afterAnimation.nodeAnimations.end()) {
-                    const NodeAnimation& rootNodeAnimation = (*it).second;
-                    joint.transform.translate = CalculateValue(rootNodeAnimation.translate, animationTime);
-                    joint.transform.rotate = CalculateValue(rootNodeAnimation.rotate, animationTime);
-                    joint.transform.scale = CalculateValue(rootNodeAnimation.scale, animationTime);
-                }
-            }
-            this->animationTime = afterFrameTime;
-        }
+        // 位置とスケールは線形補間、Quaternion回転は球面線形補間でつなぐ。
+        // afterPoseは再生時刻から毎回求めるので、切り替え先の動きは補間中も再生される。
+        joint.transform.position = Lerp(beforePose.position, afterPose.position, changeAnimationTime);
+        joint.transform.rotate = Slerp(beforePose.rotate, afterPose.rotate, changeAnimationTime);
+        joint.transform.scale = Lerp(beforePose.scale, afterPose.scale, changeAnimationTime);
     }
 
     if (changeAnimationTime == 1.0f)
     {
+        // 補間率1ではすでに切り替え先の姿勢になっているため、追加の適用は不要。
+        // 保存姿勢を破棄し、次回Updateから通常のApplyAnimationへ戻す。
         changeAnimationTime = 0.0f;
         changingAnimation = false;
+        animationBlendStartPose.clear();
         return true;
     }
     else
@@ -639,8 +715,8 @@ void Object3d::UpdateAABB()
 void Object3d::UpdateCapsule()
 {
     // カプセルの更新
-    capsule.start = capsulePre.start + transform.translate;
-    capsule.end = capsulePre.end + transform.translate;
+    capsule.start = capsulePre.start + transform.position;
+    capsule.end = capsulePre.end + transform.position;
 }
 
 const Skeleton Object3d::CreateSkelton(const Node& rootNode)
@@ -686,7 +762,7 @@ void Object3d::UpdateSkelton(Skeleton& skelton)
     // 全てのJointを更新。親が若いので通常ループで処理可能になっている
     for (Joint& joint : skelton.joints)
     {
-        joint.localMatrix = MakeAffineMatrix(joint.transform.scale, joint.transform.rotate, joint.transform.translate);
+        joint.localMatrix = MakeAffineMatrix(joint.transform.scale, joint.transform.rotate, joint.transform.position);
         if (joint.parent) { // 親がいれば親の行列を掛ける
             joint.skeletonSpaceMatrix = Multiply(joint.localMatrix, skelton.joints[*joint.parent].skeletonSpaceMatrix);
         }
@@ -697,7 +773,7 @@ void Object3d::UpdateSkelton(Skeleton& skelton)
     }
 }
 
-std::vector<SkinCluster> Object3d::CreateSkinCluster(const Skeleton& skeleton, const ModelData& modelData)
+std::vector<SkinCluster> Object3d::CreateSkinCluster(const Skeleton& skeleton, const ModelData& modelData, SkinClusterContext& context)
 {
     std::vector<SkinCluster> skinCluster;
     skinCluster.resize(modelData.matVertexData.size());
@@ -706,17 +782,17 @@ std::vector<SkinCluster> Object3d::CreateSkinCluster(const Skeleton& skeleton, c
     for (const auto& matVData : modelData.matVertexData)
     {
         // palette用のResourceを確保
-        skinCluster[index].paletteResource = DirectXBase::GetInstance()->CreateBufferResource(sizeof(WellForGPU) * skeleton.joints.size());
+        skinCluster[index].paletteResource = context.directXBase.CreateBufferResource(sizeof(WellForGPU) * skeleton.joints.size());
         WellForGPU* mappedPalette = nullptr;
         skinCluster[index].paletteResource->Map(0, nullptr, reinterpret_cast<void**>(&mappedPalette));
         skinCluster[index].mappedPalette = { mappedPalette, skeleton.joints.size() }; // spanを使ってアクセスするようにする
 
-        uint32_t srvIndex = SrvManager::GetInstance()->Allocate();
+        uint32_t srvIndex = context.srvManager.Allocate();
 
-        assert(SrvManager::GetInstance()->CheckAllocate());
+        assert(context.srvManager.CheckAllocate());
 
-        skinCluster[index].paletteSrvHandle.first = SrvManager::GetInstance()->GetCPUDescriptorHandle(srvIndex);
-        skinCluster[index].paletteSrvHandle.second = SrvManager::GetInstance()->GetGPUDescriptorHandle(srvIndex);
+        skinCluster[index].paletteSrvHandle.first = context.srvManager.GetCPUDescriptorHandle(srvIndex);
+        skinCluster[index].paletteSrvHandle.second = context.srvManager.GetGPUDescriptorHandle(srvIndex);
 
         // palette用のsrvを作成
         D3D12_SHADER_RESOURCE_VIEW_DESC paletteSrvDesc{};
@@ -727,10 +803,10 @@ std::vector<SkinCluster> Object3d::CreateSkinCluster(const Skeleton& skeleton, c
         paletteSrvDesc.Buffer.Flags = D3D12_BUFFER_SRV_FLAG_NONE;
         paletteSrvDesc.Buffer.NumElements = UINT(skeleton.joints.size());
         paletteSrvDesc.Buffer.StructureByteStride = sizeof(WellForGPU);
-        DirectXBase::GetInstance()->GetDevice()->CreateShaderResourceView(skinCluster[index].paletteResource.Get(), &paletteSrvDesc, skinCluster[index].paletteSrvHandle.first);
+        context.directXBase.GetDevice()->CreateShaderResourceView(skinCluster[index].paletteResource.Get(), &paletteSrvDesc, skinCluster[index].paletteSrvHandle.first);
 
         // influence用のResourceを確保
-        skinCluster[index].influenceResource = DirectXBase::GetInstance()->CreateBufferResource(sizeof(VertexInfluence) * matVData.second.vertices.size());
+        skinCluster[index].influenceResource = context.directXBase.CreateBufferResource(sizeof(VertexInfluence) * matVData.second.vertices.size());
         VertexInfluence* mappedInfluence = nullptr;
         skinCluster[index].influenceResource->Map(0, nullptr, reinterpret_cast<void**>(&mappedInfluence));
         std::memset(mappedInfluence, 0, sizeof(VertexInfluence) * matVData.second.vertices.size()); // 0埋め。weightを0にしておく
@@ -787,8 +863,8 @@ void Object3d::SetPBRMaterial(const float metallic, const float roughness) {
     model_->SetPBRMaterial(metallic, roughness);
 }
 
-void Object3d::InitializeMaterial() {
-    materialResource = DirectXBase::GetInstance()->CreateBufferResource(sizeof(Material));
+void Object3d::InitializeMaterial(DirectXBase& directXBase) {
+    materialResource = directXBase.CreateBufferResource(sizeof(Material));
     //  書き込むためのアドレスを取得
     materialResource->Map(0, nullptr, reinterpret_cast<void**>(&materialData));
 

@@ -1,4 +1,5 @@
-#include "SceneManager.h"
+#include "runtime.h"
+#include <memory>
 
 #pragma once
 
@@ -20,12 +21,11 @@ public:
 	void Run();
 
 	// 終了チェック
-	virtual bool LoopOut() { return loopOut_; }
+	bool LoopOut() { return loopOut_; }
 
 	virtual ~FrameWork() = default;
 
 private:
+	std::unique_ptr<Runtime> m_pRuntime;
 	bool loopOut_ = false;
-
-	//SceneManager* sceneManager_ = nullptr;
 };
