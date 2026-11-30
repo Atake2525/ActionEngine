@@ -194,16 +194,7 @@ static float3 FresnelSchlick(float cosTheta, float3 f0)
     return f0 + (1.0f - f0) * pow(1.0f - saturate(cosTheta), 5.0f);
 }
 
-static float3 EvaluatePBRLight(
-    float3 baseColor,
-    float metallic,
-    float roughness,
-    float3 normal,
-    float3 viewDir,
-    float3 lightDir,
-    float3 lightColor,
-    float intensity,
-    float attenuation)
+static float3 EvaluatePBRLight(float3 baseColor, float metallic, float roughness, float3 normal, float3 viewDir, float3 lightDir, float3 lightColor, float intensity, float attenuation)
 {
     // 1つのライトからのPBR寄与を計算する共通関数。
     // Directional/Point/Spotで距離減衰や方向は違うが、BRDF計算自体は同じなのでここに集約している。
@@ -260,16 +251,7 @@ PixelShaderOutput main(VertexShaderOutput input)
 
         // DirectionalLightは距離減衰なし。ライト方向は「面からライトへ向かう方向」に揃えるため符号を反転する。
         float3 directionalLightDir = normalize(-gDirectionalLight.direction);
-        color += EvaluatePBRLight(
-            baseColor,
-            metallic,
-            roughness,
-            normal,
-            viewDir,
-            directionalLightDir,
-            gDirectionalLight.color.rgb,
-            gDirectionalLight.intensity,
-            1.0f);
+        color += EvaluatePBRLight(baseColor, metallic, roughness, normal, viewDir, directionalLightDir, gDirectionalLight.color.rgb, gDirectionalLight.intensity, 1.0f);
 
         // PointLightはワールド位置からライト位置へのベクトルを使い、radius内で距離減衰させる。
         float3 pointLightVector = gPointLight.position - input.worldPosition;
@@ -277,16 +259,7 @@ PixelShaderOutput main(VertexShaderOutput input)
         float3 pointLightDir = pointLightVector / max(pointDistance, 0.001f);
         // 既存Light構造体のdacay値を尊重し、radius端で0になる滑らかな減衰にしている。
         float pointAttenuation = pow(saturate(1.0f - pointDistance / max(gPointLight.radius, 0.001f)), max(gPointLight.dacay, 0.0f));
-        color += EvaluatePBRLight(
-            baseColor,
-            metallic,
-            roughness,
-            normal,
-            viewDir,
-            pointLightDir,
-            gPointLight.color.rgb,
-            gPointLight.intensity,
-            pointAttenuation);
+        color += EvaluatePBRLight(baseColor, metallic, roughness, normal, viewDir, pointLightDir, gPointLight.color.rgb, gPointLight.intensity, pointAttenuation);
 
         // SpotLightはPointLightの距離減衰に加えて、ライトの向きと角度によるfalloffを掛ける。
         float3 spotLightVector = gSpotLight.position - input.worldPosition;
@@ -297,16 +270,7 @@ PixelShaderOutput main(VertexShaderOutput input)
         // cosAngleからcosFalloffStartまでの範囲で滑らかに弱くする。maxで角度差0による除算を避ける。
         float spotFalloff = saturate((spotCos - gSpotLight.cosAngle) / max(gSpotLight.cosFalloffStart - gSpotLight.cosAngle, 0.001f));
         float spotAttenuation = pow(saturate(1.0f - spotDistance / max(gSpotLight.distance, 0.001f)), max(gSpotLight.dacay, 0.0f)) * spotFalloff;
-        color += EvaluatePBRLight(
-            baseColor,
-            metallic,
-            roughness,
-            normal,
-            viewDir,
-            spotLightDir,
-            gSpotLight.color.rgb,
-            gSpotLight.intensity,
-            spotAttenuation);
+        color += EvaluatePBRLight(baseColor, metallic, roughness, normal, viewDir, spotLightDir, gSpotLight.color.rgb, gSpotLight.intensity, spotAttenuation);
 
         output.color.rgb = color;
         output.color.a = alpha;

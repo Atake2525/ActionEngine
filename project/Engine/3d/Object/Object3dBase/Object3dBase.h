@@ -32,6 +32,9 @@ public:
 	// Setter(Camera)
 	void SetDefaultCamera(Camera* camera) { defaultCamera = camera; }
 
+	// 深度のみをクリア
+	void ClearDepth();
+
 	// Getter(CullingTemplate)
 	CullingTemplate GetCullingTemplate() { return cullingTemplateData; }
 
