@@ -1,15 +1,23 @@
-#include "Fullscreen.hlsli"
 
-Texture2D<float4> gTexture : register(t0);
-SamplerState gSampler : register(s0);
+#include "GrayScale.PS.hlsl"
+#include "Vignetting.PS.hlsl"
+#include "BoxFilter.PS.hlsl"
+#include "GaussianFilter.PS.hlsl"
+#include "Dissolve.PS.hlsl"
+#include "SpeedLine.PS.hlsl"
 
-struct PixelShaderOutput {
-    float4 color : SV_TARGET0;
-};
 
-PixelShaderOutput Fullscreen(VertexShaderOutput input) {
+PixelShaderOutput main(VertexShaderOutput input) {
     PixelShaderOutput output;
     output.color = gTexture.Sample(gSampler, input.texcoord);
+    
+    output = ShadingGrayscale(input, output);
+    output = ShadingVignette(input, output);
+    output = ShadingBoxFilter(input, output);
+    output = ShadingGaussianFilter(input, output);
+    output = ShadingDissolve(input, output);
+    
+    //output.color = gTexture.Sample(gSampler, input.texcoord);
    
     
     return output;

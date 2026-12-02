@@ -6,6 +6,7 @@
 #include "TextureManager.h"
 #include "SrvManager.h"
 #include "OffScreenRendering.h"
+#include "ShaderSourceLoader.h"
 
 #pragma comment(lib, "d3d12.lib")
 #pragma comment(lib, "dxgi.lib")
@@ -198,6 +199,12 @@ void DirectXBase::Initialize(WinApp& winApp) {
     InitializeScissorRect();
     CreateDXCCompiler();
 
+}
+
+void DirectXBase::ClearDepth() {
+    // 深度のみをクリアする
+    D3D12_CPU_DESCRIPTOR_HANDLE dsvHandle = dsvDescriptorHeap->GetCPUDescriptorHandleForHeapStart();
+    commandList->ClearDepthStencilView(dsvHandle, D3D12_CLEAR_FLAG_DEPTH, 1.0f, 0, 0, nullptr);
 }
 
 D3D12_CPU_DESCRIPTOR_HANDLE DirectXBase::CreateOffScreenRenderTargetView(Microsoft::WRL::ComPtr<ID3D12Resource> resource) {
@@ -396,8 +403,10 @@ void DirectXBase::CreateDXCCompiler() {
     assert(SUCCEEDED(hr));
 
     // 現時点でincludeはしないが、includeに対応するために設定を行っておく
-    hr = dxcUtils->CreateDefaultIncludeHandler(&includeHandler);
-    assert(SUCCEEDED(hr));
+   /* hr = dxcUtils->CreateDefaultIncludeHandler(&includeHandler);
+    assert(SUCCEEDED(hr));*/
+    includeHandler = Microsoft::WRL::Make<ShaderSource::Utf8IncludeHandler>(dxcUtils.Get());
+    assert(includeHandler != nullptr);
 }
 
 void DirectXBase::CreateSwapChain() {

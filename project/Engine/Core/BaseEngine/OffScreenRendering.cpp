@@ -66,6 +66,11 @@ void OffScreenRendering::Initialize(DirectXBase& directXBase, SrvManager& srvMan
 	boxFilter->boxFilterIntensity = 0.0f;
 	boxFilter->size = 5;
 
+	gaussianFilterResource = m_pDirectXBase->CreateBufferResource(sizeof(GaussianFilter));
+	gaussianFilterResource->Map(0, nullptr, reinterpret_cast<void**>(&gaussianFilter));
+	gaussianFilter->enableGaussianFilter = 0.0f;
+	gaussianFilter->sigma = 0.0f;
+
     dissolveResource = m_pDirectXBase->CreateBufferResource(sizeof(Dissolve));
     dissolveResource->Map(0, nullptr, reinterpret_cast<void**>(&dissolve));
     dissolve->edgeColor = { 1.0f, 1.0f, 1.0f };
@@ -96,6 +101,10 @@ void OffScreenRendering::Update() {
 		ImGui::SliderFloat("enable BoxFilter", &boxFilter->boxFilterIntensity, 0.0f, 1.0f);
 		ImGui::SliderInt("size", &boxFilter->size, 1, 50);
 	}
+	if (ImGui::CollapsingHeader("GaussianFilter / ガウシアンフィルター")) {
+		ImGui::Checkbox("enable GaussianFilter", &gaussianFilter->enableGaussianFilter);
+		ImGui::SliderInt("size", &boxFilter->size, 1, 50);
+	}
 	if (ImGui::CollapsingHeader("Dissolve / ディゾルブ")) {
         ImGui::ColorEdit3("EdgeColor", &dissolve->edgeColor.x);
         ImGui::SliderFloat("Threshold", &dissolve->threshold, 0.0f, 1.0f);
@@ -122,9 +131,9 @@ void OffScreenRendering::CreateRootSignature() {
 
 	// Samplerの設定
 	staticSamplers[0].Filter = D3D12_FILTER_MIN_MAG_MIP_LINEAR;   // バイナリフィルタ
-	staticSamplers[0].AddressU = D3D12_TEXTURE_ADDRESS_MODE_WRAP; // 0～1の範囲外をリピート
-	staticSamplers[0].AddressV = D3D12_TEXTURE_ADDRESS_MODE_WRAP;
-	staticSamplers[0].AddressW = D3D12_TEXTURE_ADDRESS_MODE_WRAP;
+	staticSamplers[0].AddressU = D3D12_TEXTURE_ADDRESS_MODE_CLAMP; // 画面端で折り返さないようにクランプ
+	staticSamplers[0].AddressV = D3D12_TEXTURE_ADDRESS_MODE_CLAMP;
+	staticSamplers[0].AddressW = D3D12_TEXTURE_ADDRESS_MODE_CLAMP;
 	staticSamplers[0].ComparisonFunc = D3D12_COMPARISON_FUNC_NEVER;     // 比較しない
 	staticSamplers[0].MaxLOD = D3D12_FLOAT32_MAX;                       // ありったけのMipmapを使う
 	staticSamplers[0].ShaderRegister = 0;                               // レジスタ番号0
@@ -153,10 +162,13 @@ void OffScreenRendering::CreateRootSignature() {
 	rootParameters[5].ParameterType = D3D12_ROOT_PARAMETER_TYPE_CBV;    // CBVを使う
 	rootParameters[5].ShaderVisibility = D3D12_SHADER_VISIBILITY_PIXEL; // PixelShaderを使う
 	rootParameters[5].Descriptor.ShaderRegister = 3;                    // レジスタ番号3を使う
-	rootParameters[6].ParameterType = D3D12_ROOT_PARAMETER_TYPE_DESCRIPTOR_TABLE; // DescriptorTableを使う
-	rootParameters[6].ShaderVisibility = D3D12_SHADER_VISIBILITY_PIXEL;           // PixelShaderで使う
-	rootParameters[6].DescriptorTable.pDescriptorRanges = &descriptorRange[1];        // Tableの中身の配列を指定
-	rootParameters[6].DescriptorTable.NumDescriptorRanges = 1;
+	rootParameters[6].ParameterType = D3D12_ROOT_PARAMETER_TYPE_CBV;    // CBVを使う
+	rootParameters[6].ShaderVisibility = D3D12_SHADER_VISIBILITY_PIXEL; // PixelShaderを使う
+	rootParameters[6].Descriptor.ShaderRegister = 4;                    // レジスタ番号3を使う
+	rootParameters[7].ParameterType = D3D12_ROOT_PARAMETER_TYPE_DESCRIPTOR_TABLE; // DescriptorTableを使う
+	rootParameters[7].ShaderVisibility = D3D12_SHADER_VISIBILITY_PIXEL;           // PixelShaderで使う
+	rootParameters[7].DescriptorTable.pDescriptorRanges = &descriptorRange[1];        // Tableの中身の配列を指定
+	rootParameters[7].DescriptorTable.NumDescriptorRanges = 1;
 	descriptionRootSignature.pParameters = rootParameters;              // ルートパラメータ配列へのポインタ
 	descriptionRootSignature.NumParameters = _countof(rootParameters);  // 配列の長さ
 
@@ -185,7 +197,7 @@ void OffScreenRendering::CreateRootSignature() {
 	// すべての色要素を書き込む
 	blendDesc.RenderTarget[0].RenderTargetWriteMask = D3D12_COLOR_WRITE_ENABLE_ALL;
 	// NomalBlendを行うための設定
-	blendDesc.RenderTarget[0].BlendEnable = TRUE;
+	blendDesc.RenderTarget[0].BlendEnable = FALSE; // 入力画像から計算した色をそのまま出力する
 	blendDesc.RenderTarget[0].SrcBlend = D3D12_BLEND_SRC_ALPHA;
 	blendDesc.RenderTarget[0].BlendOp = D3D12_BLEND_OP_ADD;
 	blendDesc.RenderTarget[0].DestBlend = D3D12_BLEND_INV_SRC_ALPHA;
@@ -200,14 +212,14 @@ void OffScreenRendering::CreateRootSignature() {
 	// Shaderをコンパイルする
 	vertexShaderBlob = m_pDirectXBase->CompileShader(L"Resources/shaders/PostEffect/Fullscreen.VS.hlsl", L"vs_6_0");
 	assert(vertexShaderBlob != nullptr);
-	pixelShaderBlob = m_pDirectXBase->CompileShader(L"Resources/shaders/PostEffect/Dissolve.PS.hlsl", L"ps_6_0");
+	pixelShaderBlob = m_pDirectXBase->CompileShader(L"Resources/shaders/PostEffect/Fullscreen.PS.hlsl", L"ps_6_0");
 	assert(pixelShaderBlob != nullptr);
 
 	// DepthStencilStateの設定
 	// Depthの機能を有効化する
 	depthStencilDesc.DepthEnable = false;
 	// 書き込みします
-	depthStencilDesc.DepthWriteMask = D3D12_DEPTH_WRITE_MASK_ALL;
+	depthStencilDesc.DepthWriteMask = D3D12_DEPTH_WRITE_MASK_ZERO;
 	// 比較関数はLessEqual。つまり、近ければ描画される
 	depthStencilDesc.DepthFunc = D3D12_COMPARISON_FUNC_LESS_EQUAL;
 }
@@ -231,7 +243,7 @@ void OffScreenRendering::CreateGraphicsPipeLineState() {
 	graphicsPipelineStateDesc.SampleMask = D3D12_DEFAULT_SAMPLE_MASK;
 	// DepthStencilの設定
 	graphicsPipelineStateDesc.DepthStencilState = depthStencilDesc;
-	graphicsPipelineStateDesc.DSVFormat = DXGI_FORMAT_D24_UNORM_S8_UINT;
+	graphicsPipelineStateDesc.DSVFormat = DXGI_FORMAT_UNKNOWN; // ポストエフェクトではDSVをバインドしない
 	// 実際に生成
 	HRESULT hr = m_pDirectXBase->GetDevice()->CreateGraphicsPipelineState(&graphicsPipelineStateDesc, IID_PPV_ARGS(&graphicsPilelineState));
 	assert(SUCCEEDED(hr));
@@ -250,10 +262,12 @@ void OffScreenRendering::Draw() {
 	m_pDirectXBase->GetCommandList()->SetGraphicsRootConstantBufferView(3, vignetteResource->GetGPUVirtualAddress());
 	// boxFilter
 	m_pDirectXBase->GetCommandList()->SetGraphicsRootConstantBufferView(4, boxFilterResource->GetGPUVirtualAddress());
+	// GaussianFilter
+	m_pDirectXBase->GetCommandList()->SetGraphicsRootConstantBufferView(5, gaussianFilterResource->GetGPUVirtualAddress());
 	// dissolve
-	m_pDirectXBase->GetCommandList()->SetGraphicsRootConstantBufferView(5, dissolveResource->GetGPUVirtualAddress());
+	m_pDirectXBase->GetCommandList()->SetGraphicsRootConstantBufferView(6, dissolveResource->GetGPUVirtualAddress());
 
-	m_pSrvManager->SetGraphicsRootDescriptorTable(6, noiseSrvIndex);
+	m_pSrvManager->SetGraphicsRootDescriptorTable(7, noiseSrvIndex);
 	// srvGPUHandleの設定
 	m_pSrvManager->SetGraphicsRootDescriptorTable(1, srvIndex);
 
