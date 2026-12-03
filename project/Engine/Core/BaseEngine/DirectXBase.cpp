@@ -24,14 +24,14 @@ DirectXBase::~DirectXBase() {
     CloseHandle(fenceEvent);
 }
 
-ComPtr<ID3D12Resource> DirectXBase::CreateDepthStencilTextureResource(int32_t width, int32_t height) {
+ComPtr<ID3D12Resource> DirectXBase::CreateDepthStencilTextureResource(int32_t width, int32_t height, D3D12_RESOURCE_STATES initialState) {
     // 生成するResouceの設定
     D3D12_RESOURCE_DESC resourceDesc{};
     resourceDesc.Width = width;                                   // Textureの幅
     resourceDesc.Height = height;                                 // Textureの高さ
     resourceDesc.MipLevels = 1;                                   // mipmapの数
     resourceDesc.DepthOrArraySize = 1;                            // 奥行 or 配列Textureの配列数
-    resourceDesc.Format = DXGI_FORMAT_D24_UNORM_S8_UINT;          // DepthStencilとして利用可能なフォーマット
+    resourceDesc.Format = DXGI_FORMAT_R24G8_TYPELESS;          // DepthStencilとして利用可能なフォーマット
     resourceDesc.SampleDesc.Count = 1;                            // サンプルカウント。1固定
     resourceDesc.Dimension = D3D12_RESOURCE_DIMENSION_TEXTURE2D;  // 2次元
     resourceDesc.Flags = D3D12_RESOURCE_FLAG_ALLOW_DEPTH_STENCIL; // DepthStencilとして使う通知
@@ -51,7 +51,7 @@ ComPtr<ID3D12Resource> DirectXBase::CreateDepthStencilTextureResource(int32_t wi
         &heapProperties,                  // Heapの設定
         D3D12_HEAP_FLAG_NONE,             // Heapの特殊な設定。特になし
         &resourceDesc,                    // Resourceの設定
-        D3D12_RESOURCE_STATE_DEPTH_WRITE, // 深度値を書き込む状態にしておく
+        initialState, // 深度値を書き込む状態にしておく
         &depthClearValue,                 // Clear最適値
         IID_PPV_ARGS(&resource));         // 作成するResourceポインタへのポインタ
     assert(SUCCEEDED(hr));
@@ -199,6 +199,19 @@ void DirectXBase::Initialize(WinApp& winApp) {
     InitializeScissorRect();
     CreateDXCCompiler();
 
+}
+
+void DirectXBase::SaveDepth() {
+    auto transition = [&](ComPtr<ID3D12Resource> resouce, D3D12_RESOURCE_STATES before, D3D12_RESOURCE_STATES after) {
+        D3D12_RESOURCE_BARRIER barrier{};
+        barrier.Type = D3D12_RESOURCE_BARRIER_TYPE_TRANSITION;
+        barrier.Transition.pResource = resouce.Get();
+        barrier.Transition.Subresource = D3D12_RESOURCE_BARRIER_ALL_SUBRESOURCES;
+        barrier.Transition.StateBefore = before;
+        barrier.Transition.StateAfter = after;
+
+        commandList->ResourceBarrier(1, &barrier);
+        }
 }
 
 void DirectXBase::ClearDepth() {
@@ -355,7 +368,7 @@ void DirectXBase::InitializeCommands() {
 
 void DirectXBase::InitializeDepthStenCilView() {
     // DepthStencilTexutreをウィンドウサイズで作成
-    depthStencilResource = CreateDepthStencilTextureResource(m_pWinApp->GetkClientWidth(), m_pWinApp->GetkClientHeight());
+    depthStencilResource = CreateDepthStencilTextureResource(m_pWinApp->GetkClientWidth(), m_pWinApp->GetkClientHeight(), D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
     // DSVの設定
     dsvDesc.Format = DXGI_FORMAT_D24_UNORM_S8_UINT;        // Format。基本的にはResourceに合わせる
     dsvDesc.ViewDimension = D3D12_DSV_DIMENSION_TEXTURE2D; // 2dTexture

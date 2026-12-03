@@ -45,21 +45,23 @@ struct Dissolve
 
 struct alignas(16) MotionBlur // サイズを16バイトの倍率に合わせる
 {
-	Matrix4x4 inverseViewProjection();
-	Matrix4x4 previousViewProjection();
+	Matrix4x4 inverseViewProjection{};
+	Matrix4x4 previousViewProjection{};
 
-	Vector2 inverseSize();
+	Vector2 inverseSize{};
 	float exposureScale = 0.5f; // 何フレーム分の移動をぼかすか
 	float strength = 1.0f; // 元画像との混合率 0 ~ 1
 
 	uint32_t sampleCount = 12;
 	float maxBlurPixels = 24.0f;
+	float padding[2]{}; // なぜpaddingが必要かは分からない
 };
 
 class DirectXBase;
 class SrvManager;
 class WinApp;
 class TextureManager;
+class Camera;
 
 class OffScreenRendering
 {
@@ -74,6 +76,11 @@ public:
 
 
 	void Update();
+
+	// カメラ切り替え時には、第2引数をtrueにする
+	void UpdateMotionBlurCamera(const Camera& camera, bool resetHistory = false);
+
+	void SetMotionBlurStrength(float strength);
 
 	/// <summary>
 	/// 共通描画設定
@@ -170,5 +177,12 @@ private:
     Dissolve* dissolve = nullptr;
     Microsoft::WRL::ComPtr<ID3D12Resource> dissolveResource;
     uint32_t noiseSrvIndex;
+
+	MotionBlur* motionBlur = nullptr;
+	Microsoft::WRL::ComPtr<ID3D12Resource> motionBlurResource;
+	uint32_t motionDepthSrvIndex = 0;
+	Matrix4x4 previousMotionViewProjection{};
+	bool motionHistoryValid = false;
+	float motionBlurStrength = 0.8f;
 
 };

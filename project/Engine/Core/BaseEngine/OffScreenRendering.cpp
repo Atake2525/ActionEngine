@@ -7,6 +7,7 @@
 #include "TextureManager.h"
 #include <algorithm>
 #include "ImGuiManager.h"
+#include "Camera.h"
 
 using namespace Microsoft::WRL;
 using namespace Logger;
@@ -76,6 +77,12 @@ void OffScreenRendering::Initialize(DirectXBase& directXBase, SrvManager& srvMan
     dissolve->edgeColor = { 1.0f, 1.0f, 1.0f };
     dissolve->threshold = 0.0f;
 	noiseSrvIndex = m_pTextureManager->LoadTexture("Resources/Sprite/noise0.png");
+
+	motionBlurResource = m_pDirectXBase->CreateBufferResource(sizeof(MotionBlur));
+	motionBlurResource->Map(0, nullptr, reinterpret_cast<void**>(&motionBlur));
+	*motionBlur = MotionBlur{};
+	motionBlur->inverseSize = { 1.0f / static_cast<float>(m_pWinApp->GetkClientWidth(), 1.0f / static_cast<float>(m_pWinApp->GetkClientHeight()))};
+
 }
 
 void OffScreenRendering::Update() {
@@ -279,4 +286,43 @@ void OffScreenRendering::SetGrayscaleIntensity(float value)
 {
 	float val = clamp(value, 0.0f, 1.0f);
 	grayscale->grayscaleIntensity = val;
+}
+
+void OffScreenRendering::SetMotionBlurStrength(float strength) {
+	motionBlurStrength = std::clamp(strength, 0.0f, 1.0f);
+
+	// 無効化の処理
+	if (motionBlurStrength <= 0.0f && motionBlur)
+	{
+		motionBlur->strength = 0.0f;
+		motionHistoryValid = false;
+	}
+}
+
+void OffScreenRendering::UpdateMotionBlurCamera(const Camera& camera, bool resetHistory) {
+	// FarClipDistanceがNearClipDistance以上の値になっていない限り計算しない
+	if (camera.GetFarClipDistance() <= camera.GetNearClipDistance())
+	{
+		motionBlur->strength = 0.0f;
+		motionHistoryValid = false;
+		return;
+	}
+
+	const Matrix4x4 currentViewProjection = camera.GetViewProjectionMatrix();
+
+	motionBlur->inverseViewProjection = Inverse(currentViewProjection);
+
+	if (!motionHistoryValid || resetHistory)
+	{
+		motionBlur->previousViewProjection = currentViewProjection;
+	}
+	else
+	{
+		motionBlur->previousViewProjection = previousMotionViewProjection;
+	}
+
+	motionBlur->strength = motionBlurStrength;
+
+	previousMotionViewProjection = currentViewProjection;
+	motionHistoryValid = true;
 }
