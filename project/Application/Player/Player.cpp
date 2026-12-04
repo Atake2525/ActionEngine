@@ -76,24 +76,15 @@ void Player::Initialize(Camera* camera, const std::string& jsonName)
     m_pModel->SetTransform(m_transform);
     //m_pModel->CreateCapsule();
     
-    std::string modelDirectoryPath = "Resources/Model/gltf/char";
-    model = context.engine.assets.models.LoadModel(modelDirectoryPath, "Idle.gltf", true);
-    model->AddAnimation(modelDirectoryPath, "dash.gltf", "run");
-    model->AddAnimation(modelDirectoryPath, "crouch.gltf", "crouch");
-    model->AddAnimation(modelDirectoryPath, "jump.gltf", "jump");
-    model->AddAnimation(modelDirectoryPath, "fall.gltf", "fall");
-    model->AddAnimation(modelDirectoryPath, "sneak.gltf", "sneak");
+    std::string modelDirectoryPath = "Resources/Model/gltf/hand";
+    model = context.engine.assets.models.LoadModel(modelDirectoryPath, "hand_idle.gltf", true);
+    model->AddAnimation(modelDirectoryPath, "hand_run.gltf", "run");
+    model->AddAnimation(modelDirectoryPath, "hand_crouch.gltf", "crouch");
+    model->AddAnimation(modelDirectoryPath, "hand_jump.gltf", "jump");
+    //model->AddAnimation(modelDirectoryPath, "fall.gltf", "fall");
+    //model->AddAnimation(modelDirectoryPath, "sneak.gltf", "sneak");
     m_pDrawModel = context.game.object3dFactory.Create();
     m_pDrawModel->SetModel(model);
-    // 初期モデル以外の移動アニメーションも起動時にまとめて読み込んでおく。
-    /*m_pDrawModel->AddAnimationsThreaded("Resources/Model/gltf/char", {
-        "sneak.gltf",
-        "walk.gltf",
-        "walk_back.gltf",
-        "crouch.gltf",
-        "dash.gltf",
-        "fall.gltf",
-        });*/
     m_pDrawModel->ToggleStartAnimation();
 
     m_playerAABB = m_pModel->GetAABB();
@@ -199,6 +190,7 @@ void Player::Update()
         m_pModel->SetTransform(m_transform);
 
         m_pDrawModel->SetTransform(m_transform);
+        m_pDrawModel->SetPosition({ m_transform.position.x, m_transform.position.y + m_cameraBaseTransform.position.y, m_transform.position.z });
         Vector3 modelRotate = m_cameraBaseTransform.rotate;
         modelRotate.x = 0.0f;
         m_pDrawModel->SetRotate(modelRotate);
@@ -238,7 +230,7 @@ void Player::UpdateModel() {
 
 void Player::Draw()
 {
-    //m_pDrawModel->Draw();
+    m_pDrawModel->Draw();
 }
 
 void Player::UpdateState()
