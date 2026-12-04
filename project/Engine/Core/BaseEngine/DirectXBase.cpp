@@ -182,6 +182,10 @@ void DirectXBase::InitializeDevice() {
 
 }
 
+void DirectXBase::BindBackBufferWithoutDepth() {
+    commandList->OMSetRenderTargets(1, &rtvHandles[backBufferIndex], false, nullptr);
+}
+
 void DirectXBase::Initialize(WinApp& winApp) {
 
     m_pWinApp = &winApp;
@@ -211,7 +215,17 @@ void DirectXBase::SaveDepth() {
         barrier.Transition.StateAfter = after;
 
         commandList->ResourceBarrier(1, &barrier);
-        }
+    };
+
+    transition(depthStencilResource.Get(), D3D12_RESOURCE_STATE_DEPTH_WRITE, D3D12_RESOURCE_STATE_COPY_SOURCE);
+
+    transition(depthResource.Get(), D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE, D3D12_RESOURCE_STATE_COPY_DEST);
+
+    commandList->CopyResource(depthResource.Get(), depthStencilResource.Get());
+
+    transition(depthStencilResource.Get(), D3D12_RESOURCE_STATE_COPY_SOURCE, D3D12_RESOURCE_STATE_DEPTH_WRITE);
+
+    transition(depthResource.Get(), D3D12_RESOURCE_STATE_COPY_DEST, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
 }
 
 void DirectXBase::ClearDepth() {
@@ -367,13 +381,17 @@ void DirectXBase::InitializeCommands() {
 }
 
 void DirectXBase::InitializeDepthStenCilView() {
+    int32_t width = m_pWinApp->GetkClientWidth();
+    int32_t height = m_pWinApp->GetkClientHeight();
     // DepthStencilTexutreをウィンドウサイズで作成
-    depthStencilResource = CreateDepthStencilTextureResource(m_pWinApp->GetkClientWidth(), m_pWinApp->GetkClientHeight(), D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
+    depthStencilResource = CreateDepthStencilTextureResource(width, height);
     // DSVの設定
     dsvDesc.Format = DXGI_FORMAT_D24_UNORM_S8_UINT;        // Format。基本的にはResourceに合わせる
     dsvDesc.ViewDimension = D3D12_DSV_DIMENSION_TEXTURE2D; // 2dTexture
     // DSVHeapの先頭にDSVを作る
     device->CreateDepthStencilView(depthStencilResource.Get(), &dsvDesc, dsvDescriptorHeap->GetCPUDescriptorHandleForHeapStart());
+
+    depthResource = CreateDepthStencilTextureResource(width, height, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
 }
 
 void DirectXBase::InitializeFence() {

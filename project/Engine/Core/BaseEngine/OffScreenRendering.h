@@ -49,8 +49,8 @@ struct alignas(16) MotionBlur // サイズを16バイトの倍率に合わせる
 	Matrix4x4 previousViewProjection{};
 
 	Vector2 inverseSize{};
-	float exposureScale = 0.5f; // 何フレーム分の移動をぼかすか
 	float strength = 1.0f; // 元画像との混合率 0 ~ 1
+	float exposureScale = 0.5f; // 何フレーム分の移動をぼかすか
 
 	uint32_t sampleCount = 12;
 	float maxBlurPixels = 24.0f;
@@ -123,12 +123,12 @@ public:
 private:
 	/// Rootsignature
 	// DescriptorRange
-	D3D12_DESCRIPTOR_RANGE descriptorRange[2] = {};
+	D3D12_DESCRIPTOR_RANGE descriptorRange[3] = {};
 	// Samplerの設定
 	D3D12_STATIC_SAMPLER_DESC staticSamplers[1] = {};
 	// Resource作る度に配列を増やしす
 	// RootParameter作成、PixelShaderのMatrixShaderのTransform
-	D3D12_ROOT_PARAMETER rootParameters[8] = {};
+	D3D12_ROOT_PARAMETER rootParameters[10] = {};
 	// シリアライズしてバイナリにする
 	Microsoft::WRL::ComPtr<ID3DBlob> signatureBlob = nullptr;
 	Microsoft::WRL::ComPtr<ID3DBlob> errorBlob = nullptr;

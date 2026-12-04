@@ -70,7 +70,7 @@ void OffScreenRendering::Initialize(DirectXBase& directXBase, SrvManager& srvMan
 	gaussianFilterResource = m_pDirectXBase->CreateBufferResource(sizeof(GaussianFilter));
 	gaussianFilterResource->Map(0, nullptr, reinterpret_cast<void**>(&gaussianFilter));
 	gaussianFilter->enableGaussianFilter = 0.0f;
-	gaussianFilter->sigma = 0.0f;
+	gaussianFilter->sigma = 1.0f;
 
     dissolveResource = m_pDirectXBase->CreateBufferResource(sizeof(Dissolve));
     dissolveResource->Map(0, nullptr, reinterpret_cast<void**>(&dissolve));
@@ -81,7 +81,18 @@ void OffScreenRendering::Initialize(DirectXBase& directXBase, SrvManager& srvMan
 	motionBlurResource = m_pDirectXBase->CreateBufferResource(sizeof(MotionBlur));
 	motionBlurResource->Map(0, nullptr, reinterpret_cast<void**>(&motionBlur));
 	*motionBlur = MotionBlur{};
-	motionBlur->inverseSize = { 1.0f / static_cast<float>(m_pWinApp->GetkClientWidth(), 1.0f / static_cast<float>(m_pWinApp->GetkClientHeight()))};
+	motionBlur->inverseSize = { 1.0f / static_cast<float>(m_pWinApp->GetkClientWidth()), 1.0f / static_cast<float>(m_pWinApp->GetkClientHeight())};
+	// MotionBlurで使うDepth用にSRVを作る
+	motionDepthSrvIndex = m_pSrvManager->Allocate();
+
+	D3D12_SHADER_RESOURCE_VIEW_DESC srvDesc{};
+	srvDesc.Format = DXGI_FORMAT_R24_UNORM_X8_TYPELESS;
+	srvDesc.ViewDimension = D3D12_SRV_DIMENSION_TEXTURE2D;
+	srvDesc.Shader4ComponentMapping = D3D12_DEFAULT_SHADER_4_COMPONENT_MAPPING;
+	srvDesc.Texture2D.MipLevels = 1;
+	srvDesc.Texture2D.PlaneSlice = 0;
+	m_pDirectXBase->GetDevice()->CreateShaderResourceView(m_pDirectXBase->GetDepthResource().Get(), &srvDesc, m_pSrvManager->GetCPUDescriptorHandle(motionDepthSrvIndex));
+
 
 }
 
@@ -116,6 +127,12 @@ void OffScreenRendering::Update() {
         ImGui::ColorEdit3("EdgeColor", &dissolve->edgeColor.x);
         ImGui::SliderFloat("Threshold", &dissolve->threshold, 0.0f, 1.0f);
 	}
+	if (ImGui::CollapsingHeader("MotionBlur / モーションブラー")) 
+	{
+		ImGui::DragFloat("strength", &motionBlur->strength, 0.01f);
+		ImGui::DragFloat("exposureScale", &motionBlur->exposureScale, 0.01f);
+		ImGui::DragFloat("MaxBlurPixels", &motionBlur->maxBlurPixels, 1.0f);
+	}
 	ImGui::End();
 #endif _DEBUG
 
@@ -135,6 +152,11 @@ void OffScreenRendering::CreateRootSignature() {
 	descriptorRange[1].NumDescriptors = 1;                                                       // 数は1つ
 	descriptorRange[1].RangeType = D3D12_DESCRIPTOR_RANGE_TYPE_SRV;                              // SRVを使う
 	descriptorRange[1].OffsetInDescriptorsFromTableStart = D3D12_DESCRIPTOR_RANGE_OFFSET_APPEND; // Offsetを自動計算
+
+	descriptorRange[2].BaseShaderRegister = 2;
+	descriptorRange[2].NumDescriptors = 1;
+	descriptorRange[2].RangeType = D3D12_DESCRIPTOR_RANGE_TYPE_SRV;
+	descriptorRange[2].OffsetInDescriptorsFromTableStart = D3D12_DESCRIPTOR_RANGE_OFFSET_APPEND;
 
 	// Samplerの設定
 	staticSamplers[0].Filter = D3D12_FILTER_MIN_MAG_MIP_LINEAR;   // バイナリフィルタ
@@ -176,6 +198,13 @@ void OffScreenRendering::CreateRootSignature() {
 	rootParameters[7].ShaderVisibility = D3D12_SHADER_VISIBILITY_PIXEL;           // PixelShaderで使う
 	rootParameters[7].DescriptorTable.pDescriptorRanges = &descriptorRange[1];        // Tableの中身の配列を指定
 	rootParameters[7].DescriptorTable.NumDescriptorRanges = 1;
+	rootParameters[8].ParameterType = D3D12_ROOT_PARAMETER_TYPE_CBV;     // CBVを使う
+	rootParameters[8].ShaderVisibility = D3D12_SHADER_VISIBILITY_PIXEL;	 // PixelShaderを使う
+	rootParameters[8].Descriptor.ShaderRegister = 5;					 // レジスタ番号5を使う
+	rootParameters[9].ParameterType = D3D12_ROOT_PARAMETER_TYPE_DESCRIPTOR_TABLE;
+	rootParameters[9].ShaderVisibility = D3D12_SHADER_VISIBILITY_PIXEL;
+	rootParameters[9].DescriptorTable.NumDescriptorRanges = 1;
+	rootParameters[9].DescriptorTable.pDescriptorRanges = &descriptorRange[2];
 	descriptionRootSignature.pParameters = rootParameters;              // ルートパラメータ配列へのポインタ
 	descriptionRootSignature.NumParameters = _countof(rootParameters);  // 配列の長さ
 
@@ -273,8 +302,12 @@ void OffScreenRendering::Draw() {
 	m_pDirectXBase->GetCommandList()->SetGraphicsRootConstantBufferView(5, gaussianFilterResource->GetGPUVirtualAddress());
 	// dissolve
 	m_pDirectXBase->GetCommandList()->SetGraphicsRootConstantBufferView(6, dissolveResource->GetGPUVirtualAddress());
-
 	m_pSrvManager->SetGraphicsRootDescriptorTable(7, noiseSrvIndex);
+
+	// MotionBlur
+	m_pDirectXBase->GetCommandList()->SetGraphicsRootConstantBufferView(8, motionBlurResource->GetGPUVirtualAddress());
+	m_pSrvManager->SetGraphicsRootDescriptorTable(9, motionDepthSrvIndex);
+
 	// srvGPUHandleの設定
 	m_pSrvManager->SetGraphicsRootDescriptorTable(1, srvIndex);
 
@@ -320,8 +353,6 @@ void OffScreenRendering::UpdateMotionBlurCamera(const Camera& camera, bool reset
 	{
 		motionBlur->previousViewProjection = previousMotionViewProjection;
 	}
-
-	motionBlur->strength = motionBlurStrength;
 
 	previousMotionViewProjection = currentViewProjection;
 	motionHistoryValid = true;

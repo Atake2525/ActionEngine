@@ -72,6 +72,7 @@ void Runtime::Draw() {
     m_context.engine.graphics.dx.EndOffScreenRendering(m_context.engine.graphics.offScreen.GetRenderTextureResource());
 
     m_context.engine.graphics.dx.PreDraw();
+    m_context.engine.graphics.dx.BindBackBufferWithoutDepth();
     m_context.engine.graphics.offScreen.Draw();
 
 #ifndef NDEBUG

@@ -13,11 +13,11 @@ PixelShaderOutput main(VertexShaderOutput input) {
     
     output = ShadingMotionBlur(input, output);
     
-    //output = ShadingGrayscale(input, output);
-    //output = ShadingVignette(input, output);
-    //output = ShadingBoxFilter(input, output);
+    output = ShadingGrayscale(input, output);
+    output = ShadingVignette(input, output);
+    output = ShadingBoxFilter(input, output);
     //output = ShadingGaussianFilter(input, output);
-    //output = ShadingDissolve(input, output);
+    output = ShadingDissolve(input, output);
     
     return output;
 }

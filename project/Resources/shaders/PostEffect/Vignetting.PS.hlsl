@@ -20,7 +20,7 @@ PixelShaderOutput ShadingVignette(VertexShaderOutput input, PixelShaderOutput ou
         // とりあえず0.8乗でそれっぽくしてみた
         vignette = saturate(pow(vignette, gVigentte.scale));
         // 係数として乗算
-        output.color.rgb = vignette;
+        output.color.rgb *= vignette;
     }
     
     return output;

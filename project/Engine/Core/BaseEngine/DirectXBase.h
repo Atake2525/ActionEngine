@@ -63,7 +63,7 @@ public:
 	void SaveDepth();
 	void ClearDepth();
 
-	Microsoft::WRL::ComPtr<ID3D12Resource> GetDepthResource() const { return depthResouce; }
+	Microsoft::WRL::ComPtr<ID3D12Resource> GetDepthResource() const { return depthResource; }
 
 	/// <summary>
 	/// ディスクリプターヒープの作成関数
@@ -88,6 +88,8 @@ public:
 	Microsoft::WRL::ComPtr<ID3D12Resource> UploadTextureData(Microsoft::WRL::ComPtr<ID3D12Resource> texture, const DirectX::ScratchImage& mipImages);
 
 	float GetMaxFPS() const { return m_MaxFPS; }
+
+	void BindBackBufferWithoutDepth();
 
 private:
 
@@ -257,6 +259,6 @@ private:
 
 	float clearColor[4];
 
-	Microsoft::WRL::ComPtr<ID3D12Resource> depthResouce;
+	Microsoft::WRL::ComPtr<ID3D12Resource> depthResource;
 
 };
