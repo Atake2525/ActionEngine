@@ -1,0 +1,111 @@
+{
+  "clips": [
+    {
+      "clip": "hand_walk",
+      "checked_source_frames": [
+        1,
+        8,
+        16,
+        24,
+        31
+      ],
+      "joints_checked_per_frame": 45,
+      "max_joint_error_m": 3.5669533024984074e-07,
+      "checks": "PASS"
+    },
+    {
+      "clip": "hand_run",
+      "checked_source_frames": [
+        1,
+        6,
+        12,
+        18,
+        23
+      ],
+      "joints_checked_per_frame": 45,
+      "max_joint_error_m": 4.438570442380452e-07,
+      "checks": "PASS"
+    },
+    {
+      "clip": "hand_crouch",
+      "checked_source_frames": [
+        1,
+        13,
+        25,
+        37,
+        49
+      ],
+      "joints_checked_per_frame": 45,
+      "max_joint_error_m": 3.217581343902526e-07,
+      "checks": "PASS"
+    },
+    {
+      "clip": "hand_jump",
+      "checked_source_frames": [
+        1,
+        7,
+        13,
+        19,
+        25
+      ],
+      "joints_checked_per_frame": 45,
+      "max_joint_error_m": 3.816559456248789e-07,
+      "checks": "PASS"
+    },
+    {
+      "clip": "hand_fall",
+      "checked_source_frames": [
+        1,
+        8,
+        16,
+        24,
+        31
+      ],
+      "joints_checked_per_frame": 45,
+      "max_joint_error_m": 3.478711107352004e-07,
+      "checks": "PASS"
+    },
+    {
+      "clip": "hand_idle",
+      "checked_source_frames": [
+        1,
+        16,
+        31,
+        46,
+        61
+      ],
+      "joints_checked_per_frame": 45,
+      "max_joint_error_m": 4.0535540904806387e-07,
+      "checks": "PASS",
+      "idle_vertical_travel_m": 0.039999961853027344,
+      "idle_period_seconds": 2.0
+    }
+  ],
+  "blend_contents": {
+    "scenes": [
+      "Hand_Pose_Reference_Review",
+      "FPS_Hands_Preview"
+    ],
+    "actions": [
+      "hand_walk",
+      "hand_run",
+      "hand_jump",
+      "hand_idle",
+      "hand_fall",
+      "hand_crouch"
+    ],
+    "objects": [
+      "Reference_Side",
+      "Reference_Palm",
+      "Reference_Left_FPS_Hands_Surface",
+      "Reference_Left_FPS_Hands_Joints",
+      "FPS_Key",
+      "FPS_Hands_Surface",
+      "FPS_Hands_Rig",
+      "FPS_Hands_Joints",
+      "FPS_Fill",
+      "FPS_Camera"
+    ]
+  },
+  "result": "PASS"
+}

@@ -1,4 +1,5 @@
-#include "Vignetting.PS.hlsl"
+#include "Fullscreen.hlsli"
+#pragma once
     
 static const float PI = 3.14159265f;
 
@@ -9,29 +10,24 @@ struct BoxFilter
 };
 ConstantBuffer<BoxFilter> gBoxFilter : register(b2);
 
-PixelShaderOutput ShadingBoxFilter(VertexShaderOutput input)
+PixelShaderOutput ShadingBoxFilter(VertexShaderOutput input, PixelShaderOutput output)
 {
-    
-    
-    PixelShaderOutput output;
-    output = ShadingVignetting(input);
-    
     const float kernel = 1.0f / (gBoxFilter.size * gBoxFilter.size);
         
-    uint width, height; // 1. uvStepSize‚ÌZo
+    uint width, height; // 1. uvStepSizeã®ç®—å‡º
     gTexture.GetDimensions(width, height);
     float2 uvStepSize = float2(rcp(width), rcp(height));
     float3 color = float3(0.0f, 0.0f, 0.0f);
         
-    // index‚Ì’†S‚ğZo
+    // indexã®ä¸­å¿ƒã‚’ç®—å‡º
     int center = gBoxFilter.size - ((gBoxFilter.size - 1) / 2);
     for (int x = 0; x < gBoxFilter.size + 0; ++x)
     {
         for (int y = 0; y < gBoxFilter.size + 0; ++y)
         {
-            // 3. Œ»İ‚Ìtexcoord‚ğZo
+            // 3. ç¾åœ¨ã®texcoordã‚’ç®—å‡º
             float2 texcoord = input.texcoord + float2(x - center, y - center) * uvStepSize;
-            // 4. F‚É1/9Š|‚¯‚Ä‘«‚·
+            // 4. è‰²ã«1/9æ›ã‘ã¦è¶³ã™
             float3 fetchColor = gTexture.Sample(gSampler, texcoord).rgb;
             color.rgb += fetchColor * kernel;
         }

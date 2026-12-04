@@ -1,0 +1,158 @@
+[
+  {
+    "file": "hand_crouch.gltf",
+    "clip": "hand_crouch",
+    "duration_seconds": 1.600000023841858,
+    "loop": true,
+    "skins": 1,
+    "joints_per_skin": 45,
+    "vertices": 14613,
+    "triangles": 24608,
+    "animated_channels": 135,
+    "moving_channels": 7,
+    "max_weight_sum_error": 0.0,
+    "max_bind_error_m": 1.9428737179048804e-07,
+    "max_loop_seam": 6.000769346056751e-19,
+    "orientation": [
+      {
+        "side": "Left",
+        "thumb_inward": true
+      },
+      {
+        "side": "Right",
+        "thumb_inward": true
+      }
+    ],
+    "checks": "PASS"
+  },
+  {
+    "file": "hand_fall.gltf",
+    "clip": "hand_fall",
+    "duration_seconds": 1.0,
+    "loop": true,
+    "skins": 1,
+    "joints_per_skin": 45,
+    "vertices": 14613,
+    "triangles": 24608,
+    "animated_channels": 135,
+    "moving_channels": 6,
+    "max_weight_sum_error": 0.0,
+    "max_bind_error_m": 1.9428737179048804e-07,
+    "max_loop_seam": 0,
+    "orientation": [
+      {
+        "side": "Left",
+        "thumb_inward": true
+      },
+      {
+        "side": "Right",
+        "thumb_inward": true
+      }
+    ],
+    "checks": "PASS"
+  },
+  {
+    "file": "hand_idle.gltf",
+    "clip": "hand_idle",
+    "duration_seconds": 2.0,
+    "loop": true,
+    "skins": 1,
+    "joints_per_skin": 45,
+    "vertices": 14613,
+    "triangles": 24608,
+    "animated_channels": 135,
+    "moving_channels": 35,
+    "max_weight_sum_error": 0.0,
+    "max_bind_error_m": 1.9428737179048804e-07,
+    "max_loop_seam": 2.2662155572732605e-18,
+    "orientation": [
+      {
+        "side": "Left",
+        "thumb_inward": true
+      },
+      {
+        "side": "Right",
+        "thumb_inward": true
+      }
+    ],
+    "checks": "PASS"
+  },
+  {
+    "file": "hand_jump.gltf",
+    "clip": "hand_jump",
+    "duration_seconds": 0.800000011920929,
+    "loop": false,
+    "skins": 1,
+    "joints_per_skin": 45,
+    "vertices": 14613,
+    "triangles": 24608,
+    "animated_channels": 135,
+    "moving_channels": 36,
+    "max_weight_sum_error": 0.0,
+    "max_bind_error_m": 1.9428737179048804e-07,
+    "max_loop_seam": 0,
+    "orientation": [
+      {
+        "side": "Left",
+        "thumb_inward": true
+      },
+      {
+        "side": "Right",
+        "thumb_inward": true
+      }
+    ],
+    "checks": "PASS"
+  },
+  {
+    "file": "hand_run.gltf",
+    "clip": "hand_run",
+    "duration_seconds": 0.7333333492279053,
+    "loop": true,
+    "skins": 1,
+    "joints_per_skin": 45,
+    "vertices": 14613,
+    "triangles": 24608,
+    "animated_channels": 135,
+    "moving_channels": 7,
+    "max_weight_sum_error": 0.0,
+    "max_bind_error_m": 1.9428737179048804e-07,
+    "max_loop_seam": 9.914692701178996e-18,
+    "orientation": [
+      {
+        "side": "Left",
+        "thumb_inward": true
+      },
+      {
+        "side": "Right",
+        "thumb_inward": true
+      }
+    ],
+    "checks": "PASS"
+  },
+  {
+    "file": "hand_walk.gltf",
+    "clip": "hand_walk",
+    "duration_seconds": 1.0,
+    "loop": true,
+    "skins": 1,
+    "joints_per_skin": 45,
+    "vertices": 14613,
+    "triangles": 24608,
+    "animated_channels": 135,
+    "moving_channels": 7,
+    "max_weight_sum_error": 0.0,
+    "max_bind_error_m": 1.9428737179048804e-07,
+    "max_loop_seam": 4.759052546196755e-18,
+    "orientation": [
+      {
+        "side": "Left",
+        "thumb_inward": true
+      },
+      {
+        "side": "Right",
+        "thumb_inward": true
+      }
+    ],
+    "checks": "PASS"
+  }
+]

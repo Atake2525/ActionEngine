@@ -1,4 +1,5 @@
-#include "BoxFilter.PS.hlsl"
+#include "Fullscreen.hlsli"
+#pragma once
 
 Texture2D<float> gMaskTexture : register(t1);
 
@@ -8,13 +9,10 @@ struct Dissolve
     float threshold;
     //float edgerange;
 };
-ConstantBuffer<Dissolve> gDissolve : register(b3);
+ConstantBuffer<Dissolve> gDissolve : register(b4);
 
-PixelShaderOutput main(VertexShaderOutput input)
-{
-    PixelShaderOutput output;
-    
-    output = ShadingBoxFilter(input);
+PixelShaderOutput ShadingDissolve(VertexShaderOutput input, PixelShaderOutput output)
+{   
     // 必要なら box filter を取得（今回はシーン色を使う）
     // output = ShadingBoxFilter(input); // もしフィルタを使う場合は scene を上書きせず保持する
 
