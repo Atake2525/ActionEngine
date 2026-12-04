@@ -119,6 +119,8 @@ void GameScene::Update() {
     }
 
     m_pCamera->Update();
+    context.engine.graphics.offScreen.UpdateMotionBlurCamera(*m_pCamera);
+
     m_pPlayer->UpdateModel();
 
     m_pStage->Update();
@@ -147,6 +149,8 @@ void GameScene::Draw() {
     context.engine.graphics.object3DBase.ShaderDraw();
 
     m_pStage->DrawObject3d();
+
+    context.engine.graphics.dx.SaveDepth();
 
     context.engine.graphics.object3DBase.ClearDepth();
     context.engine.graphics.object3DBase.ShaderDraw();

@@ -1,4 +1,5 @@
-#include "BoxFilter.PS.hlsl"
+#include "Fullscreen.hlsli"
+#pragma once
 
 struct GaussianFilter
 {
@@ -35,19 +36,16 @@ float f(float a[3][3], float kernel[3][3], float x, float y)
     return sum;
 }
 
-PixelShaderOutput main(VertexShaderOutput input)
-{
-    PixelShaderOutput output;
-    output = ShadingBoxFilter(input);
-    
+PixelShaderOutput ShadingGaussianFilter(VertexShaderOutput input, PixelShaderOutput output)
+{   
     if (gGaussianFilter.enableGaussianFilter)
     {
-        // kernel‚ğ‹‚ß‚éBweight‚ÍŒã‚Ås‚¤
+        // kernelã‚’æ±‚ã‚ã‚‹ã€‚weightã¯å¾Œã§è¡Œã†
         float weight = 0.0f;
         float kernel3x3[3][3];
         for (int x = 0; x < 3; ++x)
         {
-            for (int y = 0; x < 3; ++y)
+            for (int y = 0; y < 3; ++y)
             {
                 kernel3x3[x][y] = Gauss(kIndex[x][y].x, kIndex[x][y].y, gGaussianFilter.sigma);
                 weight += kernel3x3[x][y];

@@ -207,6 +207,7 @@ xcopy "$(SolutionDir)Resources" "$(TargetDir)Resources\" /E /I /Y /D</Command>
     <ClInclude Include="Application\Player\CrouchState.h" />
     <ClInclude Include="Application\Player\ClimbingState.h" />
     <ClInclude Include="Engine\3d\Model\Model\ModelLoader.h" />
+    <ClInclude Include="Engine\Core\BaseEngine\ShaderSourceLoader.h" />
     <ClInclude Include="Engine\Math\EngineContext.h" />
     <ClInclude Include="Engine\2d\UI\UIElement.h" />
     <ClInclude Include="Engine\3d\DebugLine\DebugLine.h" />
