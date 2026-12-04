@@ -718,6 +718,7 @@
       <Filter>Engine\3d\Model\Model</Filter>
     </ClInclude>
     <ClInclude Include="Engine\3d\Camera\OrbitCameraController.h" />
+    <ClInclude Include="Engine\Core\BaseEngine\ShaderSourceLoader.h" />
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="Resources\shaders\DebugLine\DebugLine.PS.hlsl">

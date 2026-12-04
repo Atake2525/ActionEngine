@@ -60,7 +60,10 @@ public:
 	Microsoft::WRL::ComPtr<ID3D12Device> GetDevice() const { return device.Get(); }
 	Microsoft::WRL::ComPtr<ID3D12GraphicsCommandList> GetCommandList() const { return commandList.Get(); }
 
+	void SaveDepth();
 	void ClearDepth();
+
+	Microsoft::WRL::ComPtr<ID3D12Resource> GetDepthResource() const { return depthResource; }
 
 	/// <summary>
 	/// ディスクリプターヒープの作成関数
@@ -86,12 +89,14 @@ public:
 
 	float GetMaxFPS() const { return m_MaxFPS; }
 
+	void BindBackBufferWithoutDepth();
+
 private:
 
 	// DirectX12デバイス
 	Microsoft::WRL::ComPtr<ID3D12Device> device;
 
-	Microsoft::WRL::ComPtr<ID3D12Resource> CreateDepthStencilTextureResource(int32_t width, int32_t height);
+	Microsoft::WRL::ComPtr<ID3D12Resource> CreateDepthStencilTextureResource(int32_t width, int32_t height, D3D12_RESOURCE_STATES initialState = D3D12_RESOURCE_STATE_DEPTH_WRITE);
 
 	// FPS固定初期化
 	void InitializeFixFPS();
@@ -253,5 +258,7 @@ private:
 	uint32_t textureIndex;
 
 	float clearColor[4];
+
+	Microsoft::WRL::ComPtr<ID3D12Resource> depthResource;
 
 };
