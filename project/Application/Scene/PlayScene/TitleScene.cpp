@@ -14,6 +14,8 @@
 
 using namespace std;
 
+bool TitleScene::m_isPlayedBGM = false;
+
 void TitleScene::Initialize() {
     AppContext& context = *m_pContext;
 
@@ -117,19 +119,22 @@ void TitleScene::Update() {
 
     std::string pressUI = m_titleSceneUI->GetPressUI();
 
-    if (pressUI == "bootScreen")
+    if (!m_screenChange)
     {
-        m_sceneScreen = TitleSceneScreen::TitleScreen;
-    }
-    else if (pressUI == "start" && !m_showCredit)
-    {
-        m_screenChange = true;
-        m_charModel->ChangePlayAnimation("TitleScreen");
-        m_charModel->ResetAnimationTime();
-    }
-    else if (pressUI == "exit" && !m_showCredit)
-    {
-        finished = true;
+        if (pressUI == "bootScreen")
+        {
+            m_sceneScreen = TitleSceneScreen::TitleScreen;
+        }
+        else if (pressUI == "start" && !m_showCredit)
+        {
+            m_screenChange = true;
+            m_charModel->ChangePlayAnimation("TitleScreen");
+            m_charModel->ResetAnimationTime();
+        }
+        else if (pressUI == "exit" && !m_showCredit)
+        {
+            finished = true;
+        }
     }
 
     switch (m_sceneScreen)
@@ -176,6 +181,14 @@ void TitleScene::Update() {
     context.world.skyBox.Update(m_pContext->world.light);
 
     m_pCamera->Update();
+
+    // BGM設定
+    if (!m_isPlayedBGM)
+    {
+        context.engine.assets.audio.LoadMP3("Resources/sound/Experimenta_Model_short.mp3", "BGM", 0.35f);
+        context.engine.assets.audio.Play("BGM", true);
+        m_isPlayedBGM = true;
+    }
 }
 
 void TitleScene::Draw() {

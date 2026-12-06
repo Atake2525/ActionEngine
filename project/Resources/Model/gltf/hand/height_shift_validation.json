@@ -1,0 +1,146 @@
+{
+  "added_offset_m": 1.5,
+  "blender_axis": "+Z",
+  "gltf_engine_axis": "+Y",
+  "clips": [
+    {
+      "clip": "hand_idle",
+      "checked_frames": [
+        1,
+        16,
+        31,
+        46,
+        61
+      ],
+      "joints_per_frame": 45,
+      "offset_blender_world": [
+        0,
+        0,
+        1.5
+      ],
+      "offset_gltf_and_engine": [
+        0,
+        1.5,
+        0
+      ],
+      "max_shift_error_m": 3.625608998714816e-07,
+      "checks": "PASS"
+    },
+    {
+      "clip": "hand_walk",
+      "checked_frames": [
+        1,
+        8,
+        16,
+        24,
+        31
+      ],
+      "joints_per_frame": 45,
+      "offset_blender_world": [
+        0,
+        0,
+        1.5
+      ],
+      "offset_gltf_and_engine": [
+        0,
+        1.5,
+        0
+      ],
+      "max_shift_error_m": 3.6378370570342845e-07,
+      "checks": "PASS"
+    },
+    {
+      "clip": "hand_run",
+      "checked_frames": [
+        1,
+        6,
+        12,
+        18,
+        23
+      ],
+      "joints_per_frame": 45,
+      "offset_blender_world": [
+        0,
+        0,
+        1.5
+      ],
+      "offset_gltf_and_engine": [
+        0,
+        1.5,
+        0
+      ],
+      "max_shift_error_m": 3.6164108215306987e-07,
+      "checks": "PASS"
+    },
+    {
+      "clip": "hand_crouch",
+      "checked_frames": [
+        1,
+        13,
+        25,
+        37,
+        49
+      ],
+      "joints_per_frame": 45,
+      "offset_blender_world": [
+        0,
+        0,
+        1.5
+      ],
+      "offset_gltf_and_engine": [
+        0,
+        1.5,
+        0
+      ],
+      "max_shift_error_m": 2.7314279645418166e-07,
+      "checks": "PASS"
+    },
+    {
+      "clip": "hand_jump",
+      "checked_frames": [
+        1,
+        7,
+        13,
+        19,
+        25
+      ],
+      "joints_per_frame": 45,
+      "offset_blender_world": [
+        0,
+        0,
+        1.5
+      ],
+      "offset_gltf_and_engine": [
+        0,
+        1.5,
+        0
+      ],
+      "max_shift_error_m": 3.604110068812318e-07,
+      "checks": "PASS"
+    },
+    {
+      "clip": "hand_fall",
+      "checked_frames": [
+        1,
+        8,
+        16,
+        24,
+        31
+      ],
+      "joints_per_frame": 45,
+      "offset_blender_world": [
+        0,
+        0,
+        1.5
+      ],
+      "offset_gltf_and_engine": [
+        0,
+        1.5,
+        0
+      ],
+      "max_shift_error_m": 2.682209014892578e-07,
+      "checks": "PASS"
+    }
+  ],
+  "result": "PASS"
+}
