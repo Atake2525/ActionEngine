@@ -42,10 +42,10 @@ private:
     bool m_pause = false;
 
     // 初期位置の計算に使う変数
-    Vector2 m_windowSize = { 0.0f };
+    Math::Vector2 m_windowSize = { 0.0f };
 
     // 選択されているときの移動値
-    Vector2 m_selectingPos = { 0.0f, 10.0f };
+    Math::Vector2 m_selectingPos = { 0.0f, 10.0f };
     // 選択されているときのサイズの倍率
     float m_selectingScale = 1.2f;
 

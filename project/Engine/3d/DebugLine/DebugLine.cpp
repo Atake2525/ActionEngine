@@ -1,7 +1,7 @@
 #include "DebugLine.h"
 #include "DirectXBase.h"
 #include "DebugLineBase.h"
-#include "kMath.h"
+#include "MathUtility.h"
 #include "ImGuiManager.h"
 #include "Camera.h"
 #include <algorithm>
@@ -21,24 +21,24 @@ void DebugLine::Initialize(DebugLineBase& debugLineBase) {
 
     transformationMatrixResource = m_pDebugLineBase->GetDirectXBase().CreateBufferResource(sizeof(LineTransformationMatrix));
     transformationMatrixResource->Map(0, nullptr, reinterpret_cast<void**>(&transformationMatrix));
-    transformationMatrix->WVP = MakeIdentity4x4();
+    transformationMatrix->WVP = Math::MakeIdentity4x4();
 
     transform = Transform::Default;
     m_pCamera = m_pDebugLineBase->GetCamera();
 }
 
 // --- ヘルパー: 線を追加（ローカル座標） ---
-void DebugLine::AddLine(const Vector3& p1, const Vector3& p2, const Vector4& color) {
+void DebugLine::AddLine(const Math::Vector3& p1, const Math::Vector3& p2, const Math::Vector4& color) {
     baseVertices.push_back({ {p1.x, p1.y, p1.z, 1.0f}, color });
     baseVertices.push_back({ {p2.x, p2.y, p2.z, 1.0f}, color });
 }
 
 // --- ヘルパー: 円を描画 ---
-void DebugLine::AddCircle(const Vector3& center, float radius, const Vector3& normal, const Vector4& color, int segments) {
+void DebugLine::AddCircle(const Math::Vector3& center, float radius, const Math::Vector3& normal, const Math::Vector4& color, int segments) {
     // normalが(0,1,0)ならXZ平面、(1,0,0)ならYZ平面、(0,0,1)ならXY平面
     float angleStep = (XM_PI * 2.0f) / segments;
 
-    auto GetOffset = [&](float angle) -> Vector3 {
+    auto GetOffset = [&](float angle) -> Math::Vector3 {
         float s = sinf(angle) * radius;
         float c = cosf(angle) * radius;
         if (fabsf(normal.y) > 0.5f) return { c, 0.0f, s };      // XZ平面
@@ -49,18 +49,18 @@ void DebugLine::AddCircle(const Vector3& center, float radius, const Vector3& no
     for (int i = 0; i < segments; ++i) {
         float a1 = i * angleStep;
         float a2 = (i + 1) * angleStep;
-        Vector3 off1 = GetOffset(a1);
-        Vector3 off2 = GetOffset(a2);
-        Vector3 p1 = { center.x + off1.x, center.y + off1.y, center.z + off1.z };
-        Vector3 p2 = { center.x + off2.x, center.y + off2.y, center.z + off2.z };
+        Math::Vector3 off1 = GetOffset(a1);
+        Math::Vector3 off2 = GetOffset(a2);
+        Math::Vector3 p1 = { center.x + off1.x, center.y + off1.y, center.z + off1.z };
+        Math::Vector3 p2 = { center.x + off2.x, center.y + off2.y, center.z + off2.z };
         AddLine(p1, p2, color);
     }
 }
 
 // --- AABB (軸平行境界ボックス) ---
-void DebugLine::AddBox(const Vector3& size, const Vector4& color) {
-    Vector3 half = { size.x * 0.5f, size.y * 0.5f, size.z * 0.5f };
-    Vector3 p[8] = {
+void DebugLine::AddBox(const Math::Vector3& size, const Math::Vector4& color) {
+    Math::Vector3 half = { size.x * 0.5f, size.y * 0.5f, size.z * 0.5f };
+    Math::Vector3 p[8] = {
         { -half.x, -half.y, -half.z }, { +half.x, -half.y, -half.z },
         { +half.x, +half.y, -half.z }, { -half.x, +half.y, -half.z },
         { -half.x, -half.y, +half.z }, { +half.x, -half.y, +half.z },
@@ -78,25 +78,25 @@ void DebugLine::AddBox(const Vector3& size, const Vector4& color) {
 
 // --- OBB (回転を伴う境界ボックス) ---
 // 実装上はAddBoxと同じだが、transform.rotateが効くため回転ボックスになる
-void DebugLine::AddOBB(const Vector3& size, const Vector4& color) {
+void DebugLine::AddOBB(const Math::Vector3& size, const Math::Vector4& color) {
     AddBox(size, color);
 }
 
 // --- 球 ---
-void DebugLine::AddSphere(float radius, const Vector4& color, int segments) {
-    Vector3 origin = { 0, 0, 0 };
+void DebugLine::AddSphere(float radius, const Math::Vector4& color, int segments) {
+    Math::Vector3 origin = { 0, 0, 0 };
     AddCircle(origin, radius, { 0,1,0 }, color, segments); // XZ平面
     AddCircle(origin, radius, { 1,0,0 }, color, segments); // YZ平面
     AddCircle(origin, radius, { 0,0,1 }, color, segments); // XY平面
 }
 
 // --- カプセル (Y軸方向) ---
-void DebugLine::AddCapsule(float height, float radius, const Vector4& color, int segments) {
+void DebugLine::AddCapsule(float height, float radius, const Math::Vector4& color, int segments) {
     float halfHeight = height * 0.5f;
     float cylinderHalf = std::max(0.0f, halfHeight - radius);
 
-    Vector3 top = { 0, cylinderHalf, 0 };
-    Vector3 bottom = { 0, -cylinderHalf, 0 };
+    Math::Vector3 top = { 0, cylinderHalf, 0 };
+    Math::Vector3 bottom = { 0, -cylinderHalf, 0 };
 
     // 円筒部分
     AddCircle(top, radius, { 0,1,0 }, color, segments);
@@ -140,7 +140,7 @@ void DebugLine::Update() {
     // --- プリミティブ追加 ---
     static float color[4] = { 1.0f, 1.0f, 0.0f, 1.0f }; // デフォルトは黄色
     ImGui::ColorEdit4("Primitive Color", color);
-    Vector4 col = { color[0], color[1], color[2], color[3] };
+    Math::Vector4 col = { color[0], color[1], color[2], color[3] };
 
     if (ImGui::CollapsingHeader("Add Primitives", ImGuiTreeNodeFlags_DefaultOpen)) {
 
@@ -191,16 +191,16 @@ void DebugLine::Update() {
     // --- Transform適用 ---
     // baseVerticesに対してワールド行列を適用してlineVerticesを生成
     lineVertices.clear();
-    Matrix4x4 worldMat = MakeAffineMatrix(transform);
+    Math::Matrix4x4 worldMat = Math::MakeAffineMatrix(transform);
 
     for (const auto& v : baseVertices) {
-        Vector3 pos = { v.position.x + transform.position.x, v.position.y + transform.position.y, v.position.z + transform.position.z };
-        Vector3 transformed = TransformNormal(pos, worldMat); // あなたのkMathにある変換関数
+        Math::Vector3 pos = { v.position.x + transform.position.x, v.position.y + transform.position.y, v.position.z + transform.position.z };
+        Math::Vector3 transformed = Math::TransformNormal(pos, worldMat); // あなたのMathUtilityにある変換関数
         lineVertices.push_back({ {transformed.x, transformed.y, transformed.z, 1.0f}, v.color });
     }
 
     // ワールド行列の計算（カメラとの合成）
-    Matrix4x4 viewProjectionMatrix = MakeIdentity4x4();
+    Math::Matrix4x4 viewProjectionMatrix = Math::MakeIdentity4x4();
     if (m_pCamera) {
         viewProjectionMatrix = (m_pCamera->GetViewProjectionMatrix());
     }

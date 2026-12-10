@@ -47,7 +47,7 @@ public:
 	const int32_t& GetkClientWidth() const { return kClientWidth; }
 	const int32_t& GetkClientHeight() const { return kClientHeight; }
 
-	const Vector2 GetWindowSize() const { return { float(kClientWidth), float(kClientHeight) }; }
+	const Math::Vector2 GetWindowSize() const { return { float(kClientWidth), float(kClientHeight) }; }
 
 	const WindowMode& GetWindowMode() const { return windowMode; }
 

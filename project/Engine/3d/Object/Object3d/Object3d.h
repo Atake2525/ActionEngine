@@ -15,7 +15,7 @@
 #include "Matrix4x4.h"
 #include "Transform.h"
 #include "Quaternion.h"
-#include "kMath.h"
+#include "MathUtility.h"
 
 #include "Animator.h"
 #include "Model.h"
@@ -102,26 +102,26 @@ public:
     //  Transform
     // ============================
     const Transform& GetTransform() const { return transform; }
-    const Vector3& GetPosition() const { return transform.position; }
-    const Vector3& GetScale() const { return transform.scale; }
-    const Vector3& GetRotate() const { return transform.rotate; }
-    const Vector3 GetRotateInDegree() const;
+    const Math::Vector3& GetPosition() const { return transform.position; }
+    const Math::Vector3& GetScale() const { return transform.scale; }
+    const Math::Vector3& GetRotate() const { return transform.rotate; }
+    const Math::Vector3 GetRotateInDegree() const;
 
     void SetTransform(const Transform& transform) { this->transform = transform; }
-    void SetTransform(const Vector3& position, const Vector3& scale, const Vector3& rotate);
-    void SetPosition(const Vector3& position) { transform.position = position; }
-    void SetScale(const Vector3& scale) { transform.scale = scale; }
-    void SetRotate(const Vector3& rotate) { transform.rotate = rotate; }
-    void SetRotateInDegree(const Vector3& rotate);
+    void SetTransform(const Math::Vector3& position, const Math::Vector3& scale, const Math::Vector3& rotate);
+    void SetPosition(const Math::Vector3& position) { transform.position = position; }
+    void SetScale(const Math::Vector3& scale) { transform.scale = scale; }
+    void SetRotate(const Math::Vector3& rotate) { transform.rotate = rotate; }
+    void SetRotateInDegree(const Math::Vector3& rotate);
 
     // 任意軸回転
-    void SetAxisAngle(const Vector3& rotate) { axisAngle = Normalize(rotate); }
-    void SetQuaternionAngle(const float& angle) { rotateQuaternionMatrix = MakeRotateAxisAngle(axisAngle, angle); }
+    void SetAxisAngle(const Math::Vector3& rotate) { axisAngle = Math::Normalize(rotate); }
+    void SetQuaternionAngle(const float& angle) { rotateQuaternionMatrix = Math::MakeRotateAxisAngle(axisAngle, angle); }
 
     // ============================
     //  Parent Transform
     // ============================
-    void SetParent(const Matrix4x4& worldMatrix) {
+    void SetParent(const Math::Matrix4x4& worldMatrix) {
         parent = worldMatrix;
         isParent = true;
         isTranslateParent = false;
@@ -129,7 +129,7 @@ public:
     }
     void DeleteParent() { isParent = false; }
 
-    void SetTranslateParent(const Matrix4x4& worldMatrix) {
+    void SetTranslateParent(const Math::Matrix4x4& worldMatrix) {
         translateParent = worldMatrix;
         isTranslateParent = true;
         isParent = false;
@@ -137,7 +137,7 @@ public:
     }
     void DeleteTranslateParent() { isTranslateParent = false; }
 
-    void SetRotateParent(const Matrix4x4& worldMatrix) {
+    void SetRotateParent(const Math::Matrix4x4& worldMatrix) {
         rotateParent = worldMatrix;
         isRotateParent = true;
         isTranslateParent = false;
@@ -148,8 +148,8 @@ public:
     // ============================
     //  Rendering
     // ============================
-    const Vector4& GetColor() const;
-    void SetColor(const Vector4 color);
+    const Math::Vector4& GetColor() const;
+    void SetColor(const Math::Vector4 color);
     void SetEnableLighting(const bool enableLighting);
     const bool GetEnableLighting() const;
     const float GetEnvironmentCoefficient() const;
@@ -170,7 +170,7 @@ public:
     //  Collision
     // ============================
     const AABB& GetAABB() const { return aabb; }
-    const Matrix4x4& GetWorldMatrix() const { return worldMatrix; }
+    const Math::Matrix4x4& GetWorldMatrix() const { return worldMatrix; }
     const Capsule& GetCapsule() const { return capsule; }
     const OBB& GetOBB() const { return obb; }    const std::vector<OBB>& GetMultiMeshOBB() const { return multiMeshOBB; }
 
@@ -192,9 +192,9 @@ public:
     // ============================
     //  Joint Info
     // ============================
-    const Vector3 GetJointPosition(const std::string jointName);
-    const Vector3 GetJointNormal(const std::string jointName);
-    const Matrix4x4 GetJointMatrix(const std::string& jointName);
+    const Math::Vector3 GetJointPosition(const std::string jointName);
+    const Math::Vector3 GetJointNormal(const std::string jointName);
+    const Math::Matrix4x4 GetJointMatrix(const std::string& jointName);
 
 private:
     DirectXBase* m_pDirectXBase = nullptr;
@@ -206,17 +206,17 @@ private:
     //  Transform Data
     // ============================
     Transform transform;
-    Vector3 axisAngle;
-    Matrix4x4 rotateQuaternionMatrix;
+    Math::Vector3 axisAngle;
+    Math::Matrix4x4 rotateQuaternionMatrix;
 
-    Matrix4x4 parent;
+    Math::Matrix4x4 parent;
     bool isParent = false;
-    Matrix4x4 translateParent;
+    Math::Matrix4x4 translateParent;
     bool isTranslateParent = false;
-    Matrix4x4 rotateParent;
+    Math::Matrix4x4 rotateParent;
     bool isRotateParent = false;
 
-    Matrix4x4 worldMatrix;
+    Math::Matrix4x4 worldMatrix;
 
     // ============================
     //  Camera Data
@@ -224,7 +224,7 @@ private:
     Camera* camera = nullptr;
 
     struct CameraForGPU {
-        Vector3 worldPosition;
+        Math::Vector3 worldPosition;
         float nearClipDistance;
         float farClipDistance;
         float drawHeihgt;

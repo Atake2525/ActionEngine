@@ -117,19 +117,19 @@ public:
     /// <param name="mouseNumer">2 = マウスホイール押し込み</param>
     bool ReturnMouse(int mouseNumber);
 
-    Vector2 GetMousePos2();
+    Math::Vector2 GetMousePos2();
 
-    Vector3 GetMousePos3();
+    Math::Vector3 GetMousePos3();
 
-    Vector2 GetWindowMousePos2();
+    Math::Vector2 GetWindowMousePos2();
 
-    Vector3 GetWindowMousePos3();
+    Math::Vector3 GetWindowMousePos3();
 
     // マウスの移動量を取得(Vector2)
-    Vector2 GetMouseVel2();
+    Math::Vector2 GetMouseVel2();
 
     // マウスの移動量を取得(Vector3)
-    Vector3 GetMouseVel3();
+    Math::Vector3 GetMouseVel3();
 
     /// <summary>
     /// マウスカーソルの表示変更
@@ -139,33 +139,33 @@ public:
     void ShowMouseCursor(bool flag);
 
     // ジョイスティック左の傾きを取得(Vector2)
-    Vector2 GetLeftJoyStickPos2(const float deadZone);
+    Math::Vector2 GetLeftJoyStickPos2(const float deadZone);
 
     // ジョイスティック左の傾きを取得(Vector3)
-    Vector3 GetLeftJoyStickPos3(const float deadZone);
+    Math::Vector3 GetLeftJoyStickPos3(const float deadZone);
 
     // ジョイスティック右の傾きを取得(Vector2)
-    Vector2 GetRightJoyStickPos2(const float deadZone);
+    Math::Vector2 GetRightJoyStickPos2(const float deadZone);
 
     // ジョイスティック右の傾きを取得(Vector3)
-    Vector3 GetRightJoyStickPos3(const float deadZone);
+    Math::Vector3 GetRightJoyStickPos3(const float deadZone);
 
     // ジョイスティックの方向を取得(Vector2)
-    float GetJoyStickDirection2(const Vector2 joyStickPos);
+    float GetJoyStickDirection2(const Math::Vector2 joyStickPos);
 
     // ジョイスティックの方向を取得(Vector3)
-    float GetJoyStickDirection3(const Vector3 joyStickPos);
+    float GetJoyStickDirection3(const Math::Vector3 joyStickPos);
 
     // ジョイスティックの移動移動量を計算
-    Vector2 GetLeftJoyStickVelocity();
+    Math::Vector2 GetLeftJoyStickVelocity();
 
     // ジョイスティックの移動移動量を計算
-    Vector3 GetRightJoyStickVelocity();
+    Math::Vector3 GetRightJoyStickVelocity();
 
     // ジョイスティックが中央からどれだけ離れているかを計算
-    float GetJoyStickLength(const Vector2 joyStickPos);
+    float GetJoyStickLength(const Math::Vector2 joyStickPos);
 
-    float GetJoyStickLength(const Vector3 joyStickPos);
+    float GetJoyStickLength(const Math::Vector3 joyStickPos);
 
     bool IsMoveLeftJoyStick();
 
@@ -213,7 +213,7 @@ public:
 private:
     WinApp* m_pWinApp;
 
-    Vector2 m_windowSize = Vector2::Zero;
+    Math::Vector2 m_windowSize = Math::Vector2::Zero;
 
     // DirectInputのインスタンス生成 キーボード
     ComPtr<IDirectInput8> directInput = nullptr;

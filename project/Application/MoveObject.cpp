@@ -216,9 +216,9 @@ void MoveObject::Update() {
         time = std::clamp(time, 0.0f, 1.0f);
 
         // 各要素を Lerp で補間
-        newTransform.scale = Lerp(m_moveObjects[i].start.scale, m_moveObjects[i].start.scale + m_moveObjects[i].trapData.velocity.scale, time);
-        newTransform.rotate = Lerp(m_moveObjects[i].start.rotate, m_moveObjects[i].start.rotate + m_moveObjects[i].trapData.velocity.rotate, time);
-        newTransform.position = Lerp(m_moveObjects[i].start.position, m_moveObjects[i].start.position + m_moveObjects[i].trapData.velocity.position, time);
+        newTransform.scale = Math::Lerp(m_moveObjects[i].start.scale, m_moveObjects[i].start.scale + m_moveObjects[i].trapData.velocity.scale, time);
+        newTransform.rotate = Math::Lerp(m_moveObjects[i].start.rotate, m_moveObjects[i].start.rotate + m_moveObjects[i].trapData.velocity.rotate, time);
+        newTransform.position = Math::Lerp(m_moveObjects[i].start.position, m_moveObjects[i].start.position + m_moveObjects[i].trapData.velocity.position, time);
 
         // Transform を適用して更新
         m_moveObjects[i].object->SetTransform(newTransform);

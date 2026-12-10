@@ -64,7 +64,7 @@ void Pause::TogglePauseMenu() {
 
 void Pause::SetupUI() { 
     // ウィンドウサイズの
-    Vector2 outSize;
+    Math::Vector2 outSize;
     outSize.x = m_windowSize.x * 0.1f;
     outSize.y = m_windowSize.y * 0.1f;
 
@@ -133,12 +133,12 @@ void Pause::SetupUI() {
         ui[i]->SetOnSelectedReaction(UI::InteractionReaction{ .highlight = true, .highlightColor{0.0f, 1.0f, 0.6f, 1.0f} });
 
         // ポーズの切り替えアニメーション用の位置決め
-        Vector2 exitPos = { m_windowSize.x * 0.5f, -ui[i]->GetScale().y };
+        Math::Vector2 exitPos = { m_windowSize.x * 0.5f, -ui[i]->GetScale().y };
         float size = (m_windowSize.y - outSize.y * 2.0f) / float(ui.size());
         float targetPosY = (std::max)(((m_windowSize.y - outSize.y * 2.0f) / float(ui.size())) * i + outSize.y, ui[i]->GetScale().y * 1.2f * i);
-        Vector2 enterPos = { m_windowSize.x * 0.5f, m_windowSize.y / 12.0f + targetPosY };
+        Math::Vector2 enterPos = { m_windowSize.x * 0.5f, m_windowSize.y / 12.0f + targetPosY };
 
-        Vector2 firstPos = Vector2::Zero;
+        Math::Vector2 firstPos = Math::Vector2::Zero;
         float animTimer = 0.0f;
         float animTime = 0.4f;
         // EnterとExitのReactionを設定

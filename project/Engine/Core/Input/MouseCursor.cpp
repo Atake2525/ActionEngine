@@ -36,20 +36,20 @@ void MouseCursor::SetCursorTextureFilePath(const std::string & hover, const std:
 }
 
 void MouseCursor::Update() {
-    Vector2 pos = m_cursorSprite->GetPosition() + m_input->GetMouseVel2();
-    pos = Vector2::Clamp(pos, { 0.0f, 0.0f }, m_windowSize);
+    Math::Vector2 pos = m_cursorSprite->GetPosition() + m_input->GetMouseVel2();
+    pos = Math::Vector2::Clamp(pos, { 0.0f, 0.0f }, m_windowSize);
     m_cursorPos = pos;
     m_cursorSprite->SetPosition(m_cursorPos);
     if (m_input->PressMouse(MOUSE_LEFT))
     {
         m_cursorSprite->SetTexture(m_cursorTextures[1]);
-        Vector2 scale = m_cursorSprite->GetScale();
+        Math::Vector2 scale = m_cursorSprite->GetScale();
         m_cursorSprite->SetScale(scale / 3.0f);
     }
     else
     {
         m_cursorSprite->SetTexture(m_cursorTextures[0]);
-        Vector2 scale = m_cursorSprite->GetScale();
+        Math::Vector2 scale = m_cursorSprite->GetScale();
         m_cursorSprite->SetScale(scale / 3.0f);
     }
     m_cursorSprite->Update();
@@ -63,7 +63,7 @@ void MouseCursor::Draw() {
     }
 }
 
-void MouseCursor::SetCursorPosition(const Vector2& mousePosition)
+void MouseCursor::SetCursorPosition(const Math::Vector2& mousePosition)
 {
     m_cursorPos = mousePosition;
     m_cursorSprite->SetPosition(m_cursorPos);

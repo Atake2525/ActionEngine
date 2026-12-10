@@ -21,20 +21,20 @@ class TextureManager;
 
 struct Particle {
 	Transform transform;
-	Vector3 velocity;
-	Vector4 color;
+	Math::Vector3 velocity;
+	Math::Vector4 color;
 	float lifeTime;
 	float currentTime;
 };
 
 struct ParticleForGPU {
-	Matrix4x4 WVP;
-	Matrix4x4 World;
-	Vector4 color;
+	Math::Matrix4x4 WVP;
+	Math::Matrix4x4 World;
+	Math::Vector4 color;
 };
 
 struct AccelerationField {
-	Vector3 acceleration;
+	Math::Vector3 acceleration;
 	AABB area;
 };
 
@@ -116,7 +116,7 @@ public:
 	/// <summary>
 	/// パーティクルの発生
 	/// </summary>
-	void Emit(const std::string name, const Vector3& position, uint32_t count);
+	void Emit(const std::string name, const Math::Vector3& position, uint32_t count);
 
 	/// <summary>
 	/// 更新
@@ -203,12 +203,12 @@ private:
 	const uint32_t maxNumInstance = 100;
 
 
-	bool IsCollision(const AABB& aabb, const Vector3& point);
+	bool IsCollision(const AABB& aabb, const Math::Vector3& point);
 	//MaterialData materialData;
-	Particle MakeNewParticle(std::mt19937& randomEngine, const Vector3& position);
+	Particle MakeNewParticle(std::mt19937& randomEngine, const Math::Vector3& position);
 
 	//MaterialData materialData;
-	Particle MakeNewParticle_HitEffect(std::mt19937& randomEngine, const Vector3& position);
+	Particle MakeNewParticle_HitEffect(std::mt19937& randomEngine, const Math::Vector3& position);
 
 	std::unordered_map<std::string, ParticleGroup> particleGroups;
 

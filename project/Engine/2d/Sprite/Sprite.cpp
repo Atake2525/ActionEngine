@@ -30,7 +30,7 @@ const Transform Sprite::GetTransform() const {
 	return result;
 }
 
-void Sprite::SetTransform(const Vector2& position, const float& rotation, const Vector2& scale) {
+void Sprite::SetTransform(const Math::Vector2& position, const float& rotation, const Math::Vector2& scale) {
 	this->position = position;
 	this->rotation = rotation;
 	this->scale = scale;
@@ -143,18 +143,18 @@ void Sprite::Update(WinApp& winApp) {
 
 
 
-	Matrix4x4 uvTransformMatrix = MakeScaleMatrix(uvTransform.scale);
-	uvTransformMatrix = Multiply(uvTransformMatrix, MakeRotateZMatrix(uvTransform.rotate.z));
-	uvTransformMatrix = Multiply(uvTransformMatrix, MakeTranslateMatrix(uvTransform.position));
+	Math::Matrix4x4 uvTransformMatrix = Math::MakeScaleMatrix(uvTransform.scale);
+	uvTransformMatrix = Math::Multiply(uvTransformMatrix, Math::MakeRotateZMatrix(uvTransform.rotate.z));
+	uvTransformMatrix = Math::Multiply(uvTransformMatrix, Math::MakeTranslateMatrix(uvTransform.position));
 	materialData->uvTransform = uvTransformMatrix;
 
 	// ゲームの処理
 	//  Sprite用のWorldViewProjectionMatrixを作る
 	//  SpriteのTransform処理
-	Matrix4x4 worldMatrix = MakeAffineMatrix(transform.scale, transform.rotate, transform.position);
-	Matrix4x4 viewMatrix = MakeIdentity4x4();
-	Matrix4x4 projectionMatrix = MakeOrthographicMatrix(0.0f, 0.0f, float(winApp.GetkClientWidth()), float(winApp.GetkClientHeight()), 0.0f, 100.0f);
-	Matrix4x4 worldViewProjectionMatrix = Multiply(worldMatrix, Multiply(viewMatrix, projectionMatrix));
+	Math::Matrix4x4 worldMatrix = Math::MakeAffineMatrix(transform.scale, transform.rotate, transform.position);
+	Math::Matrix4x4 viewMatrix = Math::MakeIdentity4x4();
+	Math::Matrix4x4 projectionMatrix = Math::MakeOrthographicMatrix(0.0f, 0.0f, float(winApp.GetkClientWidth()), float(winApp.GetkClientHeight()), 0.0f, 100.0f);
+	Math::Matrix4x4 worldViewProjectionMatrix = Math::Multiply(worldMatrix, Math::Multiply(viewMatrix, projectionMatrix));
 	transformationMatrixData->WVP = worldViewProjectionMatrix;
 	transformationMatrixData->World = worldMatrix;
 }
@@ -226,15 +226,15 @@ void Sprite::CreateVertexBufferView() {
 
 void Sprite::SetMaterial() {
 	// マテリアルデータの初期値を書き込む
-	materialData->color = Vector4{1.0f, 1.0f, 1.0f, 1.0f};
+	materialData->color = Math::Vector4{1.0f, 1.0f, 1.0f, 1.0f};
 	materialData->enableLighting = false;
-	materialData->uvTransform = MakeIdentity4x4();
+	materialData->uvTransform = Math::MakeIdentity4x4();
 }
 
 void Sprite::SetTransformatinMatrix() {
 	// 単位行列を書き込んでおく
-	transformationMatrixData->WVP = MakeIdentity4x4();
-	transformationMatrixData->World = MakeIdentity4x4();
+	transformationMatrixData->WVP = Math::MakeIdentity4x4();
+	transformationMatrixData->World = Math::MakeIdentity4x4();
 }
 
 void Sprite::AdjustTextureSize() {

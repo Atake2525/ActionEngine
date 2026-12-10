@@ -15,7 +15,7 @@ class Light;
 struct SkyBoXData
 {
 	std::vector<uint32_t> indices;
-	std::vector<Vector4> positions;
+	std::vector<Math::Vector4> positions;
 };
 
 class Light;
@@ -53,7 +53,7 @@ public:
 
 	void SetCamera(Camera* camera);
 
-	void SetColor(const Vector4& color) { materialData->color = color; }
+	void SetColor(const Math::Vector4& color) { materialData->color = color; }
 
 	const uint32_t& GetSrvIndex() const { return srvIndex; }
 
@@ -141,10 +141,10 @@ private:
 	struct Sun
 	{
 		float power;
-		Vector3 sunDirection;
-		Vector3 topColor;
+		Math::Vector3 sunDirection;
+		Math::Vector3 topColor;
 		float pad1;
-		Vector3 bottomColor;
+		Math::Vector3 bottomColor;
 		float pad2;
 	};
 

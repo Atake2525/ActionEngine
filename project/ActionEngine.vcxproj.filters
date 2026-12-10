@@ -237,7 +237,7 @@
     <ClCompile Include="Engine\Core\Input\Input.cpp">
       <Filter>Engine\Core\Input</Filter>
     </ClCompile>
-    <ClCompile Include="Engine\Math\kMath.cpp">
+    <ClCompile Include="Engine\Math\MathUtility.cpp">
       <Filter>Engine\Math</Filter>
     </ClCompile>
     <ClCompile Include="Application\FrameWork\main.cpp">
@@ -412,6 +412,11 @@
       <Filter>Engine\LoadManager</Filter>
     </ClCompile>
     <ClCompile Include="Engine\3d\Camera\OrbitCameraController.cpp" />
+    <ClCompile Include="Engine\Math\Geometry\GeametryMath.cpp" />
+    <ClCompile Include="Engine\Math\Matrix\MatrixMath.cpp" />
+    <ClCompile Include="Engine\Math\Quaternion\QuaternionMath.cpp" />
+    <ClCompile Include="Engine\Math\Vector\VectorMath.cpp" />
+    <ClCompile Include="Engine\Math\Scalar\ScalarMath.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Application\Setting\KeyboardConfig.h">
@@ -465,16 +470,13 @@
     <ClInclude Include="Engine\LoadManager\ParticleManager\ParticleManager.h">
       <Filter>Engine\LoadManager\ParticleManager</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\Math\AABB.h">
+    <ClInclude Include="Engine\Math\Geometry\AABB.h">
       <Filter>Engine\Math</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\Math\Animator.h">
+    <ClInclude Include="Engine\Animation\Animator.h">
       <Filter>Engine\Math</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\Math\Capsule.h">
-      <Filter>Engine\Math</Filter>
-    </ClInclude>
-    <ClInclude Include="Engine\Math\Collision.h">
+    <ClInclude Include="Engine\Collision\Collision.h">
       <Filter>Engine\Math</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Math\Culling.h">
@@ -483,16 +485,16 @@
     <ClInclude Include="Engine\Math\EasingUtility.h">
       <Filter>Engine\Math</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\Math\OBB.h">
+    <ClInclude Include="Engine\Math\Geometry\OBB.h">
       <Filter>Engine\Math</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\Math\Plane.h">
+    <ClInclude Include="Engine\Math\Geometry\Plane.h">
       <Filter>Engine\Math</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\Math\Segment.h">
+    <ClInclude Include="Engine\Math\Geometry\Segment.h">
       <Filter>Engine\Math</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\Math\Sphere.h">
+    <ClInclude Include="Engine\Math\Geometry\Sphere.h">
       <Filter>Engine\Math</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Audio\Audio.h">
@@ -513,10 +515,10 @@
     <ClInclude Include="Engine\Core\Input\Input.h">
       <Filter>Engine\Core\Input</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\Math\kMath.h">
+    <ClInclude Include="Engine\Math\MathUtility.h">
       <Filter>Engine\Math</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\Math\Matrix3x3.h">
+    <ClInclude Include="Engine\Math\Matrix\Matrix3x3.h">
       <Filter>Engine\Math</Filter>
     </ClInclude>
     <ClInclude Include="Engine\3d\Model\Model\Model.h">
@@ -537,22 +539,22 @@
     <ClInclude Include="Engine\LoadManager\TextureManager\TextureManager.h">
       <Filter>Engine\LoadManager\TextureManager</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\Math\SpriteDefinitions.h">
+    <ClInclude Include="Engine\2d\Sprite\SpriteDefinitions.h">
       <Filter>Engine\Math</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Math\Transform.h">
       <Filter>Engine\Math</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\Math\Vector2.h">
+    <ClInclude Include="Engine\Math\Vector\Vector2.h">
       <Filter>Engine\Math</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\Math\Vector3.h">
+    <ClInclude Include="Engine\Math\Vector\Vector3.h">
       <Filter>Engine\Math</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\Math\Vector4.h">
+    <ClInclude Include="Engine\Math\Vector\Vector4.h">
       <Filter>Engine\Math</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\Math\Matrix4x4.h">
+    <ClInclude Include="Engine\Math\Matrix\Matrix4x4.h">
       <Filter>Engine\Math</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Core\WinApp\WinApp.h">
@@ -567,7 +569,7 @@
     <ClInclude Include="Application\Scene\PlayScene\GameScene.h">
       <Filter>Application\Scene\PlayScene</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\Math\Quaternion.h">
+    <ClInclude Include="Engine\Math\Quaternion\Quaternion.h">
       <Filter>Engine\Math</Filter>
     </ClInclude>
     <ClInclude Include="Application\Scene\MyGame.h">
@@ -699,7 +701,7 @@
     <ClInclude Include="Application\Player\WallJumpState.h">
       <Filter>Application\Player\State</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\Math\EngineContext.h">
+    <ClInclude Include="Engine\Core\EngineContext.h">
       <Filter>Engine\Math</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Core\Runtime.h">
@@ -719,6 +721,12 @@
     </ClInclude>
     <ClInclude Include="Engine\3d\Camera\OrbitCameraController.h" />
     <ClInclude Include="Engine\Core\BaseEngine\ShaderSourceLoader.h" />
+    <ClInclude Include="Engine\Math\RenderObjectFactory.h" />
+    <ClInclude Include="Engine\Math\Geometry\GeametryMath.h" />
+    <ClInclude Include="Engine\Math\Matrix\MatrixMath.h" />
+    <ClInclude Include="Engine\Math\Quaternion\QuaternionMath.h" />
+    <ClInclude Include="Engine\Math\Vector\VectorMath.h" />
+    <ClInclude Include="Engine\Math\Scalar\ScalarMath.h" />
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="Resources\shaders\DebugLine\DebugLine.PS.hlsl">

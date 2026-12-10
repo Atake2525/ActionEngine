@@ -6,40 +6,40 @@
 #pragma once
 
 struct DirectionalLight {
-	Vector4 color;     //!< ライトの色
-	Vector3 direction; //!< ライトの向き
+	Math::Vector4 color;     //!< ライトの色
+	Math::Vector3 direction; //!< ライトの向き
 	float intensity;   //!< 輝度
-	Vector3 specularColor;
+	Math::Vector3 specularColor;
 	float padding[2];
 };
 
 struct PointLight {
-	Vector4 color;    //!< ライトの色
-	Vector3 position; //!< ライトの位置
+	Math::Vector4 color;    //!< ライトの色
+	Math::Vector3 position; //!< ライトの位置
 	float intensity;  //!< 輝度
 	float radius;     //!< ライトの届く最大距離
 	float dacay;      //!< 減衰率
 	float padding[2];
-	Vector3 specularColor;
+	Math::Vector3 specularColor;
 };
 
 struct SpotLight {
-	Vector4 color;         //!< ライトの色
-	Vector3 position;      //!< ライトの位置
+	Math::Vector4 color;         //!< ライトの色
+	Math::Vector3 position;      //!< ライトの位置
 	float intensity;       //!< 輝度
-	Vector3 direction;     //!< ライトの向き
+	Math::Vector3 direction;     //!< ライトの向き
 	float distance;        //!< ライトの届く最大距離
 	float dacay;           //!< 減衰率
 	float cosAngle;        //!< スポットライトの余弦
 	float cosFalloffStart; // falloffが開始される角度
 	float padding1;
-	Vector3 specularColor;
+	Math::Vector3 specularColor;
 	float padding2;
 };
 
 struct ScanParam
 {
-	Vector3 color;
+	Math::Vector3 color;
 	float width;
 	float radius;
 	float pad[3];
@@ -92,13 +92,13 @@ public:
 	// ↓-- DirectionalLight --↓
 
 	// ライトの色
-	const Vector4& GetColorDirectionalLight() const { return directionalLightData->color; }
+	const Math::Vector4& GetColorDirectionalLight() const { return directionalLightData->color; }
 	// ライトの向き
-	const Vector3& GetDirectionDirectionalLight() const { return directionalLightData->direction; }
+	const Math::Vector3& GetDirectionDirectionalLight() const { return directionalLightData->direction; }
 	// 輝度
 	const float& GetIntensityDirectionalLight() const { return directionalLightData->intensity; }
 	// 鏡面反射色
-	const Vector3& GetSpecularColorDirectionalLight() const { return directionalLightData->specularColor; }
+	const Math::Vector3& GetSpecularColorDirectionalLight() const { return directionalLightData->specularColor; }
 
 	// ↑-- DirectionalLight --↑
 
@@ -106,9 +106,9 @@ public:
 	// ↓-- PointLight --↓
 
 	// ライトの色
-	const Vector4& GetColorPointLight() const { return pointLightData->color; }
+	const Math::Vector4& GetColorPointLight() const { return pointLightData->color; }
 	// ライトの位置
-	const Vector3& GetPositionPointLight() const { return pointLightData->position; }
+	const Math::Vector3& GetPositionPointLight() const { return pointLightData->position; }
 	// 輝度
 	const float& GetIntensityPointLight() const { return pointLightData->intensity; }
 	// ライトの届く最大距離
@@ -116,7 +116,7 @@ public:
 	// 減衰率
 	const float& GetdacayPointLight() const { return pointLightData->dacay; }
 	// 鏡面反射色
-	const Vector3& GetSpecularColorPointLight() const { return pointLightData->specularColor; }
+	const Math::Vector3& GetSpecularColorPointLight() const { return pointLightData->specularColor; }
 
 	// ↑-- PointLight --↑
 
@@ -151,13 +151,13 @@ public:
 	// ↓-- DirectionalLight --↓
 
 	// ライトの色
-	void SetColorDirectionalLight(const Vector4& color) const { directionalLightData->color = color; }
+	void SetColorDirectionalLight(const Math::Vector4& color) const { directionalLightData->color = color; }
 	// ライトの向き
-	void SetDirectionDirectionalLight(const Vector3& direction) const { directionalLightData->direction = direction; }
+	void SetDirectionDirectionalLight(const Math::Vector3& direction) const { directionalLightData->direction = direction; }
 	// 輝度
 	void SetIntensityDirectionalLight(const float& intensity) const { directionalLightData->intensity = intensity; }
 	// 鏡面反射色
-	void SetSpecularColorDirectionalLight(const Vector3& specularColor) const { directionalLightData->specularColor = specularColor; }
+	void SetSpecularColorDirectionalLight(const Math::Vector3& specularColor) const { directionalLightData->specularColor = specularColor; }
 
 	// ↑-- DirectionalLight --↑
 
@@ -165,9 +165,9 @@ public:
 	// ↓-- PointLight --↓
 
 	// ライトの色
-	void SetColorPointLight(const Vector4& color) const { pointLightData->color = color; }
+	void SetColorPointLight(const Math::Vector4& color) const { pointLightData->color = color; }
 	// ライトの位置
-	void SetPositionPointLight(const Vector3& position) const { pointLightData->position = position; }
+	void SetPositionPointLight(const Math::Vector3& position) const { pointLightData->position = position; }
 	// 輝度
 	void SetIntensityPointLight(const float& intensity) const { pointLightData->intensity = intensity; }
 	// ライトの届く最大距離
@@ -175,7 +175,7 @@ public:
 	// 減衰率
 	void SetdacayPointLight(const float& dacay) const { pointLightData->dacay = dacay; }
 	// 鏡面反射色
-	void SetSpecularColorPointLight(const Vector3& specularColor) const { pointLightData->specularColor = specularColor; }
+	void SetSpecularColorPointLight(const Math::Vector3& specularColor) const { pointLightData->specularColor = specularColor; }
 
 	// ↑-- PointLight --↑
 
@@ -183,13 +183,13 @@ public:
 	// ↓-- SpotLight --↓
 
 	// ライトの色
-	void SetColorSpotLight(const Vector4& color) const { spotLightData->color = color; }
+	void SetColorSpotLight(const Math::Vector4& color) const { spotLightData->color = color; }
 	// ライトの位置
-	void SetPositionSpotLight(const Vector3& position) const { spotLightData->position = position; }
+	void SetPositionSpotLight(const Math::Vector3& position) const { spotLightData->position = position; }
 	// 輝度
 	void SetIntensitySpotLight(const float& intensity) const { spotLightData->intensity = intensity; }
 	// ライトの向き
-	void SetDirectionSpotLight(const Vector3& direction) const { spotLightData->direction = direction; }
+	void SetDirectionSpotLight(const Math::Vector3& direction) const { spotLightData->direction = direction; }
 	// ライトの届く最大距離
 	void SetDistanceSpotLight(const float& distance) const { spotLightData->distance = distance; }
 	// 減衰率
@@ -199,7 +199,7 @@ public:
 	// falloffが開始される角度
 	void SetcosFalloffStartSpotLight(const float& cosFalloffStart) const { spotLightData->cosFalloffStart = cosFalloffStart; }
 	// 鏡面反射色
-	void SetSpecularColorSpotLight(const Vector3& specularColor) const { spotLightData->specularColor = specularColor; }
+	void SetSpecularColorSpotLight(const Math::Vector3& specularColor) const { spotLightData->specularColor = specularColor; }
 
 	// ↑--SpotLight --↑
 
@@ -209,6 +209,6 @@ public:
 
 	const float& GetScanWidth() const { return scanData->width; }
 	const float& GetScanRadius() const { return scanData->radius; }
-	const Vector3& GetColor() const { return scanData->color; }
+	const Math::Vector3& GetColor() const { return scanData->color; }
 };
 

@@ -1,6 +1,6 @@
 
 #include "FadeManager.h"
-#include "kMath.h"
+#include "MathUtility.h"
 #include "TextureManager.h"
 #include "GameTime.h"
 #include "ImGuiManager.h"
@@ -12,14 +12,14 @@ void FadeManager::Initialize(WinApp& winApp, Render2DBase& render2DBase, GameTim
 	m_pWinApp = &winApp;
 	m_pRender2DBase = &render2DBase;
 	m_pGameTime = &gameTime;
-	color_ = Vector3::Zero;
+	color_ = Math::Vector3::Zero;
 	SpriteContext spriteContext{ directXBase, srvManager, textureManager, winApp };
 	m_sprite.SetContext(spriteContext);
 	m_sprite.Initialize("Resources/Sprite/white1x1.png");
 	m_sprite.SetColor({ color_.x, color_.y, color_.z, alpha_ });
 	m_sprite.SetScale({ float(m_pWinApp->GetkClientWidth()), float(m_pWinApp->GetkClientHeight()) });
 	fadeFunction = [this]() {
-		alpha_ = Lerp(alphaPre_, goalAlpha_, fadeTimer_);
+		alpha_ = Math::Lerp(alphaPre_, goalAlpha_, fadeTimer_);
 		};
 }
 
@@ -102,7 +102,7 @@ void FadeManager::FadeOut(const float time) {
 		fadeTime_ = time;
 		fadeTimer_ = 0.0f;
 		fadeFunction = [this]() {
-			alpha_ = Lerp(alphaPre_, goalAlpha_, fadeTimer_);
+			alpha_ = Math::Lerp(alphaPre_, goalAlpha_, fadeTimer_);
 			};
 	}
 }
