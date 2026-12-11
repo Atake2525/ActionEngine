@@ -108,9 +108,5 @@ void TutorialStage::Finalize()
     {
         ctx.world.collision.DeleteCollision(m_pCollisionObject.get());
     }
-    if (m_pWallRunObject)
-    {
-        ctx.world.collision.DeleteCollision(m_pWallRunObject.get());
-    }
     ctx.engine.assets.json.DeleteJson("TutorialStage");
 }

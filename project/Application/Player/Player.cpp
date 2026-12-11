@@ -17,7 +17,6 @@
 #include "JumpState.h"
 #include "CrouchState.h"
 #include "ClimbingState.h"
-#include "WallRunState.h"
 #include "WallJumpState.h"
 #include "AirControlState.h"
 #include "PlayerActionResolver.h"
@@ -270,8 +269,12 @@ void Player::UpdateState()
         m_onGround = true;
         m_verticalVelocity = 0.0f;
     }
+    if (m_onGround)
+    {
+        m_wallJumpControlTimer = 0.0f;
+    }
 
-    const bool wantsToCrouch = m_command.crouch && !m_isClimbing && !m_isWallRunning;
+    const bool wantsToCrouch = m_command.crouch && !m_isClimbing;
     const bool needsCrouchForClearance = m_crouchTimer > 0.0f && !CanUncrouch();
 
     UpdateActionState(wantsToCrouch, needsCrouchForClearance);
@@ -280,21 +283,7 @@ void Player::UpdateState()
 
 void Player::UpdateActionState(bool wantsToCrouch, bool needsCrouchForClearance)
 {
-    // 通常移動Stateの判定は、これまで通り壁走り判定前の状態を基準にする。
-    const bool wasWallRunning = m_isWallRunning;
-
-    // 落下中かつオブジェクトに衝突している、移動方向が前に向いている時に壁走り
-    if (CheckWallRunStart())
-    {
-        m_isWallRunning = true;
-    }
-    // 判定していなければウォールランを終了する
-    if (CheckWallRunEnd())
-    {
-        m_isWallRunning = false;
-        m_wallPenetration = Math::Vector3::Zero;
-
-    }
+    UpdateWallContact();
 
     // よじ登りの開始を確認する
     if (m_command.jump && m_canClimbing && !m_isClimbingMotion && !m_isClimbing)
@@ -303,8 +292,7 @@ void Player::UpdateActionState(bool wantsToCrouch, bool needsCrouchForClearance)
     }
 
     PlayerActionContext actionContext;
-    actionContext.wasWallRunning = wasWallRunning;
-    actionContext.isWallRunning = m_isWallRunning;
+    actionContext.isTouchingWall = Math::Length(m_wallJumpNormal) > 0.0f;
     actionContext.isOnGround = m_onGround;
     actionContext.wantsToCrouch = wantsToCrouch;
     actionContext.needsCrouchForClearance = needsCrouchForClearance;
@@ -334,10 +322,6 @@ void Player::ApplyStateTransitionPlan(const PlayerStateTransitionPlan& plan)
         {
             ChangeState(std::make_unique<JumpState>());
         }
-        else if (stateId == PlayerStateId::WallRun)
-        {
-            ChangeState(std::make_unique<WallRunState>());
-        }
         else if (stateId == PlayerStateId::WallJump)
         {
             ChangeState(std::make_unique<WallJumpState>());
@@ -353,66 +337,20 @@ void Player::ApplyStateTransitionPlan(const PlayerStateTransitionPlan& plan)
     }
 }
 
-const bool Player::CheckWallRunStart()
+void Player::UpdateWallContact()
 {
-    if (m_onGround)
-    {
-        return false;
-    }
-    if (m_isWallRunning || m_isClimbing)
-    {
-        return false;
-    }
-    // 衝突をしている必要があるので、貫通状態修正前の状態で衝突しているかを確認する
-    AABB pAABB = m_playerAABB;
-    pAABB += Math::Vector3{ m_velocity.position.x, 0.0f, m_velocity.position.z };
-    if (m_pContext->world.collision.IsCollisionObjectForAABB(pAABB) && m_velocity.position.y < 0.0f)
-    {
-        // 現状ウォールランは単一ベクトルなので貫通量と視点方向とある程度の移動量から移動方向を算出
-        Math::Vector3 cameraDir = {
-            std::sin(m_cameraBaseTransform.rotate.y),
-            0.0f,
-            std::cos(m_cameraBaseTransform.rotate.y)
-        };
+    // 水平面だけを少し広げ、押し出し後に接している壁も取得する。
+    // 判定は現在位置を使い、前フレームの移動量や視線・落下方向には依存しない。
+    AABB contactAABB = m_playerAABB;
+    contactAABB.min.x -= m_wallContactDistance;
+    contactAABB.min.z -= m_wallContactDistance;
+    contactAABB.max.x += m_wallContactDistance;
+    contactAABB.max.z += m_wallContactDistance;
 
-        // オブジェクトが視点の正面にある場合はウォールランはしないようにしたいのでその場合はRunStateに戻す
-        if ((m_wallPenetration.x != 0.0f && std::fabs(cameraDir.z) < 0.1f) || (m_wallPenetration.z != 0.0f && std::fabs(cameraDir.x) < 0.1f))
-        {
-            return false;
-        }
-        return true;
-    }
-    return false;
-}
-
-const bool Player::CheckWallRunEnd()
-{
-    if (!m_isWallRunning)
-    {
-        return false;
-    }
-    if (m_onGround)
-    {
-        return true;
-    }
-    // 衝突をしている必要があるので、貫通状態修正前の状態で衝突しているかを確認する
-    AABB pAABB = m_playerAABB;
-    pAABB += Math::Vector3{ m_velocity.position.x, 0.0f, m_velocity.position.z };
-    pAABB += m_wallPenetration;
-    if (!m_pContext->world.collision.IsCollisionObjectForAABB(pAABB))
-    {
-        return true;
-    }
-    Math::Vector3 cameraDir = {
-        std::sin(m_cameraBaseTransform.rotate.y),
-        0.0f,
-        std::cos(m_cameraBaseTransform.rotate.y)
-    };
-    if ((m_wallPenetration.x != 0.0f && std::fabs(cameraDir.z) < 0.1f) || (m_wallPenetration.z != 0.0f && std::fabs(cameraDir.x) < 0.1f))
-    {
-        return false;
-    }
-    return false;
+    const std::vector<AABB> collisions =
+        m_pContext->world.collision.GetCollisionObjectAABBsForAABB(contactAABB);
+    m_wallJumpNormal = PlayerMovementCalculator::CalculateWallContactNormal(
+        m_playerAABB, collisions, m_wallContactDistance);
 }
 
 bool Player::CanUncrouch()
@@ -557,6 +495,14 @@ void Player::Move() {
 }
 
 void Player::HorizontalMove(float speed, float accelerationTime) {
+    // 踏み切り直後の反発速度が通常移動で即座に上書きされることを防ぐ。
+    if (m_wallJumpControlTimer > 0.0f)
+    {
+        m_wallJumpControlTimer = std::max(m_wallJumpControlTimer - m_delta, 0.0f);
+        m_playerSpeed = Math::Length(m_horizontalVelocity);
+        return;
+    }
+
     // Y軸回転から前後左右の回転を取得する
     Math::Vector3 forward = {
         std::sin(m_cameraBaseTransform.rotate.y),
@@ -579,62 +525,6 @@ void Player::HorizontalMove(float speed, float accelerationTime) {
 
     m_playerSpeed = Math::Length(m_horizontalVelocity);
 
-}
-
-void Player::WallRunStart() {
-    // ウォールランの開始フレームの情報から移動方向を決める
-    // ウォールラン用のオブジェクトとの貫通量を取得
-    AABB pAABB = m_playerAABB;
-    pAABB += Math::Vector3{ m_velocity.position.x, 0.0f, m_velocity.position.z };
-    m_wallPenetration = m_pContext->world.collision.GetPenetrationForAABB(pAABB);
-
-    m_isDecelVelY = false;
-    m_wallRunFallTimer = 0.0f;
-    m_wallRunFallTime = 0.0f;
-
-    // 一定の速度以上で落下していた場合、落下速度をゆっくり0へ近づける。
-    if (m_verticalVelocity < m_wallRunFallThreshold)
-    {
-        m_isDecelVelY = true;
-        // 60fps時の従来の減衰時間に合わせて、秒速から停止時間を求める。
-        constexpr float kWallRunFallDeceleration = 30.0f;
-        m_wallRunFallTime = std::fabs(m_verticalVelocity - m_wallRunFallThreshold) / kWallRunFallDeceleration;
-        m_wallRunFallTime = std::min(m_wallRunFallTime, m_maxwallRunFallTime);
-        if (m_wallRunFallTime == 0.0f) // m_decelVelYTimeが0.0fだとエラーになるため 0.05fとする
-        {
-            m_wallRunFallTime = 0.05f;
-        }
-        m_velYBefore = m_verticalVelocity;
-    }
-    else
-    {
-        m_verticalVelocity = 0.0f;
-    }
-    // 現状ウォールランは単一ベクトルなので貫通量と視点方向とある程度の移動量から移動方向を算出
-    Math::Vector3 cameraDir = {
-        std::sin(m_cameraBaseTransform.rotate.y),
-        0.0f,
-        std::cos(m_cameraBaseTransform.rotate.y)
-    };
-    m_wallRunDirection.x = Math::Sign(std::fabs(m_wallPenetration.z)) * Math::Sign(cameraDir.x);
-    m_wallRunDirection.z = Math::Sign(std::fabs(m_wallPenetration.x)) * Math::Sign(cameraDir.z);
-}
-
-void Player::WallRun() {
-
-    if (m_isDecelVelY)
-    {
-        m_wallRunFallTimer += m_pContext->engine.platform.time.GetDeltaTime() / m_wallRunFallTime;
-        m_wallRunFallTimer = std::min(m_wallRunFallTimer, 1.0f);
-
-        m_verticalVelocity = Math::Lerp(m_velYBefore, 0.0f, m_wallRunFallTimer);
-
-        if (m_wallRunFallTimer == 1.0f)
-        {
-            m_isDecelVelY = false;
-            m_wallRunFallTimer = 0.0f;
-        }
-    }
 }
 
 void Player::StartClimbing()
@@ -701,8 +591,8 @@ void Player::StartClimbing()
     m_climbingStep = 0;
     m_isClimbingMotion = true;
     m_state = WalkState::Idle;
-    m_isWallRunning = false;
-    m_wallPenetration = Math::Vector3::Zero;
+    m_wallJumpNormal = Math::Vector3::Zero;
+    m_wallJumpControlTimer = 0.0f;
     m_velocity.position = Math::Vector3::Zero;
     m_horizontalVelocity = Math::Vector3::Zero;
     m_verticalVelocity = 0.0f;
@@ -758,21 +648,22 @@ void Player::JumpStart()
     }
 }
 
-void Player::WallJumpStart() {
-    m_verticalVelocity = PlayerMovementCalculator::CalculateJumpVelocity(m_gravity.y, m_jumpHeight);
-
-    Math::Vector3 wallJumpDir = {
-        -m_wallPenetration.x,
-        0.0f,
-        -m_wallPenetration.z
-    };
-    if (Math::Length(wallJumpDir) > 0.0f)
+void Player::WallJumpStart()
+{
+    if (Math::Length(m_wallJumpNormal) <= 0.0f)
     {
-        wallJumpDir = Math::Normalize(wallJumpDir);
-        m_horizontalVelocity += wallJumpDir * m_wallJumpHorizontalSpeed;
+        return;
     }
 
-    m_isWallRunning = false;
+    m_verticalVelocity = PlayerMovementCalculator::CalculateJumpVelocity(m_gravity.y, m_jumpHeight);
+
+    // 壁へ向かう速度を除去してから、壁の外向きに一定の速度を与える。
+    // 接線方向の速度は維持する。
+    const float normalVelocity = Math::Dot(m_horizontalVelocity, m_wallJumpNormal);
+    m_horizontalVelocity += m_wallJumpNormal * (m_wallJumpHorizontalSpeed - normalVelocity);
+    m_wallJumpControlTimer = m_wallJumpControlTime;
+    m_onGround = false;
+    m_state = WalkState::Falling;
 }
 
 void Player::ApplyCollision()
@@ -792,7 +683,7 @@ void Player::ApplyCollision()
 void Player::ApplyGravity()
 {
     // 重力の適用処理の実装
-    if (!m_onGround && !m_isWallRunning) // 空中にいてもウォールラン中ならば重力の処理は実行しない
+    if (!m_onGround)
     {
         const float groundDistance = m_pContext->world.collision.GetMaxGroundDistanceForAABB(m_playerAABB);
         m_verticalVelocity = PlayerMovementCalculator::CalculateFallVelocity(
@@ -806,7 +697,7 @@ void Player::ApplyGravity()
 void Player::UpdateVelocity()
 {
     // 移動方向の計算
-    const bool applyGravity = !m_onGround && !m_isWallRunning;
+    const bool applyGravity = !m_onGround;
     m_velocity.position = PlayerMovementCalculator::CalculateFrameMovement(
         m_horizontalVelocity,
         m_verticalVelocity,
@@ -819,51 +710,6 @@ void Player::UpdateVelocity()
 void Player::UpdateCameraParent() {
     // カメラのParent設定処理の実装
     m_pCamera->SetParent(m_pModel->GetWorldMatrix());
-}
-
-void Player::UpdateWallRunCameraTilt() {
-    // ウォールラン中のカメラの傾き処理の実装
-    if (m_isWallRunning)
-    {
-        if (!m_completeGetRotateInfo)
-        {
-            m_completeGetRotateInfo = true;
-            Math::Vector3 signWallRunDirection = { 1.0f, 1.0f, 1.0f };
-            if (m_wallRunDirection.x < 0.0f)
-            {
-                signWallRunDirection.x = -1.0f;
-            }
-            if (m_wallRunDirection.z < 0.0f)
-            {
-                signWallRunDirection.z = -1.0f;
-            }
-            float wallRunPenetration = -1.0f;
-            if (m_wallPenetration.z > 0.0f || m_wallPenetration.x < 0.0f)
-            {
-                wallRunPenetration = 1.0f;
-            }
-            // 回転後角度を代入 回転後の角度は移動方向、壁がプレイヤーから左右どちらにあるかによって変わるのでそれも考慮する
-            // 移動方向に応じての回転を入れいる
-             // 現状ウォールランは単一ベクトルなので貫通量と視点方向とある程度の移動量から移動方向を算出
-
-            if (m_wallRunDirection.x != 0.0f)
-            {
-                m_wallRunRotateAfter = m_wallRunRotateAngle * (signWallRunDirection.x * wallRunPenetration * -1.0f);
-            }
-            if (m_wallRunDirection.z != 0.0f)
-            {
-                m_wallRunRotateAfter = m_wallRunRotateAngle * (signWallRunDirection.z * wallRunPenetration * -1.0f);
-            }
-        }
-        m_wallRunTimer += m_delta / m_wallRunTime;
-    }
-    else
-    {
-        m_completeGetRotateInfo = false;
-        m_wallRunTimer -= m_delta / m_wallRunTime;
-    }
-    m_wallRunTimer = clamp(m_wallRunTimer, 0.0f, 1.0f);
-    m_cameraEffectTransform.rotate.z = Math::Lerp(0.0f, m_wallRunRotateAfter, m_wallRunTimer);
 }
 
 void Player::UpdateCameraFov() {
@@ -965,7 +811,6 @@ void Player::ApplyCameraEffect()
 {
     UpdateCrouchCamera();
     UpdateCameraFov();
-    UpdateWallRunCameraTilt();
     UpdateHeadBob();
 
 }
@@ -1017,7 +862,6 @@ void Player::UpdateModelAnimation() {
             animName = "fall";
         }
         break;
-    case PlayerStateId::WallRun:
     case PlayerStateId::Climbing:
         // 専用アニメーションがない行動は、State側の設定を維持する。
         break;
@@ -1068,13 +912,13 @@ void Player::UpdateDebugUI() {
 
     ImGui::Text("PlayerMoveState: %s", stateItems[stateIndex]);
 
-    static const char* statePatterns[] = { "Run", "Crouch", "Jump", "WallRun", "WallJump", "Climbing", "AirControl" };
+    static const char* statePatterns[] = { "Run", "Crouch", "Jump", "WallJump", "Climbing", "AirControl" };
     stateIndex = static_cast<int>(m_pCurrentState->GetStateId());
     ImGui::Text("PlayerState: %s", statePatterns[stateIndex]);
 
     ImGui::Checkbox("OnGround", &m_onGround);
 
-    ImGui::Checkbox("WallRun", &m_isWallRunning);
+    ImGui::Text("Touching Wall: %s", Math::Length(m_wallJumpNormal) > 0.0f ? "true" : "false");
 
     ImGui::Checkbox("CanClimbing", &m_canClimbing);
 
@@ -1103,9 +947,8 @@ void Player::UpdateDebugUI() {
         ImGui::Text("Penetration: (%.2f, %.2f, %.2f)",
             penetration.x, penetration.y, penetration.z);
 
-        AABB aabb = m_playerAABB + Math::Vector3{ m_velocity.position.x, 0.0f, m_velocity.position.z };
-        penetration = m_pContext->world.collision.GetPenetrationForAABB(aabb);
-        ImGui::Text("WallRun Penetration: (%.2f, %.2f, %.2f)", penetration.x, penetration.y, penetration.z);
+        ImGui::Text("Wall Jump Normal: (%.2f, %.2f, %.2f)",
+            m_wallJumpNormal.x, m_wallJumpNormal.y, m_wallJumpNormal.z);
 
         // Transform
         if (ImGui::TreeNode("Transform")) {

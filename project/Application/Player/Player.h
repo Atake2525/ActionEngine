@@ -95,11 +95,9 @@ private: // プレイヤーステート管理
     void ApplyStateTransitionPlan(const PlayerStateTransitionPlan& plan);
 
     /// <summary>
-    /// ウォールランができるかを確認する
+    /// 現在接している壁の外向き法線を更新する
     /// </summary>
-    const bool CheckWallRunStart();
-
-    const bool CheckWallRunEnd();
+    void UpdateWallContact();
 
     /// <summary>
     /// しゃがみ状態を解除できるかどうかを確認する(ステート)
@@ -131,16 +129,6 @@ private: // プレイヤーステート管理
     /// 移動処理
     /// </summary>
     void HorizontalMove(float speed, float accelerationTime);
-
-    /// <summary>
-    /// ウォールランの開始処理
-    /// </summary>
-    void WallRunStart();
-
-    /// <summary>
-    /// ウォールラン処理
-    /// </summary>
-    void WallRun();
 
     /// <summary>
     /// クライミング(よじ登り)処理
@@ -189,8 +177,6 @@ private: // プレイヤーステート管理
 
     void UpdateCameraFov();
     
-    void UpdateWallRunCameraTilt();
-
     void UpdateHeadBob();
 
     void UpdateCrouchCamera();
@@ -241,7 +227,6 @@ private:
     friend class RunState;
     friend class JumpState;
     friend class CrouchState;
-    friend class WallRunState;
     friend class ClimbingState;
     friend class WallJumpState;
     friend class AirControlState;
@@ -263,24 +248,12 @@ private:
     Math::Vector3 m_gravity = { 0.0f, -60.0f, 0.0f };     // 加速度(ワールド単位/秒^2)
 
     //================
-    // ウォールラン関連
+    // 壁ジャンプ関連
     //================
-    bool m_isWallRunning = false;
-    Math::Vector3 m_wallRunDirection = Math::Vector3::Zero;
-    Math::Vector3 m_wallPenetration = Math::Vector3::Zero;
-    bool m_completeGetRotateInfo = false;
-    float m_wallRunRotateAfter = 0.0f;
-    float m_wallRunRotateAngle = Math::SwapRadian(15.0f);
-    float m_wallRunTimer = 0.0f;
-    float m_wallRunTime = 0.14f;
-
-    bool m_isDecelVelY = false;
-    float m_wallRunFallThreshold = -12.0f; // 落下速度を減衰し始める閾値(ワールド単位/秒)
-    float m_velYBefore = 0.0f;
-    float m_wallRunFallTimer = 0.0f;
-    float m_wallRunFallTime = 0.0f;
-    const float m_maxwallRunFallTime = 1.0f;
-
+    Math::Vector3 m_wallJumpNormal = Math::Vector3::Zero;
+    const float m_wallContactDistance = 0.02f;
+    float m_wallJumpControlTimer = 0.0f;
+    const float m_wallJumpControlTime = 0.12f;
 
     //================
     // しゃがみ関連

@@ -5,6 +5,51 @@
 #include <algorithm>
 #include <cmath>
 
+Math::Vector3 PlayerMovementCalculator::CalculateWallContactNormal(
+    const AABB& player,
+    const std::vector<AABB>& candidates,
+    float contactDistance)
+{
+    constexpr float kOverlapEpsilon = 0.0001f;
+    const float tolerance = std::max(contactDistance, 0.0f);
+    float closestDistance = tolerance + kOverlapEpsilon;
+    Math::Vector3 normal = Math::Vector3::Zero;
+
+    const auto consider = [&](float distance, const Math::Vector3& candidateNormal)
+    {
+        const float absoluteDistance = std::fabs(distance);
+        if (absoluteDistance <= tolerance && absoluteDistance < closestDistance)
+        {
+            closestDistance = absoluteDistance;
+            normal = candidateNormal;
+        }
+    };
+
+    for (const AABB& wall : candidates)
+    {
+        const float overlapY = std::min(player.max.y, wall.max.y) - std::max(player.min.y, wall.min.y);
+        if (overlapY <= kOverlapEpsilon)
+        {
+            continue; // 床や天井に触れているだけの場合は壁としない。
+        }
+
+        const float overlapX = std::min(player.max.x, wall.max.x) - std::max(player.min.x, wall.min.x);
+        const float overlapZ = std::min(player.max.z, wall.max.z) - std::max(player.min.z, wall.min.z);
+        if (overlapZ > kOverlapEpsilon)
+        {
+            consider(player.min.x - wall.max.x, { 1.0f, 0.0f, 0.0f });
+            consider(wall.min.x - player.max.x, { -1.0f, 0.0f, 0.0f });
+        }
+        if (overlapX > kOverlapEpsilon)
+        {
+            consider(player.min.z - wall.max.z, { 0.0f, 0.0f, 1.0f });
+            consider(wall.min.z - player.max.z, { 0.0f, 0.0f, -1.0f });
+        }
+    }
+
+    return normal;
+}
+
 Math::Vector3 PlayerMovementCalculator::CalculateHorizontalVelocity(
     const Math::Vector3& inputDirection,
     const Math::Vector3& currentVelocity,

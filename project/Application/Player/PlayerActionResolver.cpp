@@ -15,44 +15,34 @@ PlayerStateTransitionPlan PlayerActionResolver::Resolve(const PlayerActionContex
 {
     PlayerStateTransitionPlan plan;
 
-    // 通常移動State。壁走り開始・終了判定より前の状態を使い、既存の挙動を維持する。
     if (context.wantsToCrouch || context.needsCrouchForClearance)
     {
         plan.Add(PlayerStateId::Crouch);
     }
-    else if (!context.wasWallRunning)
+    else if (context.isOnGround)
     {
-        if (context.isOnGround)
-        {
-            plan.Add(PlayerStateId::Run);
-        }
-        else
-        {
-            plan.Add(PlayerStateId::AirControl);
-        }
+        plan.Add(PlayerStateId::Run);
+    }
+    else
+    {
+        plan.Add(PlayerStateId::AirControl);
     }
 
-    // パルクールState。下に書かれた条件ほど優先度が高い。
-    if (context.isWallRunning)
-    {
-        plan.Add(PlayerStateId::WallRun);
-    }
-
+    // よじ登りの優先順位は維持し、壁ジャンプは壁への接触だけで選択する。
+    // 一度のジャンプ入力で複数の踏み切り処理を実行しない。
     if (context.jumpRequested)
     {
-        if (context.isOnGround)
-        {
-            plan.Add(PlayerStateId::Jump);
-        }
-
-        if (context.isWallRunning)
-        {
-            plan.Add(PlayerStateId::WallJump);
-        }
-
         if (context.isClimbing)
         {
             plan.Add(PlayerStateId::Climbing);
+        }
+        else if (context.isTouchingWall)
+        {
+            plan.Add(PlayerStateId::WallJump);
+        }
+        else if (context.isOnGround)
+        {
+            plan.Add(PlayerStateId::Jump);
         }
     }
 

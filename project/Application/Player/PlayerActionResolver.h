@@ -9,8 +9,7 @@
 // Playerの物理判定と、Stateの優先順位を分離するために使用する。
 struct PlayerActionContext
 {
-    bool wasWallRunning = false;
-    bool isWallRunning = false;
+    bool isTouchingWall = false;
     bool isOnGround = false;
     bool wantsToCrouch = false;
     bool needsCrouchForClearance = false;
@@ -29,9 +28,8 @@ public:
     PlayerStateId GetStateId(std::size_t index) const noexcept { return m_stateIds[index]; }
 
 private:
-    // 通常移動 + WallRun + Jump + WallJump + Climbing をすべて保持できる数。
-    // 通常は地上とWallRunが同時成立しないが、不整合な入力でも優先Stateを欠落させない。
-    static constexpr std::size_t kMaxTransitions = 5;
+    // 通常移動と、入力に応じたジャンプまたはよじ登りを保持する。
+    static constexpr std::size_t kMaxTransitions = 2;
 
     std::array<PlayerStateId, kMaxTransitions> m_stateIds{};
     std::size_t m_count = 0;

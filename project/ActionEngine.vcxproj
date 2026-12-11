@@ -183,7 +183,6 @@ xcopy "$(SolutionDir)Resources" "$(TargetDir)Resources\" /E /I /Y /D</Command>
     <ClCompile Include="Application\Player\PlayerBaseState.cpp" />
     <ClCompile Include="Application\Player\JumpState.cpp" />
     <ClCompile Include="Application\Player\RunState.cpp" />
-    <ClCompile Include="Application\Player\WallRunState.cpp" />
     <ClCompile Include="Application\Player\WallJumpState.cpp" />
     <ClCompile Include="Engine\Core\Runtime.cpp" />
     <ClCompile Include="Engine\LoadManager\ModelLoader.cpp" />
@@ -297,7 +296,6 @@ xcopy "$(SolutionDir)Resources" "$(TargetDir)Resources\" /E /I /Y /D</Command>
     <ClInclude Include="Application\Player\PlayerBaseState.h" />
     <ClInclude Include="Application\Player\JumpState.h" />
     <ClInclude Include="Application\Player\RunState.h" />
-    <ClInclude Include="Application\Player\WallRunState.h" />
     <ClInclude Include="Application\Player\WallJumpState.h" />
     <ClInclude Include="Engine\Core\Runtime.h" />
     <ClInclude Include="Engine\3d\Camera\OrbitCameraController.h" />
