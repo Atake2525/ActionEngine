@@ -237,9 +237,6 @@
     <ClCompile Include="Engine\Core\Input\Input.cpp">
       <Filter>Engine\Core\Input</Filter>
     </ClCompile>
-    <ClCompile Include="Engine\Math\MathUtility.cpp">
-      <Filter>Engine\Math</Filter>
-    </ClCompile>
     <ClCompile Include="Application\FrameWork\main.cpp">
       <Filter>Application\FrameWork</Filter>
     </ClCompile>

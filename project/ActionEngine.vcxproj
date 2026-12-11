@@ -135,7 +135,6 @@ xcopy "$(SolutionDir)Resources" "$(TargetDir)Resources\" /E /I /Y /D</Command>
     <ClCompile Include="Engine\Backroom\LeakChecker\D3DResourceLeakChecker.cpp" />
     <ClCompile Include="Engine\Core\BaseEngine\DirectXBase.cpp" />
     <ClCompile Include="Engine\Core\Input\Input.cpp" />
-    <ClCompile Include="Engine\Math\MathUtility.cpp" />
     <ClCompile Include="Application\FrameWork\main.cpp" />
     <ClCompile Include="Engine\3d\Model\Model\Model.cpp" />
     <ClCompile Include="Engine\LoadManager\ModelManager\ModelManager.cpp" />
