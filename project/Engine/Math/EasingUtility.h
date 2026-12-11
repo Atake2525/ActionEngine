@@ -60,60 +60,18 @@ inline float EaseInBack(float x1, float x2, float time) {
 };
 
 // ease In-Out x1 : 開始点  x2 : 目標点
-inline Vector3 EaseInOut(Vector3 x1, Vector3 x2, float time) {
+inline Math::Vector3 EaseInOut(Math::Vector3 x1, Math::Vector3 x2, float time) { return { EaseInOut(x1.x, x2.x, time), EaseInOut(x1.y, x2.y, time), EaseInOut(x1.z, x2.z, time) }; };
 
-	Vector3 result;
-
-	result.x = EaseInOut(x1.x, x2.x, time);
-	result.y = EaseInOut(x1.y, x2.y, time);
-	result.z = EaseInOut(x1.z, x2.z, time);
-
-	return result;;
-};
-
-inline Vector2 EaseInOut(Vector2 x1, Vector2 x2, float time) {
-
-	Vector2 result;
-
-	result.x = EaseInOut(x1.x, x2.x, time);
-	result.y = EaseInOut(x1.y, x2.y, time);
-
-	return result;;
-};
+inline Math::Vector2 EaseInOut(Math::Vector2 x1, Math::Vector2 x2, float time) { return { EaseInOut(x1.x, x2.x, time), EaseInOut(x1.y, x2.y, time) }; };
 
 // easeOutQuint
-inline Vector2 EaseOutQuint(Vector2 x1, Vector2 x2, float time) {
-
-	Vector2 result;
-
-	result.x = EaseOutQuint(x1.x, x2.x, time);
-	result.y = EaseOutQuint(x1.y, x2.y, time);
-
-	return result;;
-};
+inline Math::Vector2 EaseOutQuint(Math::Vector2 x1, Math::Vector2 x2, float time) { return { EaseOutQuint(x1.x, x2.x, time), EaseOutQuint(x1.y, x2.y, time) }; };
 
 // easeOutQuint
-inline Vector3 EaseOutQuint(Vector3 x1, Vector3 x2, float time) {
-
-	Vector3 result;
-
-	result.x = EaseOutQuint(x1.x, x2.x, time);
-	result.y = EaseOutQuint(x1.y, x2.y, time);
-	result.z = EaseOutQuint(x1.z, x2.z, time);
-
-	return result;;
-};
+inline Math::Vector3 EaseOutQuint(Math::Vector3 x1, Math::Vector3 x2, float time) { return { EaseOutQuint(x1.x, x2.x, time), EaseOutQuint(x1.y, x2.y, time), EaseOutQuint(x1.z, x2.z, time) }; };
 
 // easeInBack
-inline Vector3 EaseInBack(Vector3 x1, Vector3 x2, float time) {
-	Vector3 result;
-
-	result.x = EaseInBack(x1.x, x2.x, time);
-	result.y = EaseInBack(x1.y, x2.y, time);
-	result.z = EaseInBack(x1.z, x2.z, time);
-
-	return result;;
-};
+inline Math::Vector3 EaseInBack(Math::Vector3 x1, Math::Vector3 x2, float time) { return { EaseInBack(x1.x, x2.x, time), EaseInBack(x1.y, x2.y, time), EaseInBack(x1.z, x2.z, time) }; };
 
 inline float EaseOutExpo(float start, float end, float time) {
 	float result;
@@ -128,24 +86,9 @@ inline float EaseOutExpo(float start, float end, float time) {
 	return result;
 }
 
-inline Vector2 EaseInExpo(Vector2 start, Vector2 end, float time) {
-	Vector2 result;
+inline Math::Vector2 EaseInExpo(Math::Vector2 start, Math::Vector2 end, float time) { return { EaseInBack(start.x, end.x, time), EaseInBack(start.y, end.y, time) }; }
 
-	result.x = EaseInBack(start.x, end.x, time);
-	result.y = EaseInBack(start.y, end.y, time);
-
-	return result;
-}
-
-inline Vector3 EaseOutExpo(Vector3 start, Vector3 end, float time) {
-	Vector3 result;
-
-	result.x = EaseOutExpo(start.x, end.x, time);
-	result.y = EaseOutExpo(start.y, end.y, time);
-	result.z = EaseOutExpo(start.z, end.z, time);
-
-	return result;
-}
+inline Math::Vector3 EaseOutExpo(Math::Vector3 start, Math::Vector3 end, float time) { return { EaseOutExpo(start.x, end.x, time), EaseOutExpo(start.y, end.y, time), EaseOutExpo(start.z, end.z, time) }; }
 
 inline float EaseOutElastic(float start, float end, float time) {
 	float t = std::clamp(time, 0.0f, 1.0f);
@@ -165,26 +108,11 @@ inline float EaseOutElastic(float start, float end, float time) {
 	return result;
 }
 
-inline Vector2 EaseOutElastic(Vector2 start, Vector2 end, float time) {
-	Vector2 result;
+inline Math::Vector2 EaseOutElastic(Math::Vector2 start, Math::Vector2 end, float time) { return { EaseOutElastic(start.x, end.x, time), EaseOutElastic(start.y, end.y, time) }; }
 
-	result.x = EaseOutElastic(start.x, end.x, time);
-	result.y = EaseOutElastic(start.y, end.y, time);
+inline Math::Vector3 EaseOutElastic(Math::Vector3 start, Math::Vector3 end, float time) { return { EaseOutElastic(start.x, end.x, time), EaseOutElastic(start.y, end.y, time), EaseOutElastic(start.z, end.z, time) }; }
 
-	return result;
-}
-
-inline Vector3 EaseOutElastic(Vector3 start, Vector3 end, float time) {
-	Vector3 result;
-
-	result.x = EaseOutElastic(start.x, end.x, time);
-	result.y = EaseOutElastic(start.y, end.y, time);
-	result.z = EaseOutElastic(start.z, end.z, time);
-
-	return result;
-}
-
-inline Vector3 CatmullRomTangent(const Vector3& P0, const Vector3& P1, const Vector3& P2, const Vector3& P3, float t)
+inline Math::Vector3 CatmullRomTangent(const Math::Vector3& P0, const Math::Vector3& P1, const Math::Vector3& P2, const Math::Vector3& P3, float t)
 {
 	float t2 = t * t;
 

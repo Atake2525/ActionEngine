@@ -341,9 +341,9 @@ void OffScreenRendering::UpdateMotionBlurCamera(const Camera& camera, bool reset
 		return;
 	}
 
-	const Matrix4x4 currentViewProjection = camera.GetViewProjectionMatrix();
+	const Math::Matrix4x4 currentViewProjection = camera.GetViewProjectionMatrix();
 
-	motionBlur->inverseViewProjection = Inverse(currentViewProjection);
+	motionBlur->inverseViewProjection = Math::Inverse(currentViewProjection);
 
 	if (!motionHistoryValid || resetHistory)
 	{

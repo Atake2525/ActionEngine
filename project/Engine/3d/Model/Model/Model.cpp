@@ -5,7 +5,7 @@
 #include "Object3dBase.h"
 #include "SkyBox.h"
 #include "json.hpp"
-#include "kMath.h"
+#include "MathUtility.h"
 #include "Logger.h"
 #include <thread>
 #include <algorithm>
@@ -103,12 +103,12 @@ void Model::SkinningUpdate(const Skeleton& skeleton) {
         for (size_t jointIndex = 0; jointIndex < jointCount; ++jointIndex)
         {
             // GPU転送用メモリは書き込みだけに使い、逆転置行列もCPU側で計算する。
-            const Matrix4x4 skeletonSpaceMatrix = Multiply(
+            const Math::Matrix4x4 skeletonSpaceMatrix = Math::Multiply(
                 skinCluster[meshIndex].inverseBindPoseMatrices[jointIndex],
                 skeleton.joints[jointIndex].skeletonSpaceMatrix);
             const WellForGPU palette{
                 skeletonSpaceMatrix,
-                Transpose(Inverse(skeletonSpaceMatrix))
+                Math::Transpose(Math::Inverse(skeletonSpaceMatrix))
             };
             mappedPalette[meshIndex][jointIndex] = palette;
         }

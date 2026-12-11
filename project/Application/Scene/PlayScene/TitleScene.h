@@ -67,12 +67,12 @@ private:
     Transform m_screenChangeTransform[2] = {
         {
             {1.0f, 1.0f, 1.0f},
-            {SwapRadian(11.5f), SwapRadian(1.5f), 0.0f},
+            {Math::SwapRadian(11.5f), Math::SwapRadian(1.5f), 0.0f},
             {0.0f, 2.1f, 1.6f},
         },
         {
             {1.0f, 1.0f, 1.0f},
-            {SwapRadian(11.5f), SwapRadian(1.5f), 0.0f},
+            {Math::SwapRadian(11.5f), Math::SwapRadian(1.5f), 0.0f},
             {0.0f, 2.1f, 3.1f},
         }
     };

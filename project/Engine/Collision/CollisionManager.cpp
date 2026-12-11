@@ -1,6 +1,6 @@
 #include "CollisionManager.h"
 #include "Collision.h"
-#include "kMath.h"
+#include "MathUtility.h"
 #include "Logger.h"
 
 
@@ -30,16 +30,16 @@ void CollisionManager::Update(const std::string& targetName) {
 	std::vector<Object3d*> colObj = collisionObject;
 	for (const auto& object : colObj) {
 		// ターゲット(プレイヤーなど)とオブジェクトの距離を全体のAABBから求めて離れていればcontinue
-		Vector3 centerA = CenterAABB(collisionTarget[targetName]);
-		Vector3 centerB = CenterAABB(object->GetAABB());
-		Vector3 d = centerA - centerB;
-		float targetDistance = Dot(d, d);
+		Math::Vector3 centerA = Math::CenterAABB(collisionTarget[targetName]);
+		Math::Vector3 centerB = Math::CenterAABB(object->GetAABB());
+		Math::Vector3 d = centerA - centerB;
+		float targetDistance = Math::Dot(d, d);
 
 		// オブジェクトの大きさを求める
 		AABB objectAABB = object->GetAABB();
 		// 最近接点とオブジェクトの中心座標の距離を取ってプレイヤーからオブジェクトまでの直線の距離を求める
-		Vector3 objectD = objectAABB.min - objectAABB.max;
-		float objectSize = Dot(objectD, objectD);
+		Math::Vector3 objectD = objectAABB.min - objectAABB.max;
+		float objectSize = Math::Dot(objectD, objectD);
 		// オブジェクトサイズよりも距離が近かったら処理をする(余裕をもって少しだけ広く)
 		if (targetDistance < objectSize + 0.0f)
 		{
@@ -52,7 +52,7 @@ void CollisionManager::Update(const std::string& targetName) {
 				if (CollisionAABB(target, terrainAABB))
 				{
 					m_collisionObjectAABB.push_back(terrainAABB);
-					Vector3 penetration = GetPenetrationDepth(target, terrainAABB);
+					Math::Vector3 penetration = GetPenetrationDepth(target, terrainAABB);
 					float minDepth = std::min(penetration.x, std::min(penetration.z, penetration.y));
 					if (minDepth == penetration.x)
 					{
@@ -71,12 +71,12 @@ void CollisionManager::Update(const std::string& targetName) {
 					}
 
 					// 方向に応じて押し出す方向が変わるので確認する
-					Vector3 center = CenterAABB(terrainAABB);
-					if (CenterAABB(collisionTarget[targetName]).x > center.x)
+					Math::Vector3 center = Math::CenterAABB(terrainAABB);
+					if (Math::CenterAABB(collisionTarget[targetName]).x > center.x)
 					{
 						penetration.x *= -1.0f;
 					}
-					if (CenterAABB(collisionTarget[targetName]).z > center.z)
+					if (Math::CenterAABB(collisionTarget[targetName]).z > center.z)
 					{
 						penetration.z *= -1.0f;
 					}
@@ -117,22 +117,22 @@ void CollisionManager::Update(const std::string& targetName) {
 	}
 }
 
-const Vector3 CollisionManager::GetPenetrationForAABB(const AABB& aabb)
+const Math::Vector3 CollisionManager::GetPenetrationForAABB(const AABB& aabb)
 {
-	Vector3 result = Vector3::Zero;
+	Math::Vector3 result = Math::Vector3::Zero;
 	std::vector<Object3d*> colObj = collisionObject;
 	for (const auto& object : colObj) {
 		// ターゲット(プレイヤーなど)とオブジェクトの距離を全体のAABBから求めて離れていればcontinue
-		Vector3 centerA = CenterAABB(aabb);
-		Vector3 centerB = CenterAABB(object->GetAABB());
-		Vector3 d = centerA - centerB;
-		float targetDistance = Dot(d, d);
+		Math::Vector3 centerA = Math::CenterAABB(aabb);
+		Math::Vector3 centerB = Math::CenterAABB(object->GetAABB());
+		Math::Vector3 d = centerA - centerB;
+		float targetDistance = Math::Dot(d, d);
 
 		// オブジェクトの大きさを求める
 		AABB objectAABB = object->GetAABB();
 		// 最近接点とオブジェクトの中心座標の距離を取ってプレイヤーからオブジェクトまでの直線の距離を求める
-		Vector3 objectD = objectAABB.min - objectAABB.max;
-		float objectSize = Dot(objectD, objectD);
+		Math::Vector3 objectD = objectAABB.min - objectAABB.max;
+		float objectSize = Math::Dot(objectD, objectD);
 		// オブジェクトサイズよりも距離が近かったら処理をする(余裕をもって少しだけ広く)
 		if (targetDistance < objectSize + 0.0f)
 		{
@@ -144,7 +144,7 @@ const Vector3 CollisionManager::GetPenetrationForAABB(const AABB& aabb)
 				// ターゲットとオブジェクトが貫通していたら実行
 				if (CollisionAABB(target, terrainAABB))
 				{
-					Vector3 penetration = GetPenetrationDepth(target, terrainAABB);
+					Math::Vector3 penetration = GetPenetrationDepth(target, terrainAABB);
 					float minDepth = std::min(penetration.x, std::min(penetration.z, penetration.y));
 					if (minDepth == penetration.x)
 					{
@@ -163,12 +163,12 @@ const Vector3 CollisionManager::GetPenetrationForAABB(const AABB& aabb)
 					}
 
 					// 方向に応じて押し出す方向が変わるので確認する
-					Vector3 center = CenterAABB(terrainAABB);
-					if (CenterAABB(aabb).x > center.x)
+					Math::Vector3 center = Math::CenterAABB(terrainAABB);
+					if (Math::CenterAABB(aabb).x > center.x)
 					{
 						penetration.x *= -1.0f;
 					}
-					if (CenterAABB(aabb).z > center.z)
+					if (Math::CenterAABB(aabb).z > center.z)
 					{
 						penetration.z *= -1.0f;
 					}
@@ -201,22 +201,22 @@ const Vector3 CollisionManager::GetPenetrationForAABB(const AABB& aabb)
 	return result;
 }
 
-const Vector3 CollisionManager::GetAllPenetrationForAABB(const AABB& aabb)
+const Math::Vector3 CollisionManager::GetAllPenetrationForAABB(const AABB& aabb)
 {
-	Vector3 result = Vector3::Zero;
+	Math::Vector3 result = Math::Vector3::Zero;
 	std::vector<Object3d*> colObj = collisionObject;
 	for (const auto& object : colObj) {
 		// ターゲット(プレイヤーなど)とオブジェクトの距離を全体のAABBから求めて離れていればcontinue
-		Vector3 centerA = CenterAABB(aabb);
-		Vector3 centerB = CenterAABB(object->GetAABB());
-		Vector3 d = centerA - centerB;
-		float targetDistance = Dot(d, d);
+		Math::Vector3 centerA = Math::CenterAABB(aabb);
+		Math::Vector3 centerB = Math::CenterAABB(object->GetAABB());
+		Math::Vector3 d = centerA - centerB;
+		float targetDistance = Math::Dot(d, d);
 
 		// オブジェクトの大きさを求める
 		AABB objectAABB = object->GetAABB();
 		// 最近接点とオブジェクトの中心座標の距離を取ってプレイヤーからオブジェクトまでの直線の距離を求める
-		Vector3 objectD = objectAABB.min - objectAABB.max;
-		float objectSize = Dot(objectD, objectD);
+		Math::Vector3 objectD = objectAABB.min - objectAABB.max;
+		float objectSize = Math::Dot(objectD, objectD);
 		// オブジェクトサイズよりも距離が近かったら処理をする(余裕をもって少しだけ広く)
 		if (targetDistance < objectSize + 0.0f)
 		{
@@ -229,16 +229,16 @@ const Vector3 CollisionManager::GetAllPenetrationForAABB(const AABB& aabb)
 				// ターゲットとオブジェクトが貫通していたら実行
 				if (CollisionAABB(target, terrainAABB))
 				{
-					Vector3 penetration = GetPenetrationDepth(target, terrainAABB);
+					Math::Vector3 penetration = GetPenetrationDepth(target, terrainAABB);
 					float minDepth = std::min(penetration.x, std::min(penetration.z, penetration.y));
 
 					// 方向に応じて押し出す方向が変わるので確認する
-					Vector3 center = CenterAABB(terrainAABB);
-					if (CenterAABB(aabb).x > center.x)
+					Math::Vector3 center = Math::CenterAABB(terrainAABB);
+					if (Math::CenterAABB(aabb).x > center.x)
 					{
 						penetration.x *= -1.0f;
 					}
-					if (CenterAABB(aabb).z > center.z)
+					if (Math::CenterAABB(aabb).z > center.z)
 					{
 						penetration.z *= -1.0f;
 					}
@@ -285,7 +285,7 @@ const float CollisionManager::GetGroundDistance(const std::string& targetName) c
 	std::vector<Object3d*> colObj = collisionObject;
 	for (const auto& object : colObj) {
 		// オブジェクトのメッシュごとのAABBを取得する
-		float serchDistance = Distance(object->GetAABB().max, target->second.min);
+		float serchDistance = Math::Distance(object->GetAABB().max, target->second.min);
 		const std::vector<AABB> terrains = object->GetAABBMultiMeshed();
 		for (AABB terrainAABB : terrains)
 		{
@@ -313,7 +313,7 @@ const float CollisionManager::GetGroundDistanceForAABB(const AABB& aabb) const
 	std::vector<Object3d*> colObj = collisionObject;
 	for (const auto& object : colObj) {
 		// オブジェクトのメッシュごとのAABBを取得する
-		float serchDistance = Distance(object->GetAABB().max, aabb.min);
+		float serchDistance = Math::Distance(object->GetAABB().max, aabb.min);
 		for (const AABB& terrainAABB : object->GetAABBMultiMeshed())
 		{
 			AABB target = aabb;
@@ -339,16 +339,16 @@ const std::vector<AABB> CollisionManager::GetCollisionObjectAABBsForAABB(const A
 	std::vector<Object3d*> colObj = collisionObject;
 	for (const auto& object : colObj) {
 		// ターゲット(プレイヤーなど)とオブジェクトの距離を全体のAABBから求めて離れていればcontinue
-		Vector3 centerA = CenterAABB(aabb);
-		Vector3 centerB = CenterAABB(object->GetAABB());
-		Vector3 d = centerA - centerB;
-		float targetDistance = Dot(d, d);
+		Math::Vector3 centerA = Math::CenterAABB(aabb);
+		Math::Vector3 centerB = Math::CenterAABB(object->GetAABB());
+		Math::Vector3 d = centerA - centerB;
+		float targetDistance = Math::Dot(d, d);
 
 		// オブジェクトの大きさを求める
 		AABB objectAABB = object->GetAABB();
 		// 最近接点とオブジェクトの中心座標の距離を取ってプレイヤーからオブジェクトまでの直線の距離を求める
-		Vector3 objectD = objectAABB.min - objectAABB.max;
-		float objectSize = Dot(objectD, objectD);
+		Math::Vector3 objectD = objectAABB.min - objectAABB.max;
+		float objectSize = Math::Dot(objectD, objectD);
 		// オブジェクトサイズよりも距離が近かったら処理をする(余裕をもって少しだけ広く)
 		if (targetDistance < objectSize + 0.0f)
 		{
@@ -389,7 +389,7 @@ const float CollisionManager::GetGroundMAXDistance(const std::string& targetName
 	std::vector<Object3d*> colObj = collisionObject;
 	for (const auto& object : colObj) {
 		// オブジェクトのメッシュごとのAABBを取得する
-		float serchDistance = Distance(object->GetAABB().max, target->second.min);
+		float serchDistance = Math::Distance(object->GetAABB().max, target->second.min);
 		for (const AABB& terrainAABB : object->GetAABBMultiMeshed())
 		{
 			AABB target = collisionTarget.at(targetName);
@@ -418,7 +418,7 @@ const float CollisionManager::GetMaxGroundDistanceForAABB(const AABB& aabb) cons
 	std::vector<Object3d*> colObj = collisionObject;
 	for (const auto& object : colObj) {
 		// オブジェクトのメッシュごとのAABBを取得する
-		float serchDistance = Distance(object->GetAABB().max, aabb.min);
+		float serchDistance = Math::Distance(object->GetAABB().max, aabb.min);
 		for (const AABB& terrainAABB : object->GetAABBMultiMeshed())
 		{
             // 座標をAABBに変換
@@ -450,16 +450,16 @@ const bool CollisionManager::IsCollisionObjectForAABB(const AABB& aabb, const AA
 	std::vector<Object3d*> colObj = collisionObject;
 	for (const auto& object : colObj) {
 		// ターゲット(プレイヤーなど)とオブジェクトの距離を全体のAABBから求めて離れていればcontinue
-		Vector3 centerA = CenterAABB(aabb);
-		Vector3 centerB = CenterAABB(object->GetAABB());
-		Vector3 d = centerA - centerB;
-		float targetDistance = Dot(d, d);
+		Math::Vector3 centerA = Math::CenterAABB(aabb);
+		Math::Vector3 centerB = Math::CenterAABB(object->GetAABB());
+		Math::Vector3 d = centerA - centerB;
+		float targetDistance = Math::Dot(d, d);
 
 		// オブジェクトの大きさを求める
 		AABB objectAABB = object->GetAABB();
 		// 最近接点とオブジェクトの中心座標の距離を取ってプレイヤーからオブジェクトまでの直線の距離を求める
-		Vector3 objectD = objectAABB.min - objectAABB.max;
-		float objectSize = Dot(objectD, objectD);
+		Math::Vector3 objectD = objectAABB.min - objectAABB.max;
+		float objectSize = Math::Dot(objectD, objectD);
 		// オブジェクトサイズよりも距離が近かったら処理をする(余裕をもって少しだけ広く)
 		if (targetDistance < objectSize + 0.0f)
 		{
@@ -484,7 +484,7 @@ const float CollisionManager::GetHeightToTopForAABB(const AABB& aabb)
 	std::vector<Object3d*> colObj = collisionObject;
 	for (const auto& object : colObj) {
 		// オブジェクトのメッシュごとのAABBを取得する
-		float serchDistance = Distance(object->GetAABB().max, aabb.min);
+		float serchDistance = Math::Distance(object->GetAABB().max, aabb.min);
 		const std::vector<AABB> terrains = object->GetAABBMultiMeshed();
 		for (AABB terrainAABB : terrains)
 		{
@@ -507,13 +507,13 @@ const float CollisionManager::GetHeightToTopForAABB(const AABB& aabb)
 	return maxHeight;
 }
 
-const Vector3 CollisionManager::GetCollisionObjectDirectionForAABB(const AABB& aabb)
+const Math::Vector3 CollisionManager::GetCollisionObjectDirectionForAABB(const AABB& aabb)
 {
-	Vector3 direction = Vector3::Zero;
+	Math::Vector3 direction = Math::Vector3::Zero;
 	std::vector<Object3d*> colObj = collisionObject;
 	for (const auto& object : colObj) {
 		// オブジェクトのメッシュごとのAABBを取得する
-		float serchDistance = Distance(object->GetAABB().max, aabb.min);
+		float serchDistance = Math::Distance(object->GetAABB().max, aabb.min);
 		const std::vector<AABB> terrains = object->GetAABBMultiMeshed();
 		for (AABB terrainAABB : terrains)
 		{
@@ -524,15 +524,15 @@ const Vector3 CollisionManager::GetCollisionObjectDirectionForAABB(const AABB& a
 			if (CollisionAABBXZ(target, terrainAABB))
 			{
 				// オブジェクトとaabbの方向を求める
-				Vector3 a = CenterAABB(aabb);
+				Math::Vector3 a = Math::CenterAABB(aabb);
 				a.y = aabb.min.y;
-				Vector3 b;
+				Math::Vector3 b;
 				// aabbとの最近接点を求める
 				b.x = clamp(a.x, terrainAABB.min.x, terrainAABB.max.x);
 				b.y = clamp(a.y, terrainAABB.min.y, terrainAABB.max.y);
 				b.z = clamp(a.z, terrainAABB.min.z, terrainAABB.max.z);
 				
-				Vector3 dir = b - a;
+				Math::Vector3 dir = b - a;
 				if (dir.x != 0.0f && dir.z != 0.0f)
 				{
 					if (a.x >= terrainAABB.min.x && a.x <= terrainAABB.max.x)
@@ -561,16 +561,16 @@ const Vector3 CollisionManager::GetCollisionObjectDirectionForAABB(const AABB& a
 		}
 	}
 	// 詳しい数値はいらないのでSign関数で(-1, 1 or 0)にする
-	return { Sign(direction) };
+	return { Math::Sign(direction) };
 }
 
-const AABB CollisionManager::GetObjectForCollisionDirection(const AABB& aabb, const Vector3& direction)
+const AABB CollisionManager::GetObjectForCollisionDirection(const AABB& aabb, const Math::Vector3& direction)
 {
-	Vector3 dir = Vector3::Zero;
+	Math::Vector3 dir = Math::Vector3::Zero;
 	std::vector<Object3d*> colObj = collisionObject;
 	for (const auto& object : colObj) {
 		// オブジェクトのメッシュごとのAABBを取得する
-		float serchDistance = Distance(object->GetAABB().max, aabb.min);
+		float serchDistance = Math::Distance(object->GetAABB().max, aabb.min);
 		const std::vector<AABB> terrains = object->GetAABBMultiMeshed();
 		for (AABB terrainAABB : terrains)
 		{
@@ -581,9 +581,9 @@ const AABB CollisionManager::GetObjectForCollisionDirection(const AABB& aabb, co
 			if (CollisionAABBXZ(target, terrainAABB))
 			{
 				// オブジェクトとaabbの方向を求める
-				Vector3 a = CenterAABB(aabb);
+				Math::Vector3 a = Math::CenterAABB(aabb);
 				a.y = aabb.min.y;
-				Vector3 b;
+				Math::Vector3 b;
 				// aabbとの最近接点を求める
 				b.x = clamp(a.x, terrainAABB.min.x, terrainAABB.max.x);
 				b.y = clamp(a.y, terrainAABB.min.y, terrainAABB.max.y);
@@ -591,7 +591,7 @@ const AABB CollisionManager::GetObjectForCollisionDirection(const AABB& aabb, co
 				// 計算した最近接点を使って方向を求める
 				dir = b - a;
 
-				if (Sign(dir) == direction)
+				if (Math::Sign(dir) == direction)
 				{
 					return terrainAABB;
 				}
@@ -602,16 +602,16 @@ const AABB CollisionManager::GetObjectForCollisionDirection(const AABB& aabb, co
 	return AABB::Zero;
 }
 
-const Vector3 CollisionManager::CheckPenetrationAmount(const AABB& aabb)
+const Math::Vector3 CollisionManager::CheckPenetrationAmount(const AABB& aabb)
 {
-	Vector3 result = { 0.0f, 0.0f, 0.0f };
+	Math::Vector3 result = { 0.0f, 0.0f, 0.0f };
 	for (const auto& object : collisionObject) {
 		// ターゲット(プレイヤーなど)とオブジェクトの距離を全体のAABBから求めて離れていればcontinue
-		float dist = Distance(CenterAABB(aabb), CenterAABB(object->GetAABB()));
+		float dist = Math::Distance(Math::CenterAABB(aabb), Math::CenterAABB(object->GetAABB()));
 		// オブジェクトの大きさを求める
 		AABB objectAABB = object->GetAABB();
 		// 最近接点とオブジェクトの中心座標の距離を取ってプレイヤーからオブジェクトまでの直線の距離を求める
-		float objectSize = Distance(objectAABB.min, objectAABB.max);
+		float objectSize = Math::Distance(objectAABB.min, objectAABB.max);
 		// オブジェクトサイズよりも距離が近かったら処理をする(余裕をもって少しだけ広く)
 		if (dist < objectSize + 0.0f)
 		{
@@ -623,7 +623,7 @@ const Vector3 CollisionManager::CheckPenetrationAmount(const AABB& aabb)
 				// ターゲットとオブジェクトが貫通していたら実行
 				if (CollisionAABB(target, terrainAABB))
 				{
-					Vector3 penetration = GetPenetrationDepth(target, terrainAABB);
+					Math::Vector3 penetration = GetPenetrationDepth(target, terrainAABB);
 					float minDepth = std::min(penetration.x, std::min(penetration.z, penetration.y));
 					if (minDepth == penetration.x)
 					{
@@ -642,12 +642,12 @@ const Vector3 CollisionManager::CheckPenetrationAmount(const AABB& aabb)
 					}
 
 					// 方向に応じて押し出す方向が変わるので確認する
-					Vector3 center = CenterAABB(terrainAABB);
-					if (CenterAABB(aabb).x > center.x)
+					Math::Vector3 center = Math::CenterAABB(terrainAABB);
+					if (Math::CenterAABB(aabb).x > center.x)
 					{
 						penetration.x *= -1.0f;
 					}
-					if (CenterAABB(aabb).z > center.z)
+					if (Math::CenterAABB(aabb).z > center.z)
 					{
 						penetration.z *= -1.0f;
 					}
@@ -730,9 +730,9 @@ void CollisionManager::DeleteCollisionTarget(const std::string key)
 	collisionTarget.erase(key);
 }
 
-const Vector3 CollisionManager::GetPenetrationDepth(const AABB& target, const AABB& object)
+const Math::Vector3 CollisionManager::GetPenetrationDepth(const AABB& target, const AABB& object)
 {
-	Vector3 result = { 0.0f, 0.0f, 0.0f };
+	Math::Vector3 result = { 0.0f, 0.0f, 0.0f };
 
 	result.x = std::min(object.max.x, target.max.x) - max(object.min.x, target.min.x);
 	result.y = std::min(object.max.y, target.max.y) - max(object.min.y, target.min.y);

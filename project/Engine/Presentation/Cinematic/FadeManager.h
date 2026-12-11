@@ -23,7 +23,7 @@ public:
 	const bool CompleteFade();
 	const bool& IsFade() const { return fade_; }
 
-	void SetColor(const Vector3& color) { color_ = color; }
+	void SetColor(const Math::Vector3& color) { color_ = color; }
 
 	void Update();
 
@@ -55,7 +55,7 @@ private:
 	float alpha_ = 0.0f;
 	float alphaPre_ = 0.0f;
 
-	Vector3 color_ = { 1.0f, 1.0f, 1.0f };
+	Math::Vector3 color_ = { 1.0f, 1.0f, 1.0f };
 
 	std::function<void()> fadeFunction;
 	std::function<void()> finishedFadeFunction;

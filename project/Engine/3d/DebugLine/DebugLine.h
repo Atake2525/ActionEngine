@@ -11,12 +11,12 @@
 class Camera;
 
 struct LineVertex {
-    Vector4 position; // xyz:座標、w:不使用
-    Vector4 color;    // rgba:色
+    Math::Vector4 position; // xyz:座標、w:不使用
+    Math::Vector4 color;    // rgba:色
 };
 
 struct LineTransformationMatrix {
-    Matrix4x4 WVP;
+    Math::Matrix4x4 WVP;
 };
 
 class DebugLineBase;
@@ -29,10 +29,10 @@ public:
 
     // --- 追加: 図形生成関数 ---
     // ローカル座標（原点中心）で図形を生成してlineVerticesに追加
-    void AddBox(const Vector3& size, const Vector4& color);
-    void AddSphere(float radius, const Vector4& color, int segments = 16);
-    void AddCapsule(float height, float radius, const Vector4& color, int segments = 16);
-    void AddOBB(const Vector3& size, const Vector4& color); // 実体はAddBoxと同じだが、名前で区別
+    void AddBox(const Math::Vector3& size, const Math::Vector4& color);
+    void AddSphere(float radius, const Math::Vector4& color, int segments = 16);
+    void AddCapsule(float height, float radius, const Math::Vector4& color, int segments = 16);
+    void AddOBB(const Math::Vector3& size, const Math::Vector4& color); // 実体はAddBoxと同じだが、名前で区別
 
     void SetTransform(const Transform& transform) { this->transform = transform; }
 
@@ -55,9 +55,9 @@ private:
     Microsoft::WRL::ComPtr<ID3D12Resource> transformationMatrixResource = nullptr;
 
     Transform transform;
-    Matrix4x4 worldMatrix;
+    Math::Matrix4x4 worldMatrix;
 
     // --- 内部ヘルパー ---
-    void AddLine(const Vector3& p1, const Vector3& p2, const Vector4& color);
-    void AddCircle(const Vector3& center, float radius, const Vector3& normal, const Vector4& color, int segments);
+    void AddLine(const Math::Vector3& p1, const Math::Vector3& p2, const Math::Vector4& color);
+    void AddCircle(const Math::Vector3& center, float radius, const Math::Vector3& normal, const Math::Vector4& color, int segments);
 };

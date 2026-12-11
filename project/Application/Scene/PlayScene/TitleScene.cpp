@@ -20,7 +20,7 @@ void TitleScene::Initialize() {
     AppContext& context = *m_pContext;
 
     m_pCamera = make_unique<Camera>(context.engine.platform.window);
-    m_pCamera->SetRotate(Vector3(SwapRadian(11.5f), SwapRadian(1.5f), 0.0f));
+    m_pCamera->SetRotate(Math::Vector3(Math::SwapRadian(11.5f), Math::SwapRadian(1.5f), 0.0f));
     m_pCamera->SetPosition({ -1.0f, 1.6f, -3.4f });
     m_screenChangeTransformPre = m_pCamera->GetTransform();
     m_pCamera->Update();
@@ -42,7 +42,7 @@ void TitleScene::Initialize() {
     m_charModel->SetModel(charModel);
     m_charModel->AddAnimation("Resources/Model/gltf", "sceneChange_Animation.gltf", "TitleScreen");
     m_charModel->ToggleStartAnimation();
-    m_charModel->SetRotate({ 0.0f, SwapRadian(180.0f), 0.0f});
+    m_charModel->SetRotate({ 0.0f, Math::SwapRadian(180.0f), 0.0f});
     m_charModel->SetEnableLighting(true);
     m_charModel->SetEnvironmentCoefficient(0.5f);
     m_charModel->Update();
@@ -53,7 +53,7 @@ void TitleScene::Initialize() {
     m_bootScreen->Update();
     m_bootScreen->SetEnableLighting(true);
 
-    Vector2 windowSize = { context.engine.platform.window.GetWindowSize() };
+    Math::Vector2 windowSize = { context.engine.platform.window.GetWindowSize() };
     
     m_gamePad = m_renderList.AddSprite(context.game.spriteFactory.Create("Resources/Sprite/UI/gamepad.png"));
     m_gamePad->SetPosition({ windowSize.x - m_gamePad->GetTextureSize().x - 10.0f, windowSize.y - m_gamePad->GetTextureSize().y - 10.0f });
@@ -92,7 +92,7 @@ void TitleScene::Initialize() {
     context.world.light.SetPositionPointLight({ 0.2f, 1.9f, 3.4f });
     context.world.light.SetIntensityPointLight(1.0f);
     context.world.light.SetRadiusPointLight(4.0f);
-    context.world.light.SetColorPointLight(Vector4{ 1.0f, 93.0f / 255.0f, 0.0f, 1.0f });
+    context.world.light.SetColorPointLight(Math::Vector4{ 1.0f, 93.0f / 255.0f, 0.0f, 1.0f });
 
     context.world.light.SetDirectionDirectionalLight({ 0.174f, -0.35f, 1.0f });
     context.world.light.SetIntensityDirectionalLight(1.0f);
@@ -146,8 +146,8 @@ void TitleScene::Update() {
             m_screenChangeTimer += context.engine.platform.time.GetDeltaTime() / m_screenChangeTime[m_changeNum];
             m_screenChangeTimer = std::clamp(m_screenChangeTimer, 0.0f, 1.0f);
             Transform cameraT = Transform::Default;
-            cameraT.rotate = Lerp(m_screenChangeTransformPre.rotate, m_screenChangeTransform[m_changeNum].rotate, m_screenChangeTimer);
-            cameraT.position = Lerp(m_screenChangeTransformPre.position, m_screenChangeTransform[m_changeNum].position, m_screenChangeTimer);
+            cameraT.rotate = Math::Lerp(m_screenChangeTransformPre.rotate, m_screenChangeTransform[m_changeNum].rotate, m_screenChangeTimer);
+            cameraT.position = Math::Lerp(m_screenChangeTransformPre.position, m_screenChangeTransform[m_changeNum].position, m_screenChangeTimer);
             m_pCamera->SetTransform(cameraT);
 
             if (m_screenChangeTimer == 1.0f && m_changeNum == 0)
@@ -174,7 +174,7 @@ void TitleScene::Update() {
         break;
     }
 
-    Vector2 mousePos = m_pInput->GetMousePos2();
+    Math::Vector2 mousePos = m_pInput->GetMousePos2();
 
     m_renderList.Update();
 

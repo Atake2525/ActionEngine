@@ -1,5 +1,5 @@
 #pragma once
-#include "kMath.h"
+#include "MathUtility.h"
 #include "AABB.h"
 #include "Plane.h"
 #include "Sphere.h"
@@ -41,14 +41,14 @@ public:
 	/// <summary>
 	/// 貫通量を取得
 	/// </summary>
-	const Vector3& GetPenetration() const { return m_penetration; }
+	const Math::Vector3& GetPenetration() const { return m_penetration; }
 
-    const Vector3 GetPenetrationForAABB(const AABB& aabb);
+    const Math::Vector3 GetPenetrationForAABB(const AABB& aabb);
 
 	/// <summary>
 	/// ３方向全ての貫通量をreturn
 	/// </summary>
-	const Vector3 GetAllPenetrationForAABB(const AABB& aabb);
+	const Math::Vector3 GetAllPenetrationForAABB(const AABB& aabb);
 
 	// 対象と地面との距離を求める
 	const float GetGroundDistance(const std::string& targetName) const;
@@ -68,12 +68,12 @@ public:
 
 	const float GetHeightToTopForAABB(const AABB& aabb);
 
-	const Vector3 GetCollisionObjectDirectionForAABB(const AABB& aabb);
+	const Math::Vector3 GetCollisionObjectDirectionForAABB(const AABB& aabb);
 
-	const AABB GetObjectForCollisionDirection(const AABB& aabb, const Vector3& direction);
+	const AABB GetObjectForCollisionDirection(const AABB& aabb, const Math::Vector3& direction);
 	const bool IsCollisionObjectForAABB(const AABB& aabb, const AABB& noSearchAABB = AABB::Zero) const;
 
-	const Vector3 CheckPenetrationAmount(const AABB& aabb);
+	const Math::Vector3 CheckPenetrationAmount(const AABB& aabb);
 
 	// 当たり判定として計算するオブジェクトの追加
 	void AddCollision(Object3d* object3d);
@@ -91,7 +91,7 @@ public:
 
 	//private:
 		// 貫通量の計算(当たり判定)横
-	const Vector3 GetPenetrationDepth(const AABB& target, const AABB& object);
+	const Math::Vector3 GetPenetrationDepth(const AABB& target, const AABB& object);
 
 	CollisionDirection GetVerticalCollisionDirection(const AABB& target, const AABB& object);
 
@@ -103,8 +103,8 @@ private:
 	std::unordered_map<std::string, AABB> collisionTarget;
 
 	// 貫通量を示す変数
-	Vector3 m_penetration;
-	Vector3 m_penetrationPre;
+	Math::Vector3 m_penetration;
+	Math::Vector3 m_penetrationPre;
 
 	// 衝突しているオブジェクトのAABB
 	std::vector<AABB> m_collisionObjectAABB;

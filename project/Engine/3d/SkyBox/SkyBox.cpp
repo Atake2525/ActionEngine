@@ -50,8 +50,8 @@ void SkyBox::Initialize(DirectXBase& directXBase, SrvManager& srvManager, Textur
 	transformationMatrixResource->Map(0, nullptr, reinterpret_cast<void**>(&transformationMatrix));
 
 	// 単位行列を書き込んでおく
-	transformationMatrix->WVP = MakeIdentity4x4();
-	transformationMatrix->World = MakeIdentity4x4();
+	transformationMatrix->WVP = Math::MakeIdentity4x4();
+	transformationMatrix->World = Math::MakeIdentity4x4();
 
 	materialResource = m_pDirectXBase->CreateBufferResource(sizeof(Material));
 	//  書き込むためのアドレスを取得
@@ -302,18 +302,18 @@ void SkyBox::Update(Light& light) {
 	}
 	// 3DのTransform処理
 	//rotatez += SwapRadian(1.0f);
-	Matrix4x4 worldMatrix = MakeAffineMatrix(transform.scale, Vector3{ 0.0f, 0.0f, 0.0f /*rotatez*/ }, transform.position);
+	Math::Matrix4x4 worldMatrix = Math::MakeAffineMatrix(transform.scale, Math::Vector3{ 0.0f, 0.0f, 0.0f /*rotatez*/ }, transform.position);
 
-	Matrix4x4 worldViewProjectionMatrix;
+	Math::Matrix4x4 worldViewProjectionMatrix;
 	if (camera_) {
-		const Matrix4x4& viewProjectionMatrix = camera_->GetViewProjectionMatrix();
-		worldViewProjectionMatrix = Multiply(worldMatrix, viewProjectionMatrix);
+		const Math::Matrix4x4& viewProjectionMatrix = camera_->GetViewProjectionMatrix();
+		worldViewProjectionMatrix = Math::Multiply(worldMatrix, viewProjectionMatrix);
 	}
 	else {
 		worldViewProjectionMatrix = worldMatrix;
 	}
 
-	Vector3 sunDirection = light.GetDirectionDirectionalLight();
+	Math::Vector3 sunDirection = light.GetDirectionDirectionalLight();
 	sunData->sunDirection = { sunDirection.x, -sunDirection.y, sunDirection.z };
 	sunData->power = light.GetIntensityDirectionalLight();
 
@@ -333,7 +333,7 @@ void SkyBox::Update(Light& light) {
 	// 正規化したい場合
 	if (ImGui::Button("Normalize Direction"))
 	{
-		sunData->sunDirection = Normalize(sunData->sunDirection);
+		sunData->sunDirection = Math::Normalize(sunData->sunDirection);
 	}
 
 	// Top Color

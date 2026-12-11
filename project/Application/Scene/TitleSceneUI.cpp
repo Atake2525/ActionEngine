@@ -17,12 +17,12 @@ void TitleSceneUI::Initialize(SpriteFactory& spriteFactory, Input& input, WinApp
     m_pAudio = &audio;
 
     m_pressAnyKeySprite = spriteFactory.Create("Resources/Sprite/UI/press_any_key.png");
-    Vector2 size = m_pressAnyKeySprite->GetTextureSize();
+    Math::Vector2 size = m_pressAnyKeySprite->GetTextureSize();
     m_pressAnyKeySprite->SetScale({ size.x * 0.3f, size.y * 0.3f });
     m_pressAnyKeySprite->SetAnchorPoint({ 0.5f, 1.0f });
-    Vector2 windowSize = { winApp.GetWindowSize() };
+    Math::Vector2 windowSize = { winApp.GetWindowSize() };
     m_pressAnyKeySprite->SetPosition({ windowSize.x * 0.6f, windowSize.y * 1.014f });
-    m_pressAnyKeySprite->SetRotatioin(-SwapRadian(1.0f));
+    m_pressAnyKeySprite->SetRotatioin(-Math::SwapRadian(1.0f));
     m_pressAnyKeySprite->Update();
 
     std::shared_ptr<UI::Element> m_startButton;
@@ -48,7 +48,7 @@ void TitleSceneUI::Initialize(SpriteFactory& spriteFactory, Input& input, WinApp
     m_exitButton = std::make_shared<UI::Button>();
     m_exitButton->SetContext(spriteFactory);
     m_exitButton->Initialize("Resources/Sprite/UI/ui_exit.png", *m_pInput);
-    Vector2 exitButtonSize = m_exitButton->GetScale();
+    Math::Vector2 exitButtonSize = m_exitButton->GetScale();
     m_exitButton->SetPosition({ windowSize.x * 0.5f, windowSize.y * 0.5f + exitButtonSize.y * 1.2f });
     // 音を鳴らす
     std::function<void()> exitButtonReaction = [this]() {

@@ -4,6 +4,6 @@
 
 struct Segment
 {
-	Vector3 origin;
-	Vector3 diff;
+	Math::Vector3 origin;
+	Math::Vector3 diff;
 };

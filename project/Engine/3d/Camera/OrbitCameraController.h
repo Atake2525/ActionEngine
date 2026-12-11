@@ -5,7 +5,7 @@ class OrbitCameraController {
 public:
     struct OrbitCameraParam
     {
-        Vector3 target; // ワールド座標
+        Math::Vector3 target; // ワールド座標
         float yaw; // ラジアン
         float pitch; // ラジアン
         float distance;

@@ -3,7 +3,7 @@
 #include "DirectXBase.h"
 #include "TextureManager.h"
 #include "Light.h"
-#include "kMath.h"
+#include "MathUtility.h"
 #include "WinApp.h"
 #include "Model.h"
 #include "ModelManager.h"
@@ -53,8 +53,8 @@ void Object3d::Initialize(Object3dBase& object3dBase) {
     cameraResource->Map(0, nullptr, reinterpret_cast<void**>(&cameraData));
 
     // 単位行列を書き込んでおく
-    transformationMatrix->WVP = MakeIdentity4x4();
-    transformationMatrix->World = MakeIdentity4x4();
+    transformationMatrix->WVP = Math::MakeIdentity4x4();
+    transformationMatrix->World = Math::MakeIdentity4x4();
 
     transform = {
         {1.0f, 1.0f, 1.0f},
@@ -103,12 +103,12 @@ void Object3d::Update() {
 
 void Object3d::Update(Object3dUpdateContext& context) {
 
-    Matrix4x4 localMatrix = model_->GetModelData().rootNode.localMatrix;
+    Math::Matrix4x4 localMatrix = model_->GetModelData().rootNode.localMatrix;
 
 
     // 3DのTransform処理
-    worldMatrix = MakeAffineMatrix(transform.scale, transform.rotate, transform.position);
-    worldMatrix = Multiply(worldMatrix, rotateQuaternionMatrix);
+    worldMatrix = Math::MakeAffineMatrix(transform.scale, transform.rotate, transform.position);
+    worldMatrix = Math::Multiply(worldMatrix, rotateQuaternionMatrix);
 
     if (model_->IsAnimation() && startAnimation)
     {
@@ -148,18 +148,18 @@ void Object3d::Update(Object3dUpdateContext& context) {
 
     if (isParent)
     {
-        worldMatrix = Multiply(worldMatrix, parent);
+        worldMatrix = Math::Multiply(worldMatrix, parent);
     }
     else if (isTranslateParent)
     {
-        Matrix4x4 translate = Multiply(worldMatrix, translateParent);
+        Math::Matrix4x4 translate = Math::Multiply(worldMatrix, translateParent);
         worldMatrix.m[3][0] = translate.m[3][0];
         worldMatrix.m[3][1] = translate.m[3][1];
         worldMatrix.m[3][2] = translate.m[3][2];
     }
     else if (isRotateParent)
     {
-        Matrix4x4 rotate = Multiply(worldMatrix, rotateParent);
+        Math::Matrix4x4 rotate = Math::Multiply(worldMatrix, rotateParent);
         worldMatrix.m[0][0] = rotate.m[0][0];
         worldMatrix.m[0][1] = rotate.m[0][1];
         worldMatrix.m[0][2] = rotate.m[0][2];
@@ -171,16 +171,16 @@ void Object3d::Update(Object3dUpdateContext& context) {
         worldMatrix.m[2][2] = rotate.m[2][2];
     }
 
-    Matrix4x4 worldViewProjectionMatrix;
+    Math::Matrix4x4 worldViewProjectionMatrix;
     if (camera) {
         cameraData->worldPosition = camera->GetWorldPosition();
         cameraData->nearClipDistance = camera->GetFarClipDistance() - camera->GetFarClipDistance() * 0.2f;
         cameraData->farClipDistance = camera->GetFarClipDistance();
         cameraData->drawHeihgt = camera->GetDrawHeihgt();
-        const Matrix4x4& viewProjectionMatrix = camera->GetViewProjectionMatrix();
-        worldViewProjectionMatrix = Multiply(worldMatrix, viewProjectionMatrix);
+        const Math::Matrix4x4& viewProjectionMatrix = camera->GetViewProjectionMatrix();
+        worldViewProjectionMatrix = Math::Multiply(worldMatrix, viewProjectionMatrix);
 
-        Vector3 clipPos = MatrixTransform(transform.position, worldViewProjectionMatrix);
+        Math::Vector3 clipPos = Math::MatrixTransform(transform.position, worldViewProjectionMatrix);
 
         // NDC → スクリーン座標
         /*float screenX = (clipPos.x * 0.5f + 0.5f) * (float)m_pWinApp->GetkClientWidth();
@@ -196,7 +196,7 @@ void Object3d::Update(Object3dUpdateContext& context) {
 
     if (model_->IsAnimation())
     {
-        transformationMatrix->WorldInverseTranspose = Inverse(worldMatrix);
+        transformationMatrix->WorldInverseTranspose = Math::Inverse(worldMatrix);
         if (model_->IsAnimation())
         {
             context.commandList.SetComputeRootSignature(context.object3dBase.GetComputeRootSignature().Get());
@@ -221,12 +221,12 @@ void Object3d::UpdateSkinCluster(std::vector<SkinCluster>& skinCluster, const Sk
         {
             assert(jointIndex < skinCluster[skinIndex].inverseBindPoseMatrices.size());
             // UPLOADヒープはCPUで読み返さず、通常のCPUメモリ上で計算を完了してから書き込む。
-            const Matrix4x4 skeletonSpaceMatrix = Multiply(
+            const Math::Matrix4x4 skeletonSpaceMatrix = Math::Multiply(
                 skinCluster[skinIndex].inverseBindPoseMatrices[jointIndex],
                 skeleton.joints[jointIndex].skeletonSpaceMatrix);
             const WellForGPU palette{
                 skeletonSpaceMatrix,
-                Transpose(Inverse(skeletonSpaceMatrix))
+                Math::Transpose(Math::Inverse(skeletonSpaceMatrix))
             };
             skinCluster[skinIndex].mappedPalette[jointIndex] = palette;
         }
@@ -392,11 +392,11 @@ void Object3d::PlayDefaultAnimation() {
     }
 }
 
-void Object3d::SetColor(const Vector4 color) {
+void Object3d::SetColor(const Math::Vector4 color) {
     materialData->color = color;
 }
 
-const Vector4& Object3d::GetColor() const {
+const Math::Vector4& Object3d::GetColor() const {
     return materialData->color;
 }
 
@@ -408,15 +408,15 @@ void Object3d::SetEnableLighting(const bool enableLighting) {
     materialData->enableLighting = enableLighting;
 }
 
-const Vector3 Object3d::GetRotateInDegree() const {
-    return SwapDegree(transform.rotate);
+const Math::Vector3 Object3d::GetRotateInDegree() const {
+    return Math::SwapDegree(transform.rotate);
 }
 
-void Object3d::SetRotateInDegree(const Vector3& rotate) {
-    transform.rotate = SwapRadian(rotate);
+void Object3d::SetRotateInDegree(const Math::Vector3& rotate) {
+    transform.rotate = Math::SwapRadian(rotate);
 }
 
-void Object3d::SetTransform(const Vector3& position, const Vector3& scale, const Vector3& rotate) {
+void Object3d::SetTransform(const Math::Vector3& position, const Math::Vector3& scale, const Math::Vector3& rotate) {
     transform.position = position;
     transform.scale = scale;
     transform.rotate = rotate;
@@ -431,8 +431,8 @@ void Object3d::SetShininess(const float& shininess) {
 }
 
 void Object3d::CreateCapsule() {
-    Vector3 center = CenterAABB(first);
-    float dist = Distance(center, Vector3{ center.x, center.y, first.min.z });
+    Math::Vector3 center = Math::CenterAABB(first);
+    float dist = Math::Distance(center, Math::Vector3{ center.x, center.y, first.min.z });
     capsulePre.start = { center.x, first.min.y + dist, center.z };
     capsulePre.end = { center.x, first.max.y - dist, center.z };
 
@@ -498,9 +498,9 @@ bool Object3d::ChangeAnimation(const Animation& afterAnimation, float animationT
 
         // 位置とスケールは線形補間、Quaternion回転は球面線形補間でつなぐ。
         // afterPoseは再生時刻から毎回求めるので、切り替え先の動きは補間中も再生される。
-        joint.transform.position = Lerp(beforePose.position, afterPose.position, changeAnimationTime);
-        joint.transform.rotate = Slerp(beforePose.rotate, afterPose.rotate, changeAnimationTime);
-        joint.transform.scale = Lerp(beforePose.scale, afterPose.scale, changeAnimationTime);
+        joint.transform.position = Math::Lerp(beforePose.position, afterPose.position, changeAnimationTime);
+        joint.transform.rotate = Math::Slerp(beforePose.rotate, afterPose.rotate, changeAnimationTime);
+        joint.transform.scale = Math::Lerp(beforePose.scale, afterPose.scale, changeAnimationTime);
     }
 
     if (changeAnimationTime == 1.0f)
@@ -518,7 +518,7 @@ bool Object3d::ChangeAnimation(const Animation& afterAnimation, float animationT
     }
 }
 
-const Vector3 Object3d::GetJointPosition(const std::string jointName)
+const Math::Vector3 Object3d::GetJointPosition(const std::string jointName)
 {
     size_t nameSize = jointName.size();
     size_t hitSize = nameSize;
@@ -543,7 +543,7 @@ const Vector3 Object3d::GetJointPosition(const std::string jointName)
         if (hitSize == nameSize)
         {
             //Log("目標が見つかりました\n");
-            Matrix4x4 jointMatrix = Multiply(joint.skeletonSpaceMatrix, worldMatrix);
+            Math::Matrix4x4 jointMatrix = Math::Multiply(joint.skeletonSpaceMatrix, worldMatrix);
             return { jointMatrix.m[3][0], jointMatrix.m[3][1], jointMatrix.m[3][2] };
         }
     }
@@ -551,7 +551,7 @@ const Vector3 Object3d::GetJointPosition(const std::string jointName)
     return { 0.0f, 0.0f, 0.0f };
 }
 
-const Vector3 Object3d::GetJointNormal(const std::string jointName)
+const Math::Vector3 Object3d::GetJointNormal(const std::string jointName)
 {
     size_t nameSize = jointName.size();
     size_t hitSize = nameSize;
@@ -576,7 +576,7 @@ const Vector3 Object3d::GetJointNormal(const std::string jointName)
         if (hitSize == nameSize)
         {
             Log("目標が見つかりました\n");
-            Matrix4x4 jointMatrix = Multiply(joint.skeletonSpaceMatrix, worldMatrix);
+            Math::Matrix4x4 jointMatrix = Math::Multiply(joint.skeletonSpaceMatrix, worldMatrix);
             return { jointMatrix.m[0][2], jointMatrix.m[1][2], jointMatrix.m[2][2] };
         }
     }
@@ -584,7 +584,7 @@ const Vector3 Object3d::GetJointNormal(const std::string jointName)
     return { 0.0f, 0.0f, 0.0f };
 }
 
-const Matrix4x4 Object3d::GetJointMatrix(const std::string& jointName)
+const Math::Matrix4x4 Object3d::GetJointMatrix(const std::string& jointName)
 {
     size_t nameSize = jointName.size();
     size_t hitSize = nameSize;
@@ -609,7 +609,7 @@ const Matrix4x4 Object3d::GetJointMatrix(const std::string& jointName)
         if (hitSize == nameSize)
         {
             Log("目標が見つかりました\n");
-            Matrix4x4 jointMatrix = Multiply(joint.skeletonSpaceMatrix, worldMatrix);
+            Math::Matrix4x4 jointMatrix = Math::Multiply(joint.skeletonSpaceMatrix, worldMatrix);
             return jointMatrix;
         }
     }
@@ -623,7 +623,7 @@ const bool Object3d::CheckCollisionAABB(Object3d* object) const {
 
 void Object3d::UpdateOBB()
 {
-    Vector3 halfSize = { (aabb.max.x - aabb.min.x) / 2.0f, (aabb.max.y - aabb.min.y) / 2.0f, (aabb.max.z - aabb.min.z) / 2.0f };
+    Math::Vector3 halfSize = { (aabb.max.x - aabb.min.x) / 2.0f, (aabb.max.y - aabb.min.y) / 2.0f, (aabb.max.z - aabb.min.z) / 2.0f };
 
     obb = CreateOBB(worldMatrix, halfSize);
 
@@ -631,9 +631,9 @@ void Object3d::UpdateOBB()
 
     for (size_t index = 0; index < multiMeshAABB.size(); index++)
     {
-        Vector3 multiHalfSize = { (multiMeshAABB[index].max.x - multiMeshAABB[index].min.x) / 2.0f, (multiMeshAABB[index].max.y - multiMeshAABB[index].min.y) / 2.0f, (multiMeshAABB[index].max.z - multiMeshAABB[index].min.z) / 2.0f };
+        Math::Vector3 multiHalfSize = { (multiMeshAABB[index].max.x - multiMeshAABB[index].min.x) / 2.0f, (multiMeshAABB[index].max.y - multiMeshAABB[index].min.y) / 2.0f, (multiMeshAABB[index].max.z - multiMeshAABB[index].min.z) / 2.0f };
 
-        multiMeshOBB.push_back(CreateOBB(worldMatrix, multiHalfSize, CenterAABB(multiMeshAABB[index])));
+        multiMeshOBB.push_back(CreateOBB(worldMatrix, multiHalfSize, Math::CenterAABB(multiMeshAABB[index])));
     }
 }
 
@@ -698,7 +698,7 @@ void Object3d::UpdateAABB()
     aabbPre = aabb;
     multiMeshAABBPre = multiMeshAABB;
 
-    Vector3 worldPos = { worldMatrix.m[3][0], worldMatrix.m[3][1], worldMatrix.m[3][2] };
+    Math::Vector3 worldPos = { worldMatrix.m[3][0], worldMatrix.m[3][1], worldMatrix.m[3][2] };
 
 
     aabb.min = (first.min * transform.scale) + worldPos;
@@ -738,7 +738,7 @@ const int32_t Object3d::CreateJoint(const Node& node, const std::optional<int32_
     Joint joint;
     joint.name = node.name;
     joint.localMatrix = node.localMatrix;
-    joint.skeletonSpaceMatrix = MakeIdentity4x4();
+    joint.skeletonSpaceMatrix = Math::MakeIdentity4x4();
     joint.transform = node.transform;
     if (node.transform.rotate.w > 1.0f || node.transform.rotate.w < -1.0f)
     {
@@ -762,9 +762,9 @@ void Object3d::UpdateSkelton(Skeleton& skelton)
     // 全てのJointを更新。親が若いので通常ループで処理可能になっている
     for (Joint& joint : skelton.joints)
     {
-        joint.localMatrix = MakeAffineMatrix(joint.transform.scale, joint.transform.rotate, joint.transform.position);
+        joint.localMatrix = Math::MakeAffineMatrix(joint.transform.scale, joint.transform.rotate, joint.transform.position);
         if (joint.parent) { // 親がいれば親の行列を掛ける
-            joint.skeletonSpaceMatrix = Multiply(joint.localMatrix, skelton.joints[*joint.parent].skeletonSpaceMatrix);
+            joint.skeletonSpaceMatrix = Math::Multiply(joint.localMatrix, skelton.joints[*joint.parent].skeletonSpaceMatrix);
         }
         else { // 親がいないのでlocalMatrixとskeltonSpaceMatrixは一致する
             joint.skeletonSpaceMatrix = joint.localMatrix;
@@ -819,7 +819,7 @@ std::vector<SkinCluster> Object3d::CreateSkinCluster(const Skeleton& skeleton, c
 
         // InverseBindPoseMatrixの保存領域を作成
         skinCluster[index].inverseBindPoseMatrices.resize(skeleton.joints.size());
-        std::generate(skinCluster[index].inverseBindPoseMatrices.begin(), skinCluster[index].inverseBindPoseMatrices.end(), MakeIdentity4x4);
+        std::generate(skinCluster[index].inverseBindPoseMatrices.begin(), skinCluster[index].inverseBindPoseMatrices.end(), Math::MakeIdentity4x4);
         // ModelDataのSkinCluster情報を解析してInfluenceの中身を埋める
         for (const auto& jointWeight : matVData.second.skinClusterData) // ModelのSkinClusterの方法を解析
         {
@@ -872,7 +872,7 @@ void Object3d::InitializeMaterial(DirectXBase& directXBase) {
     // 今回は赤を書き込んでみる
     materialData->color = { 1.0f, 1.0f, 1.0f, 1.0f };
 
-    materialData->uvTransform = MakeIdentity4x4();
+    materialData->uvTransform = Math::MakeIdentity4x4();
 
     materialData->enableLighting = false;
     materialData->shininess = 70.0f;

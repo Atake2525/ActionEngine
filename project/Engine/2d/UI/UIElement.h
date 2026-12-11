@@ -19,9 +19,9 @@ namespace UI {
     struct InteractionReaction // リアクションを管理する構造体
     {
         bool highlight = false; // ハイライトリアクション
-        Vector4 highlightColor = { 1.0f, 1.0f, 1.0f, 1.0f }; // ハイライトカラー
+        Math::Vector4 highlightColor = { 1.0f, 1.0f, 1.0f, 1.0f }; // ハイライトカラー
         bool scale = false; // スケールリアクション
-        Vector2 scaleAmount = { 1.0f, 1.0f }; // スケール倍率
+        Math::Vector2 scaleAmount = { 1.0f, 1.0f }; // スケール倍率
         std::function<void()> custom; // カスタムリアクション
     };
 
@@ -155,10 +155,10 @@ namespace UI {
         void SetSelected(bool selected) { m_selected = selected; }
 
         // 操作系関数群
-        void SetPosition(const Vector2 pos);
-        const Vector2 GetPosition() const;
-        void SetScale(const Vector2 scale);
-        const Vector2 GetScale() const;
+        void SetPosition(const Math::Vector2 pos);
+        const Math::Vector2 GetPosition() const;
+        void SetScale(const Math::Vector2 scale);
+        const Math::Vector2 GetScale() const;
         void SetRotation(float rotation);
         const float GetRotation() const;
         void SetUsableCount(int count) { m_usableCount = count; }
@@ -180,7 +180,7 @@ namespace UI {
         InteractionState m_interactionState = InteractionState::Idle; // ボタンの現在の状態
 
         // スプライトの元のサイズを保存するための変数
-        Vector2 m_originalSpriteSize = Vector2::Zero;
+        Math::Vector2 m_originalSpriteSize = Math::Vector2::Zero;
 
         std::function<void()> m_activeReaction; // ボタンが押されたときに呼び出される関数
         InteractionReaction m_onSelectedReaction; // 選択状態のリアクション

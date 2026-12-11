@@ -33,7 +33,7 @@ struct MoveObjectData
 
 	bool spawner;
 	float spawnTime;
-	Vector2 spawnerTime;
+	Math::Vector2 spawnerTime;
 };
 
 struct JsonData

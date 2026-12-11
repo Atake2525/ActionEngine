@@ -3,7 +3,7 @@
 #include "WinApp.h"
 #include "ImGuiManager.h"
 #include <cmath>
-#include "kMath.h"
+#include "MathUtility.h"
 #include "Logger.h"
 
 using namespace Logger;
@@ -277,7 +277,7 @@ bool Input::ReturnMouse(int mouseNumber) {
     return false;
 }
 
-Vector2 Input::GetMousePos2() {
+Math::Vector2 Input::GetMousePos2() {
     // OS上のマウス座標を取得する
     POINT pos;
     GetCursorPos(&pos);
@@ -298,41 +298,41 @@ Vector2 Input::GetMousePos2() {
         return { 0.0f, 0.0f };
     }
 
-    Vector2 result = {
+    Math::Vector2 result = {
         static_cast<float>(pos.x) * m_windowSize.x / clientWidth,
         static_cast<float>(pos.y) * m_windowSize.y / clientHeight
     };
     return result;
 }
 
-Vector3 Input::GetMousePos3() {
+Math::Vector3 Input::GetMousePos3() {
     // 2Dのマウス座標を3D用のVector3に変換して返す
-    Vector2 pos = GetMousePos2();
-    Vector3 result = { pos.x, pos.y, 0.0f };
+    Math::Vector2 pos = GetMousePos2();
+    Math::Vector3 result = { pos.x, pos.y, 0.0f };
     return result;
 }
 
-Vector2 Input::GetWindowMousePos2() {
+Math::Vector2 Input::GetWindowMousePos2() {
     return GetMousePos2();
 }
 
-Vector3 Input::GetWindowMousePos3() {
+Math::Vector3 Input::GetWindowMousePos3() {
     return GetMousePos3();
 }
 
-Vector2 Input::GetMouseVel2() {
-    Vector2 result = { static_cast<float>(mouseState.lX), static_cast<float>(mouseState.lY) };
+Math::Vector2 Input::GetMouseVel2() {
+    Math::Vector2 result = { static_cast<float>(mouseState.lX), static_cast<float>(mouseState.lY) };
     return result;
 }
 
-Vector3 Input::GetMouseVel3() {
-    Vector3 result = { static_cast<float>(mouseState.lX), static_cast<float>(mouseState.lY), static_cast<float>(mouseState.lZ) };
+Math::Vector3 Input::GetMouseVel3() {
+    Math::Vector3 result = { static_cast<float>(mouseState.lX), static_cast<float>(mouseState.lY), static_cast<float>(mouseState.lZ) };
     return result;
 }
 
-Vector2 Input::GetLeftJoyStickPos2(const float deadZone) {
+Math::Vector2 Input::GetLeftJoyStickPos2(const float deadZone) {
     // スティックの無効範囲とデッドゾーンを考慮してresultと返す
-    Vector2 result = { 0.0f, 0.0f };
+    Math::Vector2 result = { 0.0f, 0.0f };
 
     if (gamePadState.lY < -unresponsiveRange - deadZone || gamePadState.lY > unresponsiveRange - deadZone)
     {
@@ -368,8 +368,8 @@ Vector2 Input::GetLeftJoyStickPos2(const float deadZone) {
     return result;
 }
 
-Vector3 Input::GetLeftJoyStickPos3(const float deadZone) {
-    Vector3 result = { 0.0f, 0.0f, 0.0f };
+Math::Vector3 Input::GetLeftJoyStickPos3(const float deadZone) {
+    Math::Vector3 result = { 0.0f, 0.0f, 0.0f };
     // スティックの無効範囲とデッドゾーンを考慮してresultと返す
     if (gamePadState.lY < -unresponsiveRange - deadZone || gamePadState.lY > unresponsiveRange - deadZone)
     {
@@ -414,8 +414,8 @@ Vector3 Input::GetLeftJoyStickPos3(const float deadZone) {
     return result;
 }
 
-Vector2 Input::GetRightJoyStickPos2(const float deadZone) {
-    Vector2 result = { 0.0f, 0.0f };
+Math::Vector2 Input::GetRightJoyStickPos2(const float deadZone) {
+    Math::Vector2 result = { 0.0f, 0.0f };
     // スティックの無効範囲とデッドゾーンを考慮してresultと返す
     if (gamePadState.lRx < -unresponsiveRange - deadZone)
     {
@@ -437,8 +437,8 @@ Vector2 Input::GetRightJoyStickPos2(const float deadZone) {
     return result;
 }
 
-Vector3 Input::GetRightJoyStickPos3(const float deadZone) {
-    Vector3 result = { 0.0f, 0.0f, 0.0f };
+Math::Vector3 Input::GetRightJoyStickPos3(const float deadZone) {
+    Math::Vector3 result = { 0.0f, 0.0f, 0.0f };
     if (gamePadState.lRx < -unresponsiveRange - deadZone)
     {
         result.x = static_cast<float>(gamePadState.lRx);
@@ -468,10 +468,10 @@ Vector3 Input::GetRightJoyStickPos3(const float deadZone) {
     return result;
 }
 
-float Input::GetJoyStickDirection2(const Vector2 joyStickPos)
+float Input::GetJoyStickDirection2(const Math::Vector2 joyStickPos)
 {
     // 角度を求める
-    Vector2 result = Normalize(joyStickPos);
+    Math::Vector2 result = Math::Normalize(joyStickPos);
     result.y *= -1.0f;
 
     if (result.x == 0.0f && result.y == 0.0f)
@@ -482,10 +482,10 @@ float Input::GetJoyStickDirection2(const Vector2 joyStickPos)
     return std::atan2(result.x, result.y);
 }
 
-float Input::GetJoyStickDirection3(const Vector3 joyStickPos)
+float Input::GetJoyStickDirection3(const Math::Vector3 joyStickPos)
 {
     // 角度を求める
-    Vector3 result = Normalize(joyStickPos);
+    Math::Vector3 result = Math::Normalize(joyStickPos);
     result.y *= -1.0f;
 
     if (result.x == 0.0f && result.y == 0.0f)
@@ -495,7 +495,7 @@ float Input::GetJoyStickDirection3(const Vector3 joyStickPos)
     return std::atan2(result.x, result.y);
 }
 
-Vector2 Input::GetLeftJoyStickVelocity()
+Math::Vector2 Input::GetLeftJoyStickVelocity()
 {
     constexpr float STICK_MAX = 1000.0f;
 
@@ -518,7 +518,7 @@ Vector2 Input::GetLeftJoyStickVelocity()
     return { normX, normY };
 }
 
-Vector3 Input::GetRightJoyStickVelocity()
+Math::Vector3 Input::GetRightJoyStickVelocity()
 {
     constexpr float STICK_MAX = 1000.0f;
     constexpr float DEAD_ZONE = 0.15f;
@@ -552,9 +552,9 @@ Vector3 Input::GetRightJoyStickVelocity()
     return { normX, normY, 0.0f };
 }
 
-float Input::GetJoyStickLength(const Vector2 joyStickPos)
+float Input::GetJoyStickLength(const Math::Vector2 joyStickPos)
 {
-    Vector2 joy = { std::fabs(joyStickPos.x), std::fabs(joyStickPos.y) };
+    Math::Vector2 joy = { std::fabs(joyStickPos.x), std::fabs(joyStickPos.y) };
     // スティックの傾きの合計が1000以上(上限速度)なら合計を1000になるようにする
     float stick = joy.x + joy.y;
     float overAmount;
@@ -567,9 +567,9 @@ float Input::GetJoyStickLength(const Vector2 joyStickPos)
     return (joy.x + joy.y) / 1000.0f;
 }
 
-float Input::GetJoyStickLength(const Vector3 joyStickPos)
+float Input::GetJoyStickLength(const Math::Vector3 joyStickPos)
 {
-    Vector3 joy = { std::fabs(joyStickPos.x), std::fabs(joyStickPos.y), std::fabs(joyStickPos.z) };
+    Math::Vector3 joy = { std::fabs(joyStickPos.x), std::fabs(joyStickPos.y), std::fabs(joyStickPos.z) };
     // スティックの傾きの合計が1000以上(上限速度)なら合計を1000になるようにする
     float stick = joy.x + joy.y;
     float overAmount;
@@ -930,7 +930,7 @@ bool Input::PushButton(Controller button) {
             break;
         }
     }
-    Vector3 joystick = GetLeftJoyStickPos3(0.0f);
+    Math::Vector3 joystick = GetLeftJoyStickPos3(0.0f);
     if (joystick.z < 0)
     {
         result = Controller::RT;
@@ -1052,7 +1052,7 @@ bool Input::TriggerButton(Controller button) {
         return true;
     }
 
-    Vector3 joystick = GetLeftJoyStickPos3(0.0f);
+    Math::Vector3 joystick = GetLeftJoyStickPos3(0.0f);
     float joystickPre = 0.0f;
     if (gamePadStatePre.lZ < -unresponsiveRange)
     {
@@ -1184,7 +1184,7 @@ bool Input::ReturnButton(Controller button) {
         return true;
     }
 
-    Vector3 joystick = GetLeftJoyStickPos3(0.0f);
+    Math::Vector3 joystick = GetLeftJoyStickPos3(0.0f);
     float joystickPre = 0.0f;
     if (gamePadStatePre.lZ < -unresponsiveRange)
     {

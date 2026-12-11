@@ -1,6 +1,6 @@
 #include "Result.h"
 #include "GameTime.h"
-#include "kMath.h"
+#include "MathUtility.h"
 #include "TextureManager.h"
 #include <string>
 #include "WinApp.h"
@@ -39,8 +39,8 @@ void Result::Initialize()
 
     // ステージクリアのテキスト用スプライトの用意
     m_clearTextSprite = ctx.game.spriteFactory.Create("Resources/Sprite/Result/StageClearText.png");
-    Vector2 textureScale = m_clearTextSprite->GetScale();
-    m_clearTextSprite->SetScale(Vector2::Zero);
+    Math::Vector2 textureScale = m_clearTextSprite->GetScale();
+    m_clearTextSprite->SetScale(Math::Vector2::Zero);
     m_clearTextSprite->SetAnchorPoint(ANCHORPOINT_MIDDLETOP);
     m_clearTextSprite->SetPosition({ m_windowSize.x / 2.0f, 0.0f });
     metaData = ctx.engine.assets.textures.GetMetaData("Resources/Sprite/Result/StageClearText.png");
@@ -48,20 +48,20 @@ void Result::Initialize()
 
     // リザルト背景用の黒いスプライトを用意
     m_backScreenSprite = ctx.game.spriteFactory.Create("Resources/Sprite/black1x1.png");
-    m_backScreenSprite->SetScale(Vector2::Zero);
+    m_backScreenSprite->SetScale(Math::Vector2::Zero);
     m_backScreenSprite->SetAnchorPoint(ANCHORPOINT_MIDDLE);
     m_backScreenSprite->SetPosition({ m_windowSize.x / 2.0f, m_windowSize.y / 1.8f });
     m_backScreenSprite->SetColor({ 1.0f, 1.0f, 1.0f, 0.4f });
 
     m_clearTimeTextSprite = ctx.game.spriteFactory.Create("Resources/Sprite/Result/StageClearTime.png");
     m_clearTimeTextureScale = m_clearTimeTextSprite->GetScale() / 1.7f;
-    m_clearTimeTextSprite->SetScale(Vector2::Zero);
+    m_clearTimeTextSprite->SetScale(Math::Vector2::Zero);
     m_clearTimeTextSprite->SetAnchorPoint(ANCHORPOINT_LEFTTOP);
     m_clearTimeTextSprite->SetPosition(m_textMarginRatio + m_backScreenSprite->GetPosition() - (m_windowSize * m_backScreenRatio / 2.0f));
 
 
     // リザルトUIで使うスプライトを用意
-    const Vector2 basePosition = m_backScreenSprite->GetPosition() + Vector2{ 0.0f, m_windowSize.y * 0.12f };
+    const Math::Vector2 basePosition = m_backScreenSprite->GetPosition() + Math::Vector2{ 0.0f, m_windowSize.y * 0.12f };
     const float horizontalOffset = m_windowSize.x * 0.16f;
 
     std::function<void()> retryFunc = [this]() {
@@ -98,20 +98,20 @@ void Result::Initialize()
         m_uiElements[i]->SetOnSelectedReaction(reaction);
     }
     m_uiElements[0]->Initialize("Resources/Sprite/Result/GoTitle.png", *m_pInput);
-    const Vector2 goTitlePosition = { basePosition.x + horizontalOffset * -1.2f, basePosition.y };
+    const Math::Vector2 goTitlePosition = { basePosition.x + horizontalOffset * -1.2f, basePosition.y };
     m_uiElements[0]->SetPosition(goTitlePosition);
     m_uiElements[0]->SetActiveReaction(goTitleFunc);
-    Vector2 size = m_uiElements[0]->GetScale();
-    const Vector2 goTitleScale = size * 0.8f;
+    Math::Vector2 size = m_uiElements[0]->GetScale();
+    const Math::Vector2 goTitleScale = size * 0.8f;
     m_uiElements[0]->SetScale(goTitleScale);
     SetUIEnterReaction(*m_uiElements[0], goTitlePosition, goTitleScale, 0);
 
     m_uiElements[1]->Initialize("Resources/Sprite/Result/ReTry.png", *m_pInput);
-    const Vector2 retryPosition = { basePosition.x + horizontalOffset * 1.2f, basePosition.y };
+    const Math::Vector2 retryPosition = { basePosition.x + horizontalOffset * 1.2f, basePosition.y };
     m_uiElements[1]->SetPosition(retryPosition);
     m_uiElements[1]->SetActiveReaction(retryFunc);
     size = m_uiElements[1]->GetScale();
-    const Vector2 retryScale = size * 0.8f;
+    const Math::Vector2 retryScale = size * 0.8f;
     m_uiElements[1]->SetScale(retryScale);
     SetUIEnterReaction(*m_uiElements[1], retryPosition, retryScale, 1);
 
@@ -229,7 +229,7 @@ void Result::CalculateStageClearTimer()
 
     // リザルト(クリアタイムの計算)
     // プレイ時間を桁数ごとに分割する
-    int digit = GetDigitCount(static_cast<float>(displayTime));
+    int digit = Math::GetDigitCount(static_cast<float>(displayTime));
     m_goalTimeNumbersArray.resize(digit);
     float timer = 0.0f;
     for (int i = 0; i < m_goalTimeNumbersArray.size(); i++)
@@ -253,10 +253,10 @@ void Result::CalculateStageClearTimer()
         m_clearTimeSprites.push_back(move(sprite));
     }
 
-    Vector2 spriteScale = m_timeTextureScale / 2.0f;
+    Math::Vector2 spriteScale = m_timeTextureScale / 2.0f;
     // 背景に合わせて位置を決める
-    Vector2 leftTop = m_backScreenSprite->GetPosition() - m_backScreenSprite->GetScale() / 2.0f;
-    Vector2 pos = m_clearTimeTextSprite->GetPosition();
+    Math::Vector2 leftTop = m_backScreenSprite->GetPosition() - m_backScreenSprite->GetScale() / 2.0f;
+    Math::Vector2 pos = m_clearTimeTextSprite->GetPosition();
     // 位置を揃える
     for (int i = digit; i > 0; i--)
     {
@@ -267,10 +267,10 @@ void Result::CalculateStageClearTimer()
     }
 }
 
-void Result::SetUIEnterReaction(UI::Element& ui, const Vector2& targetPosition, const Vector2& targetScale, int index)
+void Result::SetUIEnterReaction(UI::Element& ui, const Math::Vector2& targetPosition, const Math::Vector2& targetScale, int index)
 {
     ui.SetPosition(targetPosition + m_uiEnterOffset);
-    ui.SetScale(Vector2::Zero);
+    ui.SetScale(Math::Vector2::Zero);
     ui.SetEnterReaction([this, targetPosition, targetScale, index](UI::Element& element) {
         if (index < 0 || index >= static_cast<int>(m_uiEnterTimers.size()))
         {

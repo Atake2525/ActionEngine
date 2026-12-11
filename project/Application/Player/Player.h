@@ -11,8 +11,8 @@ struct AppContext;
 class PlayerStateTransitionPlan;
 
 struct PlayerCommand {
-    Vector2 move = Vector2::Zero;
-    Vector3 eye = Vector3::Zero;
+    Math::Vector2 move = Math::Vector2::Zero;
+    Math::Vector3 eye = Math::Vector3::Zero;
     bool crouch = false;
     bool jump = false;
 };
@@ -257,20 +257,20 @@ private:
     AABB m_playerAABB;                      // プレイヤーのAABB当たり判定
     Transform m_transform = Transform::Default;     // 現在の位置・回転・スケール
     Transform m_velocity = Transform::Default;      // このフレームで適用する移動量・回転量
-    Vector3 m_horizontalVelocity = Vector3::Zero;   // 水平速度(ワールド単位/秒)
+    Math::Vector3 m_horizontalVelocity = Math::Vector3::Zero;   // 水平速度(ワールド単位/秒)
     float m_actualHorizontalSpeed = 0.0f;           // 衝突補正後の実際の水平速度(ワールド単位/秒)
     float m_verticalVelocity = 0.0f;                // 垂直速度(ワールド単位/秒)
-    Vector3 m_gravity = { 0.0f, -60.0f, 0.0f };     // 加速度(ワールド単位/秒^2)
+    Math::Vector3 m_gravity = { 0.0f, -60.0f, 0.0f };     // 加速度(ワールド単位/秒^2)
 
     //================
     // ウォールラン関連
     //================
     bool m_isWallRunning = false;
-    Vector3 m_wallRunDirection = Vector3::Zero;
-    Vector3 m_wallPenetration = Vector3::Zero;
+    Math::Vector3 m_wallRunDirection = Math::Vector3::Zero;
+    Math::Vector3 m_wallPenetration = Math::Vector3::Zero;
     bool m_completeGetRotateInfo = false;
     float m_wallRunRotateAfter = 0.0f;
-    float m_wallRunRotateAngle = SwapRadian(15.0f);
+    float m_wallRunRotateAngle = Math::SwapRadian(15.0f);
     float m_wallRunTimer = 0.0f;
     float m_wallRunTime = 0.14f;
 
@@ -300,9 +300,9 @@ private:
     float m_climbingHeight = -4.0f; // よじ登りができるまでの高さ
     bool m_isClimbingMotion = false; 
     int m_climbingStep = 0; // よじ登りのステップ
-    Vector3 m_climbingStartPosition = Vector3::Zero;
-    Vector3 m_climbingTopPosition = Vector3::Zero;
-    Vector3 m_climbingEndPosition = Vector3::Zero;
+    Math::Vector3 m_climbingStartPosition = Math::Vector3::Zero;
+    Math::Vector3 m_climbingTopPosition = Math::Vector3::Zero;
+    Math::Vector3 m_climbingEndPosition = Math::Vector3::Zero;
     float m_climbingTimer = 0.0f;
     float m_climbingTime = 0.25f;
 
