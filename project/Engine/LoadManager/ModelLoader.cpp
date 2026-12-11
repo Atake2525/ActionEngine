@@ -314,8 +314,8 @@ ModelData ModelLoader::LoadModelFileGLTF(const std::string& directoryPath, const
             aiVector3D scale, translate;
             aiQuaternion rotate;
             bindPoseMatrixAssimp.Decompose(scale, rotate, translate);
-            Matrix4x4 bindPoseMatrix = MakeAffineMatrix({ scale.x, scale.y, scale.z }, { rotate.x, -rotate.y, -rotate.z, rotate.w }, { -translate.x, translate.y, translate.z });
-            jointWeightData.inverseBindPoseMatrix = Inverse(bindPoseMatrix);
+            Math::Matrix4x4 bindPoseMatrix = Math::MakeAffineMatrix({ scale.x, scale.y, scale.z }, { rotate.x, -rotate.y, -rotate.z, rotate.w }, { -translate.x, translate.y, translate.z });
+            jointWeightData.inverseBindPoseMatrix = Math::Inverse(bindPoseMatrix);
 
             // Weight情報を取り出す
             for (uint32_t weightIndex = 0; weightIndex < bone->mNumWeights; weightIndex++)
@@ -492,7 +492,7 @@ Node ModelLoader::ReadNode(aiNode* node)
     result.transform.scale = { scale.x, scale.y, scale.z }; // Scaleはそのまま
     result.transform.rotate = { rotate.x, -rotate.y, -rotate.z, rotate.w }; // x軸を反転、さらに回転方向が逆なので軸を反転させる
     result.transform.position = { -translate.x, translate.y, translate.z }; // x軸を反転
-    result.localMatrix = MakeAffineMatrix(result.transform.scale, result.transform.rotate, result.transform.position);
+    result.localMatrix = Math::MakeAffineMatrix(result.transform.scale, result.transform.rotate, result.transform.position);
     result.name = node->mName.C_Str(); // Node名を格納
     result.children.resize(node->mNumChildren); // 子供の数だけ確保
     for (uint32_t childIndex = 0; childIndex < node->mNumChildren; ++childIndex)

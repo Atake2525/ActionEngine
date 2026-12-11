@@ -1,7 +1,7 @@
 #include <d3d12.h>
 #include <wrl.h>
 #include "WinApp.h"
-#include "kMath.h"
+#include "MathUtility.h"
 #include "Transform.h"
 #include <string>
 #include "SpriteDefinitions.h"
@@ -64,23 +64,23 @@ private:
 	DirectX::TexMetadata m_metaData;
 
 	struct VertexData {
-		Vector4 position;
-		Vector2 texcoord;
-		Vector3 normal;
+		Math::Vector4 position;
+		Math::Vector2 texcoord;
+		Math::Vector3 normal;
 	};
 
 	struct Material {
-		Vector4 color;
+		Math::Vector4 color;
 		int32_t enableLighting;
 		float pad[3];
-		Matrix4x4 uvTransform;
+		Math::Matrix4x4 uvTransform;
 		float shininess;
-		Vector3 specularColor;
+		Math::Vector3 specularColor;
 	};
 
 	struct TransformationMatrix {
-		Matrix4x4 WVP;
-		Matrix4x4 World;
+		Math::Matrix4x4 WVP;
+		Math::Matrix4x4 World;
 	};
 
 	// VertexResourceを作成する
@@ -136,57 +136,57 @@ private:
 	std::string texturefilePath;
 
 	// 位置
-	Vector2 position = {0.0f, 0.0f};
+	Math::Vector2 position = {0.0f, 0.0f};
 	// 回転
 	float rotation = 0.0f;
 	// 拡縮
-	Vector2 scale = {0.0f, 0.0f};
+	Math::Vector2 scale = {0.0f, 0.0f};
 	// 回転の原点
-	Vector2 anchorPoint = ANCHORPOINT_LEFTTOP;
+	Math::Vector2 anchorPoint = ANCHORPOINT_LEFTTOP;
 	// テクスチャ左上座標
-	Vector2 textureLeftTop = {0.0f, 0.0f};
+	Math::Vector2 textureLeftTop = {0.0f, 0.0f};
 	// テクスチャ切り出しサイズ
-	Vector2 textureSize = {100.0f, 100.0f};
+	Math::Vector2 textureSize = {100.0f, 100.0f};
 
 	// テクスチャ番号
 	uint32_t textureIndex = 0;
 
 public:
 	// Getter(Position)
-	const Vector2& GetPosition() const { return position; }
+	const Math::Vector2& GetPosition() const { return position; }
 	// Getter(Rotation)
 	const float& GetRotation() const { return rotation; }
 	// Getter(Scale)
-	const Vector2& GetScale() const { return scale; }
+	const Math::Vector2& GetScale() const { return scale; }
 	// Getter(Color)
-	const Vector4& GetColor() const { return materialData->color; }
+	const Math::Vector4& GetColor() const { return materialData->color; }
 	// Getter(AnchorPoint)
-	const Vector2& GetAnchorPoint() const { return anchorPoint; }
+	const Math::Vector2& GetAnchorPoint() const { return anchorPoint; }
 	// Getter(TextureLeftTop)
-	const Vector2& GetTextureLeftTop() const { return textureLeftTop; }
+	const Math::Vector2& GetTextureLeftTop() const { return textureLeftTop; }
 	// Getter(TextureSize)
-	const Vector2& GetTextureSize() const { return textureSize; }
+	const Math::Vector2& GetTextureSize() const { return textureSize; }
 	// Getter(Transform)
 	const Transform GetTransform() const;
 
 	// Setter(Position)
-	void SetPosition(const Vector2& pos) { position = pos; }
+	void SetPosition(const Math::Vector2& pos) { position = pos; }
 	// Setter(Rotation)
 	void SetRotatioin(const float& rotate) { rotation = rotate; }
 	// Setter(Scale)
-	void SetScale(const Vector2& size) { scale = size; }
+	void SetScale(const Math::Vector2& size) { scale = size; }
 	// Setter(Color)
-	void SetColor(const Vector4& color) { materialData->color = color; }
+	void SetColor(const Math::Vector4& color) { materialData->color = color; }
 	// Setter(AnchorPoint)
-	void SetAnchorPoint(const Vector2& anchPoint) { anchorPoint = anchPoint; }
+	void SetAnchorPoint(const Math::Vector2& anchPoint) { anchorPoint = anchPoint; }
 	// Setter(TextureLeftTop)
-	void SetTextureLeftTop(const Vector2& LeftTop) { textureLeftTop = LeftTop; }
+	void SetTextureLeftTop(const Math::Vector2& LeftTop) { textureLeftTop = LeftTop; }
 	// Setter(TextureSize)
-	void SetTextureSize(const Vector2& size) { textureSize = size; }
+	void SetTextureSize(const Math::Vector2& size) { textureSize = size; }
 	// Setter(Transform)
 	void SetTransform(const Transform& transform);
 	// Setter(Transform)
-	void SetTransform(const Vector2& position, const float& rotation, const Vector2& scale);
+	void SetTransform(const Math::Vector2& position, const float& rotation, const Math::Vector2& scale);
 	// Setter(Texture)
 	void SetTexture(const std::string& textureFilePath);
 	void SetTexture(const std::string& textureFilePath, TextureManager& textureManager);

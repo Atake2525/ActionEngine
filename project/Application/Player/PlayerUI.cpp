@@ -8,7 +8,7 @@ void PlayerUI::Initialize(Player* player)
     AppContext& ctx = *m_pContext;
     m_player = player;
 
-    Vector2 windowSize = ctx.engine.platform.window.GetWindowSize();
+    Math::Vector2 windowSize = ctx.engine.platform.window.GetWindowSize();
 
     m_climbingUI = ctx.game.spriteFactory.Create("Resources/Sprite/PlayerUI/Parkour_Climbing.png");
     m_climbingUI->SetAnchorPoint({ 0.5f, 1.0f });

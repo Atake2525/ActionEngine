@@ -13,11 +13,11 @@
 
 // 頂点情報を格納するための構造体
 struct VertexData {
-    Vector4 position;
-    Vector2 texcoord;
-    Vector3 normal;
-    Vector3 tangent;
-    Vector3 binormal;
+    Math::Vector4 position;
+    Math::Vector2 texcoord;
+    Math::Vector3 normal;
+    Math::Vector3 tangent;
+    Math::Vector3 binormal;
 };
 
 // マルチメッシュ、マルチマテリアル用の各種情報を格納するための構造体
@@ -31,17 +31,17 @@ struct MaterialVertexData {
 
 // マテリアル
 struct Material {
-    Vector4 color;
+    Math::Vector4 color;
 
     int32_t enableLighting;
     int pad0[3];
 
-    Matrix4x4 uvTransform;
+    Math::Matrix4x4 uvTransform;
 
     float shininess;
     //float pad1[3];
 
-    Vector3 specularColor;
+    Math::Vector3 specularColor;
     //float pad3;
 
     uint32_t enableMetallic;

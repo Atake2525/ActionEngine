@@ -3,7 +3,7 @@
 
 struct ScanParam
 {
-    Vector3 color;
+    Math::Vector3 color;
     float width;
     float radius;
     float pad[3];

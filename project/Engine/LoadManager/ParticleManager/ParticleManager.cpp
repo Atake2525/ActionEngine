@@ -3,7 +3,7 @@
 #include <cassert>
 #include "Logger.h"
 #include "TextureManager.h"
-#include "kMath.h"
+#include "MathUtility.h"
 #include "Camera.h"
 #include "SrvManager.h"
 
@@ -58,7 +58,7 @@ void ParticleManager::CreateParticleGroupFromOBJ(std::string directoryPath, std:
 
 		group.material->color = { 1.0f, 1.0f, 1.0f, 1.0f };
 
-		group.material->uvTransform = MakeIdentity4x4();
+		group.material->uvTransform = Math::MakeIdentity4x4();
 
 		group.material->enableLighting = false;
 		group.material->shininess = 70.0f;
@@ -92,8 +92,8 @@ void ParticleManager::CreateParticleGroupFromOBJ(std::string directoryPath, std:
 		group.callData[index].instancingResource->Map(0, nullptr, reinterpret_cast<void**>(&group.callData[index].instancingData));
 		for (uint32_t index = 0; index < group.numInstance; index++)
 		{
-			group.callData[index].instancingData[index].WVP = MakeIdentity4x4();
-			group.callData[index].instancingData[index].World = MakeIdentity4x4();
+			group.callData[index].instancingData[index].WVP = Math::MakeIdentity4x4();
+			group.callData[index].instancingData[index].World = Math::MakeIdentity4x4();
 		}
 		index++;
 	}
@@ -182,7 +182,7 @@ void ParticleManager::CreateParticleGroup(ParticleType particleType, std::string
 
 		group.material->color = { 1.0f, 1.0f, 1.0f, 1.0f };
 
-		group.material->uvTransform = MakeIdentity4x4();
+		group.material->uvTransform = Math::MakeIdentity4x4();
 
 		group.material->enableLighting = false;
 		group.material->shininess = 70.0f;
@@ -229,8 +229,8 @@ void ParticleManager::CreateParticleGroup(ParticleType particleType, std::string
 		group.callData[index].instancingResource->Map(0, nullptr, reinterpret_cast<void**>(&group.callData[index].instancingData));
 		for (uint32_t index = 0; index < group.numInstance; index++)
 		{
-			group.callData[index].instancingData[index].WVP = MakeIdentity4x4();
-			group.callData[index].instancingData[index].World = MakeIdentity4x4();
+			group.callData[index].instancingData[index].WVP = Math::MakeIdentity4x4();
+			group.callData[index].instancingData[index].World = Math::MakeIdentity4x4();
 		}
 		index++;
 	}
@@ -268,7 +268,7 @@ void ParticleManager::CreateParticleGroup(ParticleType particleType, std::string
 	particleGroups[name] = group;
 }
 
-Particle ParticleManager::MakeNewParticle(std::mt19937& randomEngine, const Vector3& position) {
+Particle ParticleManager::MakeNewParticle(std::mt19937& randomEngine, const Math::Vector3& position) {
 	std::uniform_real_distribution<float> distribution(-1.0f, 1.0f);
 	Particle particle;
 	particle.transform.scale = { 0.5f, 0.5f, 0.5f };
@@ -276,7 +276,7 @@ Particle ParticleManager::MakeNewParticle(std::mt19937& randomEngine, const Vect
 	particle.transform.position = { distribution(randomEngine), distribution(randomEngine), distribution(randomEngine) };
 	particle.velocity = { distribution(randomEngine), distribution(randomEngine), distribution(randomEngine) };
 
-	Vector3 randomTranslate{ distribution(randomEngine), distribution(randomEngine), distribution(randomEngine) };
+	Math::Vector3 randomTranslate{ distribution(randomEngine), distribution(randomEngine), distribution(randomEngine) };
 	particle.transform.position = position + randomTranslate;
 
 	std::uniform_real_distribution<float> distColor(0.0f, 1.0f);
@@ -289,7 +289,7 @@ Particle ParticleManager::MakeNewParticle(std::mt19937& randomEngine, const Vect
 	return particle;
 }
 
-Particle ParticleManager::MakeNewParticle_HitEffect(std::mt19937& randomEngine, const Vector3& position)
+Particle ParticleManager::MakeNewParticle_HitEffect(std::mt19937& randomEngine, const Math::Vector3& position)
 {
 	std::uniform_real_distribution<float> distribution(-1.0f, 1.0f);
 	std::uniform_real_distribution<float> distributionRotate(-std::numbers::pi_v<float>, std::numbers::pi_v<float>);
@@ -307,7 +307,7 @@ Particle ParticleManager::MakeNewParticle_HitEffect(std::mt19937& randomEngine, 
 	return particle;
 }
 
-void ParticleManager::Emit(const std::string name, const Vector3& position, uint32_t count) {
+void ParticleManager::Emit(const std::string name, const Math::Vector3& position, uint32_t count) {
 	if (!particleGroups.contains(name))
 	{
 		assert(false);
@@ -327,14 +327,14 @@ void ParticleManager::Update() {
 	}
 
 	// CG3_01_02
-	Matrix4x4 backToFrontMatrix = MakeRotateYMatrix(std::numbers::pi_v<float>);
-	Matrix4x4 billboardMatrix = Multiply(backToFrontMatrix, camera->GetWorldMatrix());
+	Math::Matrix4x4 backToFrontMatrix = Math::MakeRotateYMatrix(std::numbers::pi_v<float>);
+	Math::Matrix4x4 billboardMatrix = Math::Multiply(backToFrontMatrix, camera->GetWorldMatrix());
 	billboardMatrix.m[3][0] = 0.0f;
 	billboardMatrix.m[3][1] = 0.0f;
 	billboardMatrix.m[3][2] = 0.0f;
 	// 一旦常にBillboardするようにしておく
 	//if (!useBillboard) {
-	billboardMatrix = MakeIdentity4x4();
+	billboardMatrix = Math::MakeIdentity4x4();
 	//}
 
 	for (std::unordered_map<std::string, ParticleGroup>::iterator particleGroup = particleGroups.begin(); particleGroup != particleGroups.end(); ++particleGroup)
@@ -362,13 +362,13 @@ void ParticleManager::Update() {
 			//	//alpha = 1.0f - ((*particleIterator).currentTime / (*particleIterator).lifeTime);
 			//}
 
-			Matrix4x4 scaleMatrix = MakeScaleMatrix((*particleIterator).transform.scale);
-			Matrix4x4 translateMatrix = MakeTranslateMatrix((*particleIterator).transform.position);
-			billboardMatrix = MakeRotateZMatrix((*particleIterator).transform.rotate.z);
-			Matrix4x4 worldMatrix = Multiply(scaleMatrix, Multiply(billboardMatrix, translateMatrix));
+			Math::Matrix4x4 scaleMatrix = Math::MakeScaleMatrix((*particleIterator).transform.scale);
+			Math::Matrix4x4 translateMatrix = Math::MakeTranslateMatrix((*particleIterator).transform.position);
+			billboardMatrix = Math::MakeRotateZMatrix((*particleIterator).transform.rotate.z);
+			Math::Matrix4x4 worldMatrix = Math::Multiply(scaleMatrix, Math::Multiply(billboardMatrix, translateMatrix));
 			//Matrix4x4 worldMatrix = MakeAffineMatrix((*particleIterator).transform.scale, (*particleIterator).transform.rotate, (*particleIterator).transform.position);
-			const Matrix4x4& viewProjectionMatrix = camera->GetViewProjectionMatrix();
-			Matrix4x4 worldViewProjectionMatrix = Multiply(worldMatrix, viewProjectionMatrix);
+			const Math::Matrix4x4& viewProjectionMatrix = camera->GetViewProjectionMatrix();
+			Math::Matrix4x4 worldViewProjectionMatrix = Math::Multiply(worldMatrix, viewProjectionMatrix);
 			// インスタンスが最大数を超えないようにする
 			for (size_t i = 0; i < particleGroup->second.callData.size(); i++)
 			{
@@ -717,7 +717,7 @@ ModelData ParticleManager::LoadModelFile(const std::string& directoryPath, const
 	return modelData;
 }
 
-bool ParticleManager::IsCollision(const AABB& aabb, const Vector3& point) {
+bool ParticleManager::IsCollision(const AABB& aabb, const Math::Vector3& point) {
 	if ((aabb.min.x <= point.x && aabb.max.x >= point.x) &&
 		(aabb.min.y <= point.y && aabb.max.y >= point.y) &&
 		(aabb.min.z <= point.z && aabb.max.z >= point.z)) {

@@ -42,9 +42,9 @@ public:
 
     void SetShowCursor(bool flag) { m_isShowCursor = flag; }
 
-    const Vector2& GetCursorPos() const { return m_cursorPos; }
+    const Math::Vector2& GetCursorPos() const { return m_cursorPos; }
 
-    void SetCursorPosition(const Vector2& mousePosition);
+    void SetCursorPosition(const Math::Vector2& mousePosition);
 
 private:
     // マウスカーソルのテクスチャ群
@@ -56,9 +56,9 @@ private:
     SpriteFactory* m_pSpriteFactory = nullptr;
     WinApp* m_pWinApp = nullptr;
     // マウスカーソルの位置
-    Vector2 m_cursorPos = Vector2::Zero;
+    Math::Vector2 m_cursorPos = Math::Vector2::Zero;
     // ウィンドウサイズ(画面外にカーソルが出ないように)
-    Vector2 m_windowSize = Vector2::Zero;
+    Math::Vector2 m_windowSize = Math::Vector2::Zero;
     // マウスカーソルを表示するかどうか
     bool m_isShowCursor = true;
 };
