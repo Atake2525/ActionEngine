@@ -16,6 +16,7 @@
 #include "RunState.h"
 #include "JumpState.h"
 #include "CrouchState.h"
+#include "SlideState.h"
 #include "ClimbingState.h"
 #include "WallJumpState.h"
 #include "AirControlState.h"
@@ -237,6 +238,9 @@ void Player::UpdateState()
     // 前回の状態を保存
     m_statePre = m_state;
 
+    // モデルの立ち姿勢のAABBを、現在のしゃがみ高さに合わせる。
+    m_playerAABB.max.y = m_playerAABB.min.y + m_playerHeight + m_crouchHeight;
+
 
 
     // よじ登り中はClimbingに固定する
@@ -299,6 +303,16 @@ void Player::UpdateActionState(bool wantsToCrouch, bool needsCrouchForClearance)
     actionContext.jumpRequested = m_command.jump;
     actionContext.isClimbing = m_isClimbing;
 
+    const bool isRunning = m_pCurrentState && m_pCurrentState->GetStateId() == PlayerStateId::Run;
+    const float slideSpeed = Math::Length(Math::Vector3{
+        m_horizontalVelocity.x, 0.0f, m_horizontalVelocity.z });
+    const bool movingIntoWall = Math::Dot(m_horizontalVelocity, m_wallJumpNormal) < -0.0001f;
+    actionContext.slideRequested = isRunning && m_command.crouchPressed
+        && slideSpeed >= m_slideStartSpeed && slideSpeed > m_slideEndSpeed && !movingIntoWall;
+    actionContext.isSliding = m_pCurrentState && m_pCurrentState->GetStateId() == PlayerStateId::Slide;
+    actionContext.canContinueSliding = slideSpeed > m_slideEndSpeed
+        && m_slideTimer < m_slideMaxTime && !movingIntoWall;
+
     const PlayerStateTransitionPlan plan = PlayerActionResolver::Resolve(actionContext);
     ApplyStateTransitionPlan(plan);
 }
@@ -317,6 +331,10 @@ void Player::ApplyStateTransitionPlan(const PlayerStateTransitionPlan& plan)
         else if (stateId == PlayerStateId::Crouch)
         {
             ChangeState(std::make_unique<CrouchState>());
+        }
+        else if (stateId == PlayerStateId::Slide)
+        {
+            ChangeState(std::make_unique<SlideState>());
         }
         else if (stateId == PlayerStateId::Jump)
         {
@@ -431,6 +449,7 @@ const bool Player::CanClimbing()
 
 void Player::HandleInput()
 {
+    const bool wasCrouching = m_command.crouch;
     auto keyBind = m_pContext->game.sceneManager.GetSettingManager().GetKeyConfig();
     // 移動入力のリセット
     m_command.move = Math::Vector2::Zero;
@@ -458,6 +477,9 @@ void Player::HandleInput()
         m_command.crouch = m_pInput->PushButton(keyBind.controllerConfig.GetControllerAction(Setting::Action::Crouch)) != 0;
         m_command.eye = m_pInput->GetRightJoyStickVelocity() * keyBind.sensitivity.controller * 0.1f;
     }
+    // キーボード・ゲームパッド共通で、押した瞬間だけ開始を許可する。
+    m_command.crouchPressed = m_command.crouch && !wasCrouching;
+
     if (keyBind.sensitivity.invertX)
     {
         m_command.eye.x *= -1.0f;
@@ -678,6 +700,22 @@ void Player::ApplyCollision()
     const Math::Vector3 actualMovement = m_velocity.position - penetration;
     const Math::Vector3 actualHorizontalMovement = { actualMovement.x, 0.0f, actualMovement.z };
     m_actualHorizontalSpeed = Math::Length(actualHorizontalMovement) / max(m_delta, 0.0001f);
+
+    // 壁に押し戻された場合は、壁へ滑り続けずその場で終了する。
+    const bool hitWall = std::fabs(penetration.x) > 0.0001f || std::fabs(penetration.z) > 0.0001f;
+    if (hitWall && m_pCurrentState && m_pCurrentState->GetStateId() == PlayerStateId::Slide)
+    {
+        m_horizontalVelocity = Math::Vector3::Zero;
+        m_playerSpeed = 0.0f;
+        if (m_command.crouch || !CanUncrouch())
+        {
+            ChangeState(std::make_unique<CrouchState>());
+        }
+        else
+        {
+            ChangeState(std::make_unique<RunState>());
+        }
+    }
 }
 
 void Player::ApplyGravity()
@@ -744,8 +782,9 @@ void Player::UpdateCameraFov() {
 
 void Player::UpdateCrouchCamera() {
     // 入力を離しても頭上に空間がなければ、カメラと当たり判定を戻さない
+    const bool isSliding = m_pCurrentState && m_pCurrentState->GetStateId() == PlayerStateId::Slide;
     const bool shouldCrouch =
-        m_command.crouch || (m_crouchTimer > 0.0f && !CanUncrouch());
+        isSliding || m_command.crouch || (m_crouchTimer > 0.0f && !CanUncrouch());
 
     if (shouldCrouch)
     {
@@ -765,6 +804,12 @@ void Player::UpdateCrouchCamera() {
 }
 
 void Player::UpdateHeadBob() {
+    // 滑走中は歩行による上下動と足音を止める。
+    if (m_pCurrentState && m_pCurrentState->GetStateId() == PlayerStateId::Slide)
+    {
+        m_cameraEffectTransform.position.y = 0.0f;
+        return;
+    }
     // テスト実装
 
     const float horizontalSpeed = Math::Length(Math::Vector3{
@@ -848,6 +893,9 @@ void Player::UpdateModelAnimation() {
         }
         break;
 
+    case PlayerStateId::Slide:
+        animName = "crouch";
+        break;
     case PlayerStateId::Jump:
     case PlayerStateId::WallJump:
         animName = "jump";
@@ -912,7 +960,7 @@ void Player::UpdateDebugUI() {
 
     ImGui::Text("PlayerMoveState: %s", stateItems[stateIndex]);
 
-    static const char* statePatterns[] = { "Run", "Crouch", "Jump", "WallJump", "Climbing", "AirControl" };
+    static const char* statePatterns[] = { "Run", "Crouch", "Jump", "WallJump", "Climbing", "AirControl", "Slide" };
     stateIndex = static_cast<int>(m_pCurrentState->GetStateId());
     ImGui::Text("PlayerState: %s", statePatterns[stateIndex]);
 
@@ -974,6 +1022,11 @@ void Player::UpdateDebugUI() {
             // 歩行速度
             ImGui::Text("Run Speed : %f", m_runSpeed);
             ImGui::Text("Crouch Speed : %f", m_crounchSpeed);
+            ImGui::DragFloat("Slide Start Speed", &m_slideStartSpeed, 0.1f, 0.0f, 100.0f);
+            ImGui::DragFloat("Slide End Speed", &m_slideEndSpeed, 0.1f, 0.0f, 100.0f);
+            ImGui::DragFloat("Slide Deceleration", &m_slideDeceleration, 0.1f, 0.0f, 100.0f);
+            ImGui::DragFloat("Slide Max Time", &m_slideMaxTime, 0.05f, 0.05f, 5.0f);
+            ImGui::Text("Slide Time : %.2f", m_slideTimer);
             ImGui::TreePop();
         }
 

@@ -15,7 +15,16 @@ PlayerStateTransitionPlan PlayerActionResolver::Resolve(const PlayerActionContex
 {
     PlayerStateTransitionPlan plan;
 
-    if (context.wantsToCrouch || context.needsCrouchForClearance)
+    // ジャンプを優先し、滑走中は通常のしゃがみ移動で速度を上書きしない。
+    const bool shouldSlide = context.isOnGround && context.wantsToCrouch
+        && !context.isClimbing && !context.jumpRequested
+        && (context.isSliding ? context.canContinueSliding : context.slideRequested);
+
+    if (shouldSlide)
+    {
+        plan.Add(PlayerStateId::Slide);
+    }
+    else if (context.wantsToCrouch || context.needsCrouchForClearance)
     {
         plan.Add(PlayerStateId::Crouch);
     }

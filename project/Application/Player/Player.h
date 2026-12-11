@@ -14,6 +14,7 @@ struct PlayerCommand {
     Math::Vector2 move = Math::Vector2::Zero;
     Math::Vector3 eye = Math::Vector3::Zero;
     bool crouch = false;
+    bool crouchPressed = false;
     bool jump = false;
 };
 
@@ -151,6 +152,16 @@ private: // プレイヤーステート管理
     void WallJumpStart();
 
     /// <summary>
+    /// スライディングの開始処理
+    /// </summary>
+    void StartSliding();
+
+    /// <summary>
+    /// スライディング処理
+    /// </summary>
+    void Sliding();
+
+    /// <summary>
     /// 衝突判定の適用
     /// </summary>
     void ApplyCollision();
@@ -227,6 +238,7 @@ private:
     friend class RunState;
     friend class JumpState;
     friend class CrouchState;
+    friend class SlideState;
     friend class ClimbingState;
     friend class WallJumpState;
     friend class AirControlState;
@@ -264,6 +276,15 @@ private:
     float m_crouchHeightOffset = -0.8f;
 
     //================
+    // スライディング関連
+    //================
+    float m_slideTimer = 0.0f;
+    float m_slideStartSpeed = 20.0f;
+    float m_slideEndSpeed = 2.0f;
+    float m_slideDeceleration = 25.0f;
+    float m_slideMaxTime = 5.0f;
+
+    //================
     // よじ登り関連
     //================
     float m_canClimbingCheckSize = 2.5f; // よじ登り可能かのチェック範囲の増加量
@@ -286,7 +307,7 @@ private:
     const float m_crouchAccelerationTime = 0.05f;
     const float m_airSpeed = 20.0f;
     const float m_airAccelerationTime = 0.2f;
-    const float m_wallJumpHorizontalSpeed = 42.0f;
+    const float m_wallJumpHorizontalSpeed = 22.0f;
 
     float m_playerSpeed = 0.0f; // 現在の水平速度(ワールド単位/秒)
     float m_jumpHeight = 3.0f; // 最終的なジャンプ高さ

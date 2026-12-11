@@ -15,6 +15,9 @@ struct PlayerActionContext
     bool needsCrouchForClearance = false;
     bool jumpRequested = false;
     bool isClimbing = false;
+    bool slideRequested = false;
+    bool isSliding = false;
+    bool canContinueSliding = false;
 };
 
 // 同じフレームで複数のStateのEnter処理が必要になる場合があるため、

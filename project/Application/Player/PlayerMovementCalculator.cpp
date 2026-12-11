@@ -88,6 +88,23 @@ Math::Vector3 PlayerMovementCalculator::CalculateHorizontalVelocity(
     return currentVelocity + Math::Normalize(difference) * step;
 }
 
+Math::Vector3 PlayerMovementCalculator::CalculateSlideVelocity(
+    const Math::Vector3& currentVelocity,
+    float deceleration,
+    float deltaTime)
+{
+    const Math::Vector3 horizontal = { currentVelocity.x, 0.0f, currentVelocity.z };
+    const float speed = Math::Length(horizontal);
+    if (speed <= 0.0f)
+    {
+        return Math::Vector3::Zero;
+    }
+
+    const float nextSpeed = std::max(
+        speed - std::max(deceleration, 0.0f) * std::max(deltaTime, 0.0f), 0.0f);
+    return horizontal * (nextSpeed / speed);
+}
+
 float PlayerMovementCalculator::CalculateJumpVelocity(float gravityY, float jumpHeight)
 {
     const float gravityMagnitude = std::max(-gravityY, 0.0f);
