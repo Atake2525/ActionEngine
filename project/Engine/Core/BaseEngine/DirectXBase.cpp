@@ -59,7 +59,7 @@ ComPtr<ID3D12Resource> DirectXBase::CreateDepthStencilTextureResource(int32_t wi
 }
 
 // RenderTextureの生成
-ComPtr<ID3D12Resource> DirectXBase::CreateRenderTextureResource(int32_t width, int32_t height, DXGI_FORMAT format, const Vector4& clearColor) {
+ComPtr<ID3D12Resource> DirectXBase::CreateRenderTextureResource(int32_t width, int32_t height, DXGI_FORMAT format, const Math::Vector4& clearColor) {
     // 生成するResouceの設定
     D3D12_RESOURCE_DESC resourceDesc{};
     resourceDesc.Width = width;                                   // Textureの幅

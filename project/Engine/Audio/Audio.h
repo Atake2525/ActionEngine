@@ -35,7 +35,7 @@ struct SoundData {
 	// 音量
 	float volume;
 	// 音の位置
-	Vector3 audioPos;
+	Math::Vector3 audioPos;
 	// 音の方向
 	float matrix[16] = { 0.0f };
 	// sourceVoiceDetails
@@ -79,10 +79,10 @@ public:
 	void Play(const std::string soundName, const bool loop = false);
 
 	// 音声再生(上下無し)
-	void Play2D(const std::string soundName, const Vector2 position, const bool loop = false);
+	void Play2D(const std::string soundName, const Math::Vector2 position, const bool loop = false);
 
 	// 音声再生(上下有り)
-	void Play3D(const std::string soundName, const Vector3 position, const bool loop = false);
+	void Play3D(const std::string soundName, const Math::Vector3 position, const bool loop = false);
 
 	//void PlayMp3(const bool loop = false, const float volume = 1.0f);
 

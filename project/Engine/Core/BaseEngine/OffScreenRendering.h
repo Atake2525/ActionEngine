@@ -8,12 +8,12 @@
 #include <stdint.h>
 #pragma once
 
-#define GRAYSCALE_SEPIA Vector3(1.0f, 73.0f / 107.0f, 43.0f / 107.0f)
+#define GRAYSCALE_SEPIA Math::Vector3(1.0f, 73.0f / 107.0f, 43.0f / 107.0f)
 
 struct Grayscale
 {
 	float grayscaleIntensity;
-	Vector3 toneColor;
+	Math::Vector3 toneColor;
 	float alpah;
 };
 
@@ -38,17 +38,17 @@ struct GaussianFilter
 
 struct Dissolve
 {
-	Vector3 edgeColor;
+	Math::Vector3 edgeColor;
 	float threshold;
 	//float edgerange;
 };
 
 struct alignas(16) MotionBlur // サイズを16バイトの倍率に合わせる
 {
-	Matrix4x4 inverseViewProjection{};
-	Matrix4x4 previousViewProjection{};
+	Math::Matrix4x4 inverseViewProjection{};
+	Math::Matrix4x4 previousViewProjection{};
 
-	Vector2 inverseSize{};
+	Math::Vector2 inverseSize{};
 	float strength = 1.0f; // 元画像との混合率 0 ~ 1
 	float exposureScale = 0.5f; // 何フレーム分の移動をぼかすか
 
@@ -89,14 +89,14 @@ public:
 
 	Microsoft::WRL::ComPtr<ID3D12Resource> GetRenderTextureResource() const { return renderTextureResource; }
 
-	const Vector4 GetRenderTargetClearValue() const { return renderTargetClearValue; }
+	const Math::Vector4 GetRenderTargetClearValue() const { return renderTargetClearValue; }
 
 	const D3D12_CPU_DESCRIPTOR_HANDLE GetRenderTargetDescriptorHandle() const { return m_rtvDescriptorHandle; }
 
 	/// ===== GrayScaleの設定 ===== ///
 
 	void SetGrayscaleIntensity(float value);
-	void SetGrayscaleColor(const Vector3& color) { grayscale->toneColor = color; }
+	void SetGrayscaleColor(const Math::Vector3& color) { grayscale->toneColor = color; }
 	
 	/// ========================== ///
 
@@ -152,7 +152,7 @@ private:
 	D3D12_CPU_DESCRIPTOR_HANDLE srvCPUHandle;
 	D3D12_GPU_DESCRIPTOR_HANDLE srvGPUHandle;
 
-	const Vector4 renderTargetClearValue{ 0.0f, 0.0f, 0.0f, 0.0f }; // 分かりやすい赤にする
+	const Math::Vector4 renderTargetClearValue{ 0.0f, 0.0f, 0.0f, 0.0f }; // 分かりやすい赤にする
 
 	/// GraphicsPipeLineState
 	// PSOを作成する
@@ -181,7 +181,7 @@ private:
 	MotionBlur* motionBlur = nullptr;
 	Microsoft::WRL::ComPtr<ID3D12Resource> motionBlurResource;
 	uint32_t motionDepthSrvIndex = 0;
-	Matrix4x4 previousMotionViewProjection{};
+	Math::Matrix4x4 previousMotionViewProjection{};
 	bool motionHistoryValid = false;
 	float motionBlurStrength = 0.8f;
 

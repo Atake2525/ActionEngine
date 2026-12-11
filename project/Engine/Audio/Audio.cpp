@@ -202,7 +202,7 @@ void Audio::Play(const std::string soundName, const bool loop) {
 	assert(audioList.size() < maxSourceVoiceCount);
 }
 
-void Audio::Play2D(const std::string soundName, const Vector2 position, const bool loop)
+void Audio::Play2D(const std::string soundName, const Math::Vector2 position, const bool loop)
 {
 	if (!soundMap.contains(soundName))
 	{
@@ -246,7 +246,7 @@ void Audio::Play2D(const std::string soundName, const Vector2 position, const bo
 	
 	pSourceVoice->GetVoiceDetails(&soundMap[soundName].sourceVoiceDetails);
 
-	Vector2 pos = position;
+	Math::Vector2 pos = position;
 
 	pSourceVoice->SetOutputMatrix(nullptr, soundMap[soundName].sourceVoiceDetails.InputChannels, masterVoiceDetails.InputChannels, soundMap[soundName].matrix);
 
@@ -263,7 +263,7 @@ void Audio::Play2D(const std::string soundName, const Vector2 position, const bo
 	assert(audioList.size() < maxSourceVoiceCount);
 }
 
-void Audio::Play3D(const std::string soundName, const Vector3 position, const bool loop)
+void Audio::Play3D(const std::string soundName, const Math::Vector3 position, const bool loop)
 {
 	if (!soundMap.contains(soundName))
 	{
@@ -303,7 +303,7 @@ void Audio::Play3D(const std::string soundName, const Vector3 position, const bo
 
 	pSourceVoice->GetVoiceDetails(&soundMap[soundName].sourceVoiceDetails);
 
-	Vector3 pos = position;
+	Math::Vector3 pos = position;
 	pSourceVoice->SetOutputMatrix(nullptr, soundMap[soundName].sourceVoiceDetails.InputChannels, masterVoiceDetails.InputChannels, soundMap[soundName].matrix);
 
 	// 波形データの再生

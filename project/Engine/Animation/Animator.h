@@ -1,5 +1,5 @@
 
-#include "kMath.h"
+#include "MathUtility.h"
 #include <vector>
 #include <map>
 #include <string>
@@ -39,13 +39,13 @@
 
 struct KeyframeVector3
 {
-    Vector3 value;
+    Math::Vector3 value;
     float time;
 };
 
 struct KeyframeQuaternion
 {
-    Quaternion value;
+    Math::Quaternion value;
     float time;
 };
 
@@ -63,7 +63,7 @@ struct Animation
     std::unordered_map<std::string, NodeAnimation> nodeAnimations;
 };
 
- inline Vector3 CalculateValue(const std::vector<KeyframeVector3>& keyframes, float time) {
+ inline Math::Vector3 CalculateValue(const std::vector<KeyframeVector3>& keyframes, float time) {
     assert(!keyframes.empty()); // キーが無いのは返す値が分からないのでダメ
     if (keyframes.size() == 1 || time <= keyframes[0].time) // キーが一つか、時刻がキーフレーム前なら最初の秒とする
     {
@@ -78,14 +78,14 @@ struct Animation
         {
             // 範囲内を補完する
             float t = (time - keyframes[index].time) / (keyframes[nextIndex].time - keyframes[index].time);
-            return Lerp(keyframes[index].value, keyframes[nextIndex].value, t);
+            return Math::Lerp(keyframes[index].value, keyframes[nextIndex].value, t);
         }
     }
     // ここまで来た場合は一番後の時刻うよりも後ろなので最後の値を返すことにする
     return (*keyframes.rbegin()).value;
 }
 
-inline Quaternion CalculateValue(const std::vector<KeyframeQuaternion>& keyframes, float time) {
+inline Math::Quaternion CalculateValue(const std::vector<KeyframeQuaternion>& keyframes, float time) {
     assert(!keyframes.empty()); // キーが無いのは返す値が分からないのでダメ
     if (keyframes.size() == 1 || time <= keyframes[0].time) // キーが一つか、時刻がキーフレーム前なら最初の秒とする
     {
@@ -100,7 +100,7 @@ inline Quaternion CalculateValue(const std::vector<KeyframeQuaternion>& keyframe
         {
             // 範囲内を補完する
             float t = (time - keyframes[index].time) / (keyframes[nextIndex].time - keyframes[index].time);
-            return Slerp(keyframes[index].value, keyframes[nextIndex].value, t); // nextIndexとindexを逆にした。Slerpの中身同様どこかでエラーが起こるかも
+            return Math::Slerp(keyframes[index].value, keyframes[nextIndex].value, t); // nextIndexとindexを逆にした。Slerpの中身同様どこかでエラーが起こるかも
         }
     }
     // ここまで来た場合は一番後の時刻うよりも後ろなので最後の値を返すことにする
@@ -110,15 +110,15 @@ inline Quaternion CalculateValue(const std::vector<KeyframeQuaternion>& keyframe
 struct Node
 {
     QuaternionTransform transform;
-    Matrix4x4 localMatrix;
+    Math::Matrix4x4 localMatrix;
     std::string name = "";
     std::vector<Node> children;
 };
 
 struct Joint {
     QuaternionTransform transform; // Transform情報
-    Matrix4x4 localMatrix; // localMatrix
-    Matrix4x4 skeletonSpaceMatrix; // skeltonSpaceでの変換行列
+    Math::Matrix4x4 localMatrix; // localMatrix
+    Math::Matrix4x4 skeletonSpaceMatrix; // skeltonSpaceでの変換行列
     std::string name = ""; // 名前
     std::vector<int32_t> children; // 子JointのIndexのリスト。居なければ空
     int32_t index; // 自分のindex
@@ -139,7 +139,7 @@ struct VertexWeightData
 
 struct JointWeightData
 {
-    Matrix4x4 inverseBindPoseMatrix;
+    Math::Matrix4x4 inverseBindPoseMatrix;
     std::vector<VertexWeightData> vertexWeights;
 };
 
@@ -153,13 +153,13 @@ struct VertexInfluence
 // Paletteの色一つ一つを置く場所をWellと呼ぶ
 struct WellForGPU
 {
-    Matrix4x4 skeletonSpaceMatrix; // 位置用
-    Matrix4x4 skeletonSpaceInverseTransposeMatrix; // 法線用
+    Math::Matrix4x4 skeletonSpaceMatrix; // 位置用
+    Math::Matrix4x4 skeletonSpaceInverseTransposeMatrix; // 法線用
 };
 
 struct SkinCluster
 {
-    std::vector<Matrix4x4> inverseBindPoseMatrices;
+    std::vector<Math::Matrix4x4> inverseBindPoseMatrices;
     // Influence
     Microsoft::WRL::ComPtr<ID3D12Resource> influenceResource;
     D3D12_VERTEX_BUFFER_VIEW influenceBufferView;

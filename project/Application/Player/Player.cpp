@@ -3,7 +3,7 @@
 #include "Camera.h"
 #include "Input.h"
 #include "ImGuiManager.h"
-#include "kMath.h"
+#include "MathUtility.h"
 #include "GameTime.h"
 #include "CollisionManager.h"
 #include <algorithm>
@@ -190,8 +190,8 @@ void Player::Update()
         m_pModel->SetTransform(m_transform);
 
         m_pDrawModel->SetTransform(m_transform);
+        Math::Vector3 modelRotate = m_cameraBaseTransform.rotate;
         m_pDrawModel->SetPosition({ m_transform.position.x, m_transform.position.y + m_cameraBaseTransform.position.y, m_transform.position.z });
-        Vector3 modelRotate = m_cameraBaseTransform.rotate;
         modelRotate.x = 0.0f;
         m_pDrawModel->SetRotate(modelRotate);
         ApplyCameraEffect();
@@ -251,7 +251,7 @@ void Player::UpdateState()
 
     if (m_onGround)
     {
-        int statePoint = static_cast<int>(Sign((Sign(m_command.move.x) * m_command.move.x) + (Sign(m_command.move.y) * m_command.move.y)));
+        int statePoint = static_cast<int>(Math::Sign((Math::Sign(m_command.move.x) * m_command.move.x) + (Math::Sign(m_command.move.y) * m_command.move.y)));
         m_state = static_cast<WalkState>(statePoint);
     }
     // よじ登りができるかの確認
@@ -292,7 +292,7 @@ void Player::UpdateActionState(bool wantsToCrouch, bool needsCrouchForClearance)
     if (CheckWallRunEnd())
     {
         m_isWallRunning = false;
-        m_wallPenetration = Vector3::Zero;
+        m_wallPenetration = Math::Vector3::Zero;
 
     }
 
@@ -365,11 +365,11 @@ const bool Player::CheckWallRunStart()
     }
     // 衝突をしている必要があるので、貫通状態修正前の状態で衝突しているかを確認する
     AABB pAABB = m_playerAABB;
-    pAABB += Vector3{ m_velocity.position.x, 0.0f, m_velocity.position.z };
+    pAABB += Math::Vector3{ m_velocity.position.x, 0.0f, m_velocity.position.z };
     if (m_pContext->world.collision.IsCollisionObjectForAABB(pAABB) && m_velocity.position.y < 0.0f)
     {
         // 現状ウォールランは単一ベクトルなので貫通量と視点方向とある程度の移動量から移動方向を算出
-        Vector3 cameraDir = {
+        Math::Vector3 cameraDir = {
             std::sin(m_cameraBaseTransform.rotate.y),
             0.0f,
             std::cos(m_cameraBaseTransform.rotate.y)
@@ -397,13 +397,13 @@ const bool Player::CheckWallRunEnd()
     }
     // 衝突をしている必要があるので、貫通状態修正前の状態で衝突しているかを確認する
     AABB pAABB = m_playerAABB;
-    pAABB += Vector3{ m_velocity.position.x, 0.0f, m_velocity.position.z };
+    pAABB += Math::Vector3{ m_velocity.position.x, 0.0f, m_velocity.position.z };
     pAABB += m_wallPenetration;
     if (!m_pContext->world.collision.IsCollisionObjectForAABB(pAABB))
     {
         return true;
     }
-    Vector3 cameraDir = {
+    Math::Vector3 cameraDir = {
         std::sin(m_cameraBaseTransform.rotate.y),
         0.0f,
         std::cos(m_cameraBaseTransform.rotate.y)
@@ -449,14 +449,14 @@ const bool Player::CanClimbing()
         return false;
     }
 
-    Vector3 dir = m_pContext->world.collision.GetCollisionObjectDirectionForAABB(pAABB);
-    Vector3 cameraDir = {
+    Math::Vector3 dir = m_pContext->world.collision.GetCollisionObjectDirectionForAABB(pAABB);
+    Math::Vector3 cameraDir = {
         std::sin(m_cameraBaseTransform.rotate.y),
         0.0f,
         std::cos(m_cameraBaseTransform.rotate.y)
     };
 
-    Vector3 fsbsCameraDir;
+    Math::Vector3 fsbsCameraDir;
 
     fsbsCameraDir.x = fabs(cameraDir.x);
     fsbsCameraDir.y = fabs(cameraDir.y);
@@ -464,7 +464,7 @@ const bool Player::CanClimbing()
 
     bool IsWatchingWall = false;
     // プレイヤーも壁の方向を向いているかを調べる
-    if (dir.x < 0.0f && fsbsCameraDir.x * Sign(cameraDir.x) < -fsbsCameraDir.z)
+    if (dir.x < 0.0f && fsbsCameraDir.x * Math::Sign(cameraDir.x) < -fsbsCameraDir.z)
     {
         IsWatchingWall = true;
     }
@@ -472,7 +472,7 @@ const bool Player::CanClimbing()
     {
         IsWatchingWall = true;
     }
-    if (dir.z < 0.0f && fsbsCameraDir.z * Sign(cameraDir.z) < -fsbsCameraDir.x)
+    if (dir.z < 0.0f && fsbsCameraDir.z * Math::Sign(cameraDir.z) < -fsbsCameraDir.x)
     {
         IsWatchingWall = true;
     }
@@ -495,7 +495,7 @@ void Player::HandleInput()
 {
     auto keyBind = m_pContext->game.sceneManager.GetSettingManager().GetKeyConfig();
     // 移動入力のリセット
-    m_command.move = Vector2::Zero;
+    m_command.move = Math::Vector2::Zero;
 
     switch (m_controlMode)
     {
@@ -537,7 +537,7 @@ void Player::Rotate() {
     m_cameraBaseTransform.rotate.x += m_command.eye.y;
     m_cameraBaseTransform.rotate.y += m_command.eye.x;
 
-    m_cameraBaseTransform.rotate.x = std::clamp(m_cameraBaseTransform.rotate.x, SwapRadian(-90.0f), SwapRadian(90.0f));
+    m_cameraBaseTransform.rotate.x = std::clamp(m_cameraBaseTransform.rotate.x, Math::SwapRadian(-90.0f), Math::SwapRadian(90.0f));
 
 }
 
@@ -558,18 +558,18 @@ void Player::Move() {
 
 void Player::HorizontalMove(float speed, float accelerationTime) {
     // Y軸回転から前後左右の回転を取得する
-    Vector3 forward = {
+    Math::Vector3 forward = {
         std::sin(m_cameraBaseTransform.rotate.y),
         0.0f,
         std::cos(m_cameraBaseTransform.rotate.y)
     };
-    Vector3 right = {
+    Math::Vector3 right = {
         std::cos(m_cameraBaseTransform.rotate.y),
         0.0f,
         -std::sin(m_cameraBaseTransform.rotate.y)
     };
     // 移動方向を作る
-    Vector3 inputDir = right * m_command.move.x + forward * m_command.move.y;
+    Math::Vector3 inputDir = right * m_command.move.x + forward * m_command.move.y;
     m_horizontalVelocity = PlayerMovementCalculator::CalculateHorizontalVelocity(
         inputDir,
         m_horizontalVelocity,
@@ -577,7 +577,7 @@ void Player::HorizontalMove(float speed, float accelerationTime) {
         accelerationTime,
         m_delta);
 
-    m_playerSpeed = Length(m_horizontalVelocity);
+    m_playerSpeed = Math::Length(m_horizontalVelocity);
 
 }
 
@@ -585,7 +585,7 @@ void Player::WallRunStart() {
     // ウォールランの開始フレームの情報から移動方向を決める
     // ウォールラン用のオブジェクトとの貫通量を取得
     AABB pAABB = m_playerAABB;
-    pAABB += Vector3{ m_velocity.position.x, 0.0f, m_velocity.position.z };
+    pAABB += Math::Vector3{ m_velocity.position.x, 0.0f, m_velocity.position.z };
     m_wallPenetration = m_pContext->world.collision.GetPenetrationForAABB(pAABB);
 
     m_isDecelVelY = false;
@@ -611,13 +611,13 @@ void Player::WallRunStart() {
         m_verticalVelocity = 0.0f;
     }
     // 現状ウォールランは単一ベクトルなので貫通量と視点方向とある程度の移動量から移動方向を算出
-    Vector3 cameraDir = {
+    Math::Vector3 cameraDir = {
         std::sin(m_cameraBaseTransform.rotate.y),
         0.0f,
         std::cos(m_cameraBaseTransform.rotate.y)
     };
-    m_wallRunDirection.x = Sign(std::fabs(m_wallPenetration.z)) * Sign(cameraDir.x);
-    m_wallRunDirection.z = Sign(std::fabs(m_wallPenetration.x)) * Sign(cameraDir.z);
+    m_wallRunDirection.x = Math::Sign(std::fabs(m_wallPenetration.z)) * Math::Sign(cameraDir.x);
+    m_wallRunDirection.z = Math::Sign(std::fabs(m_wallPenetration.x)) * Math::Sign(cameraDir.z);
 }
 
 void Player::WallRun() {
@@ -627,7 +627,7 @@ void Player::WallRun() {
         m_wallRunFallTimer += m_pContext->engine.platform.time.GetDeltaTime() / m_wallRunFallTime;
         m_wallRunFallTimer = std::min(m_wallRunFallTimer, 1.0f);
 
-        m_verticalVelocity = Lerp(m_velYBefore, 0.0f, m_wallRunFallTimer);
+        m_verticalVelocity = Math::Lerp(m_velYBefore, 0.0f, m_wallRunFallTimer);
 
         if (m_wallRunFallTimer == 1.0f)
         {
@@ -647,8 +647,8 @@ void Player::StartClimbing()
     pAABB.min.y = m_playerAABB.min.y;
     pAABB.max.y = m_playerAABB.max.y;
 
-    Vector3 cameraDir = m_pCamera->GetDirection();
-    Vector3 fabsCameraDir = cameraDir;
+    Math::Vector3 cameraDir = m_pCamera->GetDirection();
+    Math::Vector3 fabsCameraDir = cameraDir;
 
     fabsCameraDir.x = fabs(fabsCameraDir.x);
     fabsCameraDir.y = fabs(fabsCameraDir.y);
@@ -656,16 +656,16 @@ void Player::StartClimbing()
 
     if (fabsCameraDir.x > fabsCameraDir.z)
     {
-        cameraDir = { 1.0f * Sign(cameraDir.x), 0.0f, 0.0f };
+        cameraDir = { 1.0f * Math::Sign(cameraDir.x), 0.0f, 0.0f };
     }
     if (fabsCameraDir.z > fabsCameraDir.x)
     {
-        cameraDir = { 0.0f, 0.0f, 1.0f * Sign(cameraDir.z) };
+        cameraDir = { 0.0f, 0.0f, 1.0f * Math::Sign(cameraDir.z) };
     }
 
     AABB colObj = m_pContext->world.collision.GetObjectForCollisionDirection(pAABB, cameraDir);
 
-    Vector3 rePairPosition = Vector3::Zero;
+    Math::Vector3 rePairPosition = Math::Vector3::Zero;
     if (cameraDir.x != 0.0f)
     {
         if (cameraDir.x > 0.0f)
@@ -702,9 +702,9 @@ void Player::StartClimbing()
     m_isClimbingMotion = true;
     m_state = WalkState::Idle;
     m_isWallRunning = false;
-    m_wallPenetration = Vector3::Zero;
-    m_velocity.position = Vector3::Zero;
-    m_horizontalVelocity = Vector3::Zero;
+    m_wallPenetration = Math::Vector3::Zero;
+    m_velocity.position = Math::Vector3::Zero;
+    m_horizontalVelocity = Math::Vector3::Zero;
     m_verticalVelocity = 0.0f;
 }
 
@@ -714,7 +714,7 @@ void Player::Climbing()
     // Stepが進むと完了時間を早める
     m_climbingTimer += m_delta / m_climbingTime * float(m_climbingStep + 1);
     float t = clamp(m_climbingTimer, 0.0f, 1.0f);
-    Vector3 climbingPosition = Vector3::Zero;
+    Math::Vector3 climbingPosition = Math::Vector3::Zero;
 
     if (m_climbingStep == 0)
     {
@@ -722,14 +722,14 @@ void Player::Climbing()
     }
     else if (m_climbingStep == 1)
     {
-        climbingPosition = Lerp(m_climbingTopPosition, m_climbingEndPosition, t);
+        climbingPosition = Math::Lerp(m_climbingTopPosition, m_climbingEndPosition, t);
     }
 
-    Vector3 moveDelta = climbingPosition - m_transform.position;
+    Math::Vector3 moveDelta = climbingPosition - m_transform.position;
     m_transform.position = climbingPosition;
     m_playerAABB += moveDelta;
-    m_velocity.position = Vector3::Zero;
-    m_horizontalVelocity = Vector3::Zero;
+    m_velocity.position = Math::Vector3::Zero;
+    m_horizontalVelocity = Math::Vector3::Zero;
     m_verticalVelocity = 0.0f;
     m_playerSpeed = 0.0f;
     m_onGround = true;
@@ -761,14 +761,14 @@ void Player::JumpStart()
 void Player::WallJumpStart() {
     m_verticalVelocity = PlayerMovementCalculator::CalculateJumpVelocity(m_gravity.y, m_jumpHeight);
 
-    Vector3 wallJumpDir = {
+    Math::Vector3 wallJumpDir = {
         -m_wallPenetration.x,
         0.0f,
         -m_wallPenetration.z
     };
-    if (Length(wallJumpDir) > 0.0f)
+    if (Math::Length(wallJumpDir) > 0.0f)
     {
-        wallJumpDir = Normalize(wallJumpDir);
+        wallJumpDir = Math::Normalize(wallJumpDir);
         m_horizontalVelocity += wallJumpDir * m_wallJumpHorizontalSpeed;
     }
 
@@ -780,13 +780,13 @@ void Player::ApplyCollision()
     m_pContext->world.collision.UpdateCollisionTarget(m_playerAABB, "Player");
     m_pContext->world.collision.Update("Player");
     m_transform.position += m_velocity.position;
-    Vector3 penetration = m_pContext->world.collision.GetPenetration();
+    Math::Vector3 penetration = m_pContext->world.collision.GetPenetration();
     m_transform.position -= penetration;
     m_playerAABB -= penetration;
 
-    const Vector3 actualMovement = m_velocity.position - penetration;
-    const Vector3 actualHorizontalMovement = { actualMovement.x, 0.0f, actualMovement.z };
-    m_actualHorizontalSpeed = Length(actualHorizontalMovement) / max(m_delta, 0.0001f);
+    const Math::Vector3 actualMovement = m_velocity.position - penetration;
+    const Math::Vector3 actualHorizontalMovement = { actualMovement.x, 0.0f, actualMovement.z };
+    m_actualHorizontalSpeed = Math::Length(actualHorizontalMovement) / max(m_delta, 0.0001f);
 }
 
 void Player::ApplyGravity()
@@ -828,7 +828,7 @@ void Player::UpdateWallRunCameraTilt() {
         if (!m_completeGetRotateInfo)
         {
             m_completeGetRotateInfo = true;
-            Vector3 signWallRunDirection = { 1.0f, 1.0f, 1.0f };
+            Math::Vector3 signWallRunDirection = { 1.0f, 1.0f, 1.0f };
             if (m_wallRunDirection.x < 0.0f)
             {
                 signWallRunDirection.x = -1.0f;
@@ -863,7 +863,7 @@ void Player::UpdateWallRunCameraTilt() {
         m_wallRunTimer -= m_delta / m_wallRunTime;
     }
     m_wallRunTimer = clamp(m_wallRunTimer, 0.0f, 1.0f);
-    m_cameraEffectTransform.rotate.z = Lerp(0.0f, m_wallRunRotateAfter, m_wallRunTimer);
+    m_cameraEffectTransform.rotate.z = Math::Lerp(0.0f, m_wallRunRotateAfter, m_wallRunTimer);
 }
 
 void Player::UpdateCameraFov() {
@@ -891,7 +891,7 @@ void Player::UpdateCameraFov() {
     }
     m_fovChangeTimer += m_pContext->engine.platform.time.GetDeltaTime() / m_fovChangeTime;
     m_fovChangeTimer = clamp(m_fovChangeTimer, 0.0f, 1.0f);
-    m_fov = Lerp(m_fovBefore, m_fovAfter, m_fovChangeTimer);
+    m_fov = Math::Lerp(m_fovBefore, m_fovAfter, m_fovChangeTimer);
     // 計算結果をカメラにセット
     m_pCamera->SetFovY(m_fov);
 }
@@ -911,7 +911,7 @@ void Player::UpdateCrouchCamera() {
     }
 
     m_crouchTimer = clamp(m_crouchTimer, 0.0f, 1.0f);
-    m_crouchHeight = Lerp(0.0f, m_crouchHeightOffset, m_crouchTimer);
+    m_crouchHeight = Math::Lerp(0.0f, m_crouchHeightOffset, m_crouchTimer);
 
     // Crouch時のカメラの高さ変更処理の実装
     m_crouchCameraOffsetY = m_crouchHeight + m_cameraHeight;
@@ -921,7 +921,7 @@ void Player::UpdateCrouchCamera() {
 void Player::UpdateHeadBob() {
     // テスト実装
 
-    const float horizontalSpeed = Length(Vector3{
+    const float horizontalSpeed = Math::Length(Math::Vector3{
         m_horizontalVelocity.x,
         0.0f,
         m_horizontalVelocity.z
@@ -932,12 +932,12 @@ void Player::UpdateHeadBob() {
     // 停止中でも上下し、移動時ほど速くする
     const float idleFrequency = 1.5f;
     const float moveFrequency = 10.0f;
-    float frequency = Lerp(idleFrequency, moveFrequency, speedRate);
+    float frequency = Math::Lerp(idleFrequency, moveFrequency, speedRate);
 
     // 停止中は小さく、移動中は少し大きくする
     const float idleAmplitude = 0.015f;
     const float moveAmplitude = 0.08f;
-    float amplitude = Lerp(idleAmplitude, moveAmplitude, speedRate);
+    float amplitude = Math::Lerp(idleAmplitude, moveAmplitude, speedRate);
 
     const float previousHeadBobTimer = m_headBobTimer;
     m_headBobTimer += m_delta * frequency;
@@ -1039,7 +1039,7 @@ void Player::UpdateDebugUI() {
     // --- God Mode ---
     if (ImGui::Checkbox("God Mode", &m_godMode) && !m_godMode)
     {
-        m_cameraBaseTransform.position = Vector3::Zero;
+        m_cameraBaseTransform.position = Math::Vector3::Zero;
     }
 
     // --- Control Mode ---
@@ -1099,11 +1099,11 @@ void Player::UpdateDebugUI() {
         groundDist = m_pContext->world.collision.GetGroundDistanceForAABB(pAABB);
         ImGui::Text("Ground Object Distance: %.2f", groundDist);
         // 貫通量
-        Vector3 penetration = m_pContext->world.collision.GetPenetration();
+        Math::Vector3 penetration = m_pContext->world.collision.GetPenetration();
         ImGui::Text("Penetration: (%.2f, %.2f, %.2f)",
             penetration.x, penetration.y, penetration.z);
 
-        AABB aabb = m_playerAABB + Vector3{ m_velocity.position.x, 0.0f, m_velocity.position.z };
+        AABB aabb = m_playerAABB + Math::Vector3{ m_velocity.position.x, 0.0f, m_velocity.position.z };
         penetration = m_pContext->world.collision.GetPenetrationForAABB(aabb);
         ImGui::Text("WallRun Penetration: (%.2f, %.2f, %.2f)", penetration.x, penetration.y, penetration.z);
 
@@ -1120,7 +1120,7 @@ void Player::UpdateDebugUI() {
         if (ImGui::TreeNode("Velocity")) {
             ImGui::DragFloat3("##Velocity Position", &m_velocity.position.x, 0.1f);
             ImGui::DragFloat3("##Vel Rotate", &m_velocity.rotate.x, 0.1f);
-            float moveSpeed = Length({ m_velocity.position.x, 0.0f, m_velocity.position.z });
+            float moveSpeed = Math::Length({ m_velocity.position.x, 0.0f, m_velocity.position.z });
             ImGui::Text("Speed : %f", moveSpeed);
             ImGui::TreePop();
         }
@@ -1136,11 +1136,11 @@ void Player::UpdateDebugUI() {
 
         if (ImGui::CollapsingHeader("GamePad")) {
             // 左スティック入力
-            Vector2 leftStick = m_pInput->GetLeftJoyStickPos2(0.0f) / 1000.0f;
+            Math::Vector2 leftStick = m_pInput->GetLeftJoyStickPos2(0.0f) / 1000.0f;
             ImGui::Text("Left Stick: (%.2f, %.2f)",
                 leftStick.x, leftStick.y);
             // 右スティック入力
-            Vector3 rightStick = m_pInput->GetRightJoyStickPos3(0.0f);
+            Math::Vector3 rightStick = m_pInput->GetRightJoyStickPos3(0.0f);
             ImGui::Text("Right Stick: (%.2f, %.2f, %.2f)",
                 rightStick.x, rightStick.y, rightStick.z);
 
@@ -1206,7 +1206,7 @@ void Player::MovementGodMode()
 
     // 移動処理
     float delta = m_pContext->engine.platform.time.GetDeltaTime();
-    Vector3 moveDir = Vector3::Zero;
+    Math::Vector3 moveDir = Math::Vector3::Zero;
     // キーボード移動
     moveDir.z += -m_pInput->PushKeyInt(DIK_S);
     moveDir.z += m_pInput->PushKeyInt(DIK_W);
@@ -1218,7 +1218,7 @@ void Player::MovementGodMode()
     // 視点方向に移動
     Transform dir = Transform::Default;
     dir.rotate = m_cameraBaseTransform.rotate;
-    Vector3 moveVelocity = TransformNormal(moveDir, MakeAffineMatrix(dir));
+    Math::Vector3 moveVelocity = Math::TransformNormal(moveDir, Math::MakeAffineMatrix(dir));
     m_cameraVelocity.position = moveVelocity * delta * 20.0f;
 
     m_cameraBaseTransform.position += m_cameraVelocity.position;

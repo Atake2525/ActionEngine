@@ -2,7 +2,7 @@
 
 using namespace UI;
 
-void Element::SetPosition(const Vector2 pos) {
+void Element::SetPosition(const Math::Vector2 pos) {
     // まずはSpriteが存在するか確認する
     if (!m_sprite) {
         return; // Spriteが存在しない場合は何もしない
@@ -11,16 +11,16 @@ void Element::SetPosition(const Vector2 pos) {
     m_sprite->Update(); // 位置を変更した後にSpriteを更新する
 }
 
-const Vector2 Element::GetPosition() const
+const Math::Vector2 Element::GetPosition() const
 {
     // まずはSpriteが存在するか確認する
     if (!m_sprite) {
-        return Vector2::Zero; // Spriteが存在しない場合はゼロベクトルを返す
+        return Math::Vector2::Zero; // Spriteが存在しない場合はゼロベクトルを返す
     }
     return m_sprite->GetPosition();
 }
 
-void Element::SetScale(const Vector2 scale) {
+void Element::SetScale(const Math::Vector2 scale) {
     // まずはSpriteが存在するか確認する
     if (!m_sprite) {
         return; // Spriteが存在しない場合は何もしない
@@ -30,11 +30,11 @@ void Element::SetScale(const Vector2 scale) {
     m_sprite->Update(); // 拡縮を変更した後にSpriteを更新する
 }
 
-const Vector2 Element::GetScale() const {
+const Math::Vector2 Element::GetScale() const {
     // まずはSpriteが存在するか確認する
     if (!m_sprite)
     {
-        return Vector2::Zero; // Spriteが存在しない場合はゼロベクトルを返す
+        return Math::Vector2::Zero; // Spriteが存在しない場合はゼロベクトルを返す
     }
     return m_sprite->GetScale(); // 拡縮を取得する
 }
@@ -83,7 +83,7 @@ const ControlMode Element::UpdateControlMode(ControlMode mode) const {
         }
     }
 
-    const Vector2 mouseVelocity = m_pInput->GetMouseVel2();
+    const Math::Vector2 mouseVelocity = m_pInput->GetMouseVel2();
     if (mouseVelocity.x != 0.0f ||
         mouseVelocity.y != 0.0f ||
         m_pInput->PressMouse(MOUSE_LEFT) ||

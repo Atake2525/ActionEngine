@@ -42,7 +42,7 @@ private:
     // ステージクリア時間の算出
     void CalculateStageClearTimer();
     // リザルトUIの登場リアクションを設定
-    void SetUIEnterReaction(UI::Element& ui, const Vector2& targetPosition, const Vector2& targetScale, int index);
+    void SetUIEnterReaction(UI::Element& ui, const Math::Vector2& targetPosition, const Math::Vector2& targetScale, int index);
 
     enum class ResultDrawPhase {
         backScreen = 0,
@@ -71,24 +71,24 @@ private:
     std::unique_ptr<Sprite> m_backScreenSprite;
     // キスト用スプライト ステージクリア
     std::unique_ptr<Sprite> m_clearTextSprite;
-    Vector2 m_clearTextTextureScale = Vector2::Zero;
+    Math::Vector2 m_clearTextTextureScale = Math::Vector2::Zero;
     // テキスト用スプライト クリアタイム
     std::unique_ptr<Sprite> m_clearTimeTextSprite;
-    Vector2 m_clearTimeTextureScale = Vector2::Zero;
+    Math::Vector2 m_clearTimeTextureScale = Math::Vector2::Zero;
     // クリアタイムの数値用スプライト
     std::vector<std::unique_ptr<Sprite>> m_clearTimeSprites;
-    Vector2 m_timeTextureScale = Vector2::Zero;
+    Math::Vector2 m_timeTextureScale = Math::Vector2::Zero;
 
-    Vector2 m_backScreenRatio = { 0.8f, 0.7f };
-    Vector2 m_windowSize = Vector2::Zero;
+    Math::Vector2 m_backScreenRatio = { 0.8f, 0.7f };
+    Math::Vector2 m_windowSize = Math::Vector2::Zero;
     float m_resultDrawTimer = 0.0f;
 
-    Vector2 m_textMarginRatio = { 0.01f, 0.01f };
+    Math::Vector2 m_textMarginRatio = { 0.01f, 0.01f };
 
     // リザルト用UIGroup
     std::unique_ptr<UI::SelectionGroup> m_uiSelectionGroup;
     std::array<float, 2> m_uiEnterTimers = {};
     float m_uiEnterTime = 0.35f;
-    Vector2 m_uiEnterOffset = { 0.0f, 32.0f };
+    Math::Vector2 m_uiEnterOffset = { 0.0f, 32.0f };
 };
 

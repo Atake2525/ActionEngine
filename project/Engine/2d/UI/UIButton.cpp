@@ -105,9 +105,9 @@ void Button::UpdateInteractionState() {
     {
         // マウス操作時の処理
         // マウスの位置を取得
-        Vector2 mousePos = m_pInput->GetWindowMousePos2();
-        Vector2 buttonPos = m_sprite->GetPosition();
-        Vector2 buttonSize = m_sprite->GetTextureSize();
+        Math::Vector2 mousePos = m_pInput->GetWindowMousePos2();
+        Math::Vector2 buttonPos = m_sprite->GetPosition();
+        Math::Vector2 buttonSize = m_sprite->GetTextureSize();
 
         // マウスがボタンの上にあるかを確認
         if (CollisionUISprite(buttonPos - buttonSize / 2.0f, buttonSize, mousePos, { 1.0f, 1.0f }))

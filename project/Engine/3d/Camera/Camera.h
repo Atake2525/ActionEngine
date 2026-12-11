@@ -1,10 +1,10 @@
 #include "Transform.h"
 #include "Matrix4x4.h"
-#include "kMath.h"
+#include "MathUtility.h"
 
 // hlslに送るための構造体
 struct CameraForGPU {
-	Vector3 worldPosition;
+	Math::Vector3 worldPosition;
 };
 
 class WinApp;
@@ -22,23 +22,23 @@ public:
 	void Update();
 
 	// Getter
-	const Matrix4x4 GetWorldMatrix() const {
+	const Math::Matrix4x4 GetWorldMatrix() const {
 		return worldMatrix;
 	}
 
-	const Vector3 GetWorldPosition() const;
+	const Math::Vector3 GetWorldPosition() const;
 	// Getter
-	const Matrix4x4& GetViewMatrix() const { return viewMatrix; }
+	const Math::Matrix4x4& GetViewMatrix() const { return viewMatrix; }
 	// Getter
-	const Matrix4x4& GetProjectionMatrix() const { return projectionMatrix; }
+	const Math::Matrix4x4& GetProjectionMatrix() const { return projectionMatrix; }
 	// Getter
-	const Matrix4x4& GetViewProjectionMatrix() const { return viewProjectionMatrix; }
+	const Math::Matrix4x4& GetViewProjectionMatrix() const { return viewProjectionMatrix; }
 	// Getter(Rotate)
-	const Vector3& GetRotate() const { return transform.rotate; }
+	const Math::Vector3& GetRotate() const { return transform.rotate; }
 	// Getter(Position)
-	const Vector3& GetPosition() const { return transform.position; }
+	const Math::Vector3& GetPosition() const { return transform.position; }
 	// Getter(Direction)
-	const Vector3& GetDirection() const { return direction; }
+	const Math::Vector3& GetDirection() const { return direction; }
     // Getter(nearClipDistance)
     const float& GetNearClipDistance() const { return nearClipDistance; }
 	// Getter(farClipDistance)
@@ -50,12 +50,12 @@ public:
 	// Getter(Transform)
 	const Transform& GetTransform() const { return transform; }
 	// カメラの水平回転方向
-	const Vector3 GetHolizontalDirection() const;
+	const Math::Vector3 GetHolizontalDirection() const;
 
 	// Setter(Rotate)
-	void SetRotate(const Vector3& rotate) { transform.rotate = rotate; }
+	void SetRotate(const Math::Vector3& rotate) { transform.rotate = rotate; }
 	// Setter(Position)
-	void SetPosition(const Vector3& position) { transform.position = position; }
+	void SetPosition(const Math::Vector3& position) { transform.position = position; }
 	// Setter(farClipDistance)
 	void SetFarClipDistance(const float& farClip) { farClipDistance = farClip; }
 	// Setter(fovY)
@@ -63,7 +63,7 @@ public:
 	// Setter(Transform)
 	void SetTransform(const Transform& transform) { this->transform = transform; }
 	// Setter(Parent)
-	void SetParent(const Matrix4x4& worldMatrix) {
+	void SetParent(const Math::Matrix4x4& worldMatrix) {
 		parent = worldMatrix;
 		isParent = true;
 		isTranslateParent = false;
@@ -74,7 +74,7 @@ public:
 		isParent = false;
 	}
 	// Setter(Parent)
-	void SetTranslateParent(const Matrix4x4& worldMatrix) {
+	void SetTranslateParent(const Math::Matrix4x4& worldMatrix) {
 		translateParent = worldMatrix;
 		isTranslateParent = true;
 		isParent = false;
@@ -85,7 +85,7 @@ public:
 		isTranslateParent = false;
 	}
 	// Setter(Parent)
-	void SetRotateParent(const Matrix4x4& worldMatrix) {
+	void SetRotateParent(const Math::Matrix4x4& worldMatrix) {
 		rotateParent = worldMatrix;
 		isRotateParent = true;
 		isTranslateParent = false;
@@ -102,18 +102,18 @@ private:
 	WinApp* m_pWinApp;
 
 	Transform transform;
-	Matrix4x4 worldMatrix;
-	Matrix4x4 viewMatrix;
-	Vector3 direction;
+	Math::Matrix4x4 worldMatrix;
+	Math::Matrix4x4 viewMatrix;
+	Math::Vector3 direction;
 
-	Matrix4x4 parent;
+	Math::Matrix4x4 parent;
 	bool isParent = false;
-	Matrix4x4 translateParent;
+	Math::Matrix4x4 translateParent;
 	bool isTranslateParent = false;
-	Matrix4x4 rotateParent;
+	Math::Matrix4x4 rotateParent;
 	bool isRotateParent = false;
 
-	Matrix4x4 projectionMatrix;
+	Math::Matrix4x4 projectionMatrix;
 	float fovY;
 	float aspect;
 	float nearClipDistance;
@@ -121,5 +121,5 @@ private:
 
     float drawHeihgt;
 
-	Matrix4x4 viewProjectionMatrix;
+	Math::Matrix4x4 viewProjectionMatrix;
 };

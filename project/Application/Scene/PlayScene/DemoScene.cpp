@@ -12,7 +12,7 @@ void DemoScene::Initialize() {
 	//ModelManager::GetInstance()->LoadModel("Resources/Model/gltf/human", "walkMultiMaterial.gltf", true, true);
 
 	camera = make_unique<Camera>(context.engine.platform.window);
-	camera->SetRotate(Vector3(SwapRadian(10.0f), 0.0f, 0.0f));
+	camera->SetRotate(Math::Vector3(Math::SwapRadian(10.0f), 0.0f, 0.0f));
 	camera->SetPosition({ 0.0f, 2.8f, -8.0f });
 
 	context.engine.assets.textures.LoadTexture("Resources/white1x1.dds");

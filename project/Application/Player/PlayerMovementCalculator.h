@@ -7,9 +7,9 @@
 class PlayerMovementCalculator
 {
 public:
-    static Vector3 CalculateHorizontalVelocity(
-        const Vector3& inputDirection,
-        const Vector3& currentVelocity,
+    static Math::Vector3 CalculateHorizontalVelocity(
+        const Math::Vector3& inputDirection,
+        const Math::Vector3& currentVelocity,
         float speed,
         float accelerationTime,
         float deltaTime);
@@ -22,8 +22,8 @@ public:
         float groundDistance,
         float deltaTime);
 
-    static Vector3 CalculateFrameMovement(
-        const Vector3& horizontalVelocity,
+    static Math::Vector3 CalculateFrameMovement(
+        const Math::Vector3& horizontalVelocity,
         float verticalVelocity,
         float gravityY,
         bool applyGravity,

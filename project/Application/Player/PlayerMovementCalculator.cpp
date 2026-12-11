@@ -1,37 +1,37 @@
 #include "PlayerMovementCalculator.h"
 
-#include "kMath.h"
+#include "MathUtility.h"
 
 #include <algorithm>
 #include <cmath>
 
-Vector3 PlayerMovementCalculator::CalculateHorizontalVelocity(
-    const Vector3& inputDirection,
-    const Vector3& currentVelocity,
+Math::Vector3 PlayerMovementCalculator::CalculateHorizontalVelocity(
+    const Math::Vector3& inputDirection,
+    const Math::Vector3& currentVelocity,
     float speed,
     float accelerationTime,
     float deltaTime)
 {
-    const float inputLength = Length(inputDirection);
+    const float inputLength = Math::Length(inputDirection);
     if (inputLength <= 0.0f)
     {
-        return Vector3::Zero;
+        return Math::Vector3::Zero;
     }
 
-    Vector3 adjustedInput = inputDirection;
+    Math::Vector3 adjustedInput = inputDirection;
     if (inputLength > 1.0f)
     {
-        adjustedInput = Normalize(inputDirection);
+        adjustedInput = Math::Normalize(inputDirection);
     }
 
-    const Vector3 targetVelocity = adjustedInput * speed;
+    const Math::Vector3 targetVelocity = adjustedInput * speed;
     if (accelerationTime <= 0.0f || deltaTime <= 0.0f)
     {
         return targetVelocity;
     }
 
-    const Vector3 difference = targetVelocity - currentVelocity;
-    const float distance = Length(difference);
+    const Math::Vector3 difference = targetVelocity - currentVelocity;
+    const float distance = Math::Length(difference);
     const float acceleration = speed / accelerationTime;
     const float step = acceleration * deltaTime;
 
@@ -40,7 +40,7 @@ Vector3 PlayerMovementCalculator::CalculateHorizontalVelocity(
         return targetVelocity;
     }
 
-    return currentVelocity + Normalize(difference) * step;
+    return currentVelocity + Math::Normalize(difference) * step;
 }
 
 float PlayerMovementCalculator::CalculateJumpVelocity(float gravityY, float jumpHeight)
@@ -74,14 +74,14 @@ float PlayerMovementCalculator::CalculateFallVelocity(
     return nextVelocity;
 }
 
-Vector3 PlayerMovementCalculator::CalculateFrameMovement(
-    const Vector3& horizontalVelocity,
+Math::Vector3 PlayerMovementCalculator::CalculateFrameMovement(
+    const Math::Vector3& horizontalVelocity,
     float verticalVelocity,
     float gravityY,
     bool applyGravity,
     float deltaTime)
 {
-    Vector3 movement = horizontalVelocity * deltaTime;
+    Math::Vector3 movement = horizontalVelocity * deltaTime;
     movement.y = verticalVelocity * deltaTime;
 
     // 速度の積分はApplyGravityで行うため、ここでは同じフレームの加速度分だけを加える。

@@ -2,7 +2,7 @@
 
 #pragma once
 struct Plane final {
-	Vector3 normal;
+	Math::Vector3 normal;
 	float distance;
 };
 

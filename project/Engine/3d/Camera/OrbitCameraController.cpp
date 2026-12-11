@@ -1,5 +1,5 @@
 #include "OrbitCameraController.h"
-#include "kMath.h"
+#include "MathUtility.h"
 
 OrbitCameraController::OrbitCameraController(Camera& camera) {
     m_camera = &camera;
@@ -8,7 +8,7 @@ OrbitCameraController::OrbitCameraController(Camera& camera) {
 OrbitCameraController::~OrbitCameraController(){}
 
 void OrbitCameraController::Update(const OrbitCameraParam& param) {
-    Vector3 orbitCameraPos = CalculateOrbitPosition(param.target, param.distance, param.yaw, param.pitch);
+    Math::Vector3 orbitCameraPos = Math::CalculateOrbitPosition(param.target, param.distance, param.yaw, param.pitch);
     m_camera->SetPosition(orbitCameraPos);
     m_camera->SetRotate({ param.pitch, param.yaw, 0.0f });
 }

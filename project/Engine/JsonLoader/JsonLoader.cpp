@@ -1,7 +1,7 @@
 #include "JsonLoader.h"
 #include <cassert>
 #include "Logger.h"
-#include "kMath.h"
+#include "MathUtility.h"
 
 using namespace Logger;
 
@@ -138,16 +138,16 @@ void JsonLoader::LoadJson(const std::string& path, const std::string& jsonName, 
             if (object["type"].get<std::string>() == "MESH")
             {
                 // 回転角 "rotation"
-                jsonData.transform.rotate.x = -SwapRadian((float)transform["rotation"][0]);
-                jsonData.transform.rotate.y = -SwapRadian((float)transform["rotation"][2]);
-                jsonData.transform.rotate.z = -SwapRadian((float)transform["rotation"][1]);
+                jsonData.transform.rotate.x = -Math::SwapRadian((float)transform["rotation"][0]);
+                jsonData.transform.rotate.y = -Math::SwapRadian((float)transform["rotation"][2]);
+                jsonData.transform.rotate.z = -Math::SwapRadian((float)transform["rotation"][1]);
             }
             else if (object["type"].get<std::string>() == "CAMERA")
             {
                 // 回転角 "rotation"
-                jsonData.transform.rotate.x = SwapRadian(90.0f) - SwapRadian((float)transform["rotation"][0]);
-                jsonData.transform.rotate.y = -SwapRadian((float)transform["rotation"][2]);
-                jsonData.transform.rotate.z = -SwapRadian((float)transform["rotation"][1]);
+                jsonData.transform.rotate.x = Math::SwapRadian(90.0f) - Math::SwapRadian((float)transform["rotation"][0]);
+                jsonData.transform.rotate.y = -Math::SwapRadian((float)transform["rotation"][2]);
+                jsonData.transform.rotate.z = -Math::SwapRadian((float)transform["rotation"][1]);
             }
             // 拡大縮小 "scaling"
             jsonData.transform.scale.x = (float)transform["scaling"][0];
@@ -168,9 +168,9 @@ void JsonLoader::LoadJson(const std::string& path, const std::string& jsonName, 
                 jsonData.moveObject.velocity.position.y = (float)translate[1];
                 jsonData.moveObject.velocity.position.z = (float)translate[2];
 
-                jsonData.moveObject.velocity.rotate.x = SwapRadian((float)rotate[0]);
-                jsonData.moveObject.velocity.rotate.y = SwapRadian((float)rotate[1]);
-                jsonData.moveObject.velocity.rotate.z = SwapRadian((float)rotate[2]);
+                jsonData.moveObject.velocity.rotate.x = Math::SwapRadian((float)rotate[0]);
+                jsonData.moveObject.velocity.rotate.y = Math::SwapRadian((float)rotate[1]);
+                jsonData.moveObject.velocity.rotate.z = Math::SwapRadian((float)rotate[2]);
 
                 jsonData.moveObject.velocity.scale.x = (float)scale[0];
                 jsonData.moveObject.velocity.scale.y = (float)scale[1];
