@@ -4,6 +4,8 @@
 #include "MoveObject.h"
 #include "Goal.h"
 
+#include "Grass.h"
+
 #pragma once
 class TutorialStage : public BaseStage
 {
@@ -47,5 +49,6 @@ private:
     std::unique_ptr<Object3d> m_pCollisionObject;
     std::unique_ptr<MoveObject> m_pMoveObject;
     std::unique_ptr<Goal> m_pGoal;
+    std::unique_ptr<Grass> m_grass;
 };
 

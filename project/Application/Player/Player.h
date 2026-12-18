@@ -79,6 +79,8 @@ public:
 
     const OrbitCameraController::OrbitCameraParam& GetOrbitCameraParam() const { return m_orbitCameraParam; }
 
+    const PlayerStateId& GetPlayerStateId() const { return m_pCurrentState->GetStateId(); }
+
 private: // プレイヤーステート管理
     /// <summary>
     /// 状態の更新

@@ -193,6 +193,7 @@ xcopy "$(SolutionDir)Resources" "$(TargetDir)Resources\" /E /I /Y /D</Command>
     <ClCompile Include="Engine\Math\Quaternion\QuaternionMath.cpp" />
     <ClCompile Include="Engine\Math\Vector\VectorMath.cpp" />
     <ClCompile Include="Engine\Math\Scalar\ScalarMath.cpp" />
+    <ClCompile Include="Application\Grass.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Application\Player\AirControlState.h" />
@@ -306,6 +307,7 @@ xcopy "$(SolutionDir)Resources" "$(TargetDir)Resources\" /E /I /Y /D</Command>
     <ClInclude Include="Engine\Math\Quaternion\QuaternionMath.h" />
     <ClInclude Include="Engine\Math\Vector\VectorMath.h" />
     <ClInclude Include="Engine\Math\Scalar\ScalarMath.h" />
+    <ClInclude Include="Application\Grass.h" />
   </ItemGroup>
   <ItemGroup>
     <Library Include="externals\assimp\lib\Release\assimp-vc143-mtd.lib">

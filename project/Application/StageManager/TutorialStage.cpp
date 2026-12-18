@@ -51,6 +51,11 @@ void TutorialStage::Initialize(Player* player, Camera* camera)
 
     m_player = player;
     m_camera = camera;
+
+    m_grass = make_unique<Grass>();
+    m_grass->SetContext(ctx);
+    m_grass->Initialize();
+    m_grass->SetPlayer(*player);
 }
 
 std::string TutorialStage::GetJsonName()
@@ -85,6 +90,8 @@ void TutorialStage::Update()
     m_pMoveObject->Update();
 
     m_pGoal->Update();
+
+    m_grass->Update();
 }
 
 void TutorialStage::DrawObject3d()
@@ -92,6 +99,7 @@ void TutorialStage::DrawObject3d()
     m_pStageObject->Draw();
     m_pMoveObject->Draw();
     m_pGoal->DrawGoalObject();
+    m_grass->Draw();
 }
 
 void TutorialStage::DrawFrontSprite() {}

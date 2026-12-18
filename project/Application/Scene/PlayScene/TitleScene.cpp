@@ -186,7 +186,7 @@ void TitleScene::Update() {
     if (!m_isPlayedBGM)
     {
         context.engine.assets.audio.LoadMP3("Resources/sound/Experimenta_Model_short.mp3", "BGM", 0.35f);
-        context.engine.assets.audio.Play("BGM", true);
+        //context.engine.assets.audio.Play("BGM", true);
         m_isPlayedBGM = true;
     }
 }

@@ -700,22 +700,6 @@ void Player::ApplyCollision()
     const Math::Vector3 actualMovement = m_velocity.position - penetration;
     const Math::Vector3 actualHorizontalMovement = { actualMovement.x, 0.0f, actualMovement.z };
     m_actualHorizontalSpeed = Math::Length(actualHorizontalMovement) / max(m_delta, 0.0001f);
-
-    // 壁に押し戻された場合は、壁へ滑り続けずその場で終了する。
-    const bool hitWall = std::fabs(penetration.x) > 0.0001f || std::fabs(penetration.z) > 0.0001f;
-    if (hitWall && m_pCurrentState && m_pCurrentState->GetStateId() == PlayerStateId::Slide)
-    {
-        m_horizontalVelocity = Math::Vector3::Zero;
-        m_playerSpeed = 0.0f;
-        if (m_command.crouch || !CanUncrouch())
-        {
-            ChangeState(std::make_unique<CrouchState>());
-        }
-        else
-        {
-            ChangeState(std::make_unique<RunState>());
-        }
-    }
 }
 
 void Player::ApplyGravity()
