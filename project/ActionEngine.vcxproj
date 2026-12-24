@@ -129,6 +129,9 @@ xcopy "$(SolutionDir)Resources" "$(TargetDir)Resources\" /E /I /Y /D</Command>
     <ClCompile Include="Engine\Backroom\Log\StringUtility.cpp" />
     <ClCompile Include="Engine\Collision\CollisionManager.cpp" />
     <ClCompile Include="Engine\Core\BaseEngine\OffScreenRendering.cpp" />
+    <ClCompile Include="Engine\Particle\ParticleSystem.cpp" />
+    <ClCompile Include="Engine\Particle\ParticleEmitter.cpp" />
+    <ClCompile Include="Engine\Particle\ParticleRenderer.cpp" />
     <ClCompile Include="Engine\Particle\ParticleManager.cpp" />
     <ClCompile Include="Engine\Audio\Audio.cpp" />
     <ClCompile Include="Engine\2d\Render2DBase\Render2DBase.cpp" />
@@ -224,6 +227,11 @@ xcopy "$(SolutionDir)Resources" "$(TargetDir)Resources\" /E /I /Y /D</Command>
     <ClInclude Include="Engine\Core\BaseEngine\OffScreenRendering.h" />
     <ClInclude Include="Engine\JsonLoader\json.hpp" />
     <ClInclude Include="Engine\JsonLoader\JsonLoader.h" />
+    <ClInclude Include="Engine\Particle\Particle.h" />
+    <ClInclude Include="Engine\Particle\ParticleSettings.h" />
+    <ClInclude Include="Engine\Particle\ParticleSystem.h" />
+    <ClInclude Include="Engine\Particle\ParticleEmitter.h" />
+    <ClInclude Include="Engine\Particle\ParticleRenderer.h" />
     <ClInclude Include="Engine\Particle\ParticleManager.h" />
     <ClInclude Include="Engine\Math\Geometry\AABB.h" />
     <ClInclude Include="Engine\Animation\Animator.h" />
@@ -308,6 +316,7 @@ xcopy "$(SolutionDir)Resources" "$(TargetDir)Resources\" /E /I /Y /D</Command>
     <ClInclude Include="Engine\Math\Vector\VectorMath.h" />
     <ClInclude Include="Engine\Math\Scalar\ScalarMath.h" />
     <ClInclude Include="Application\Grass.h" />
+    <ClInclude Include="Application\ParticlePresets.h" />
   </ItemGroup>
   <ItemGroup>
     <Library Include="externals\assimp\lib\Release\assimp-vc143-mtd.lib">

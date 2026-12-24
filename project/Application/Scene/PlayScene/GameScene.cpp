@@ -25,6 +25,7 @@ void GameScene::Initialize() {
     //m_orbitCameraController = make_unique<OrbitCameraController>(*m_pCamera);
 
     context.world.skyBox.SetCamera(m_pCamera.get());
+    context.world.particles.SetCamera(m_pCamera.get());
     context.world.skyBox.SetTexture("Resources/white1x1.dds");
     context.world.light.SetIntensityDirectionalLight(0.0f);
 
@@ -61,6 +62,7 @@ void GameScene::Update() {
 
     // ポーズはどのフェーズでも行えるようにする
     m_pPause->Update();
+    context.world.particles.SetPaused(m_pPause->IsPause());
     if (m_pPause->IsPause())
     {
         return;
@@ -149,6 +151,7 @@ void GameScene::Draw() {
     context.engine.graphics.object3DBase.ShaderDraw();
 
     m_pStage->DrawObject3d();
+    context.world.particles.Draw();
 
     context.engine.graphics.dx.SaveDepth();
 

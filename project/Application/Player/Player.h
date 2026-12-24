@@ -44,6 +44,8 @@ public:
 
     const Capsule GetCapsule() { return m_pModel->GetCapsule(); }
     const AABB& GetAABB() const { return m_playerAABB; }
+    AABB GetWallContactAABB() const;
+    const Math::Vector3& GetHorizontalVelocity() const { return m_horizontalVelocity; }
 
     /// <summary>
     /// 初期化処理
@@ -79,7 +81,7 @@ public:
 
     const OrbitCameraController::OrbitCameraParam& GetOrbitCameraParam() const { return m_orbitCameraParam; }
 
-    const PlayerStateId& GetPlayerStateId() const { return m_pCurrentState->GetStateId(); }
+    PlayerStateId GetPlayerStateId() const { return m_pCurrentState->GetStateId(); }
 
 private: // プレイヤーステート管理
     /// <summary>

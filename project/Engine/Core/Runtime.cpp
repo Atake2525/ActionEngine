@@ -47,7 +47,7 @@ void Runtime::Update() {
 
     m_context.world.light.Update();
     m_context.game.sceneManager.Update();
-    m_context.world.particles.Update();
+    m_context.world.particles.Update(m_context.engine.platform.time.GetDeltaTime());
     m_context.engine.assets.audio.Update();
     m_context.engine.presentation.fade.Update();
 
@@ -67,7 +67,6 @@ void Runtime::Draw() {
     m_context.world.skyBox.Draw();
     m_context.game.sceneManager.Draw();
     m_context.engine.presentation.fade.Draw();
-    m_context.world.particles.Draw();
 
     m_context.engine.graphics.dx.EndOffScreenRendering(m_context.engine.graphics.offScreen.GetRenderTextureResource());
 
