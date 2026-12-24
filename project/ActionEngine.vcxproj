@@ -64,7 +64,7 @@
       <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
       <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
-      <AdditionalIncludeDirectories>$(ProjectDir)\Application\Player;$(ProjectDir)\Engine\Presentation\Cinematic;$(ProjectDir)\Engine\JsonLoader;$(ProjectDir)\Engine\Game;$(ProjectDir)\Application\Scene\PlayScene;$(ProjectDir)\Application\Scene\Manager;$(ProjectDir)\Engine\Backroom\Log;$(ProjectDir)\Engine\Backroom;$(ProjectDir)\Engine\Backroom\ImGui;$(ProjectDir)\Engine\3d\SkyBox;$(ProjectDir)\Engine\Lighting;$(ProjectDir)externels\assimp\include;$(ProjectDir)\Engine\Particle;$(ProjectDir)\Engine\LoadManager\TextureManager;$(ProjectDir)\Engine\LoadManager\ModelManager;$(ProjectDir)\Engine\Core;$(ProjectDir)\Engine\Core\WinApp;$(ProjectDir)\Engine\Core\Input;$(ProjectDir)\Engine\Core\SrvManager;$(ProjectDir)\Engine\Core\BaseEngine;$(ProjectDir)\Engine\Collision;$(ProjectDir)\Engine\Backroom\LeakChecker;$(ProjectDir)\Engine\Audio;$(ProjectDir)\Engine\2d\UI;$(ProjectDir)\Engine\2d\Render2DBase;$(ProjectDir)\Engine\2d\Sprite;$(ProjectDir)\Engine\Math;$(ProjectDir)\Engine\3d\Object\Object3dBase;$(ProjectDir)\Engine\3d\Object\Object3d;$(ProjectDir)\Engine\3d\Model\ModelBase;$(ProjectDir)\Engine\3d\Model\Model;$(ProjectDir)\Engine\3d\Camera;$(ProjectDir)\Application\Scene;$(ProjectDir)\Application\FrameWork;$(ProjectDir)\Application;$(ProjectDir);$(ProjectDir)\Engine\Core\Timer;$(ProjectDir)\Application\StageManager;$(ProjectDir)externals\assimp\include;$(ProjectDir)\Engine\3d\DebugLine;$(ProjectDir)\Application\Setting;$(ProjectDir)\Engine\Math\Matrix;$(ProjectDir)\Engine\Math\Quaternion;$(ProjectDir)\Engine\Math\Vector;$(ProjectDir)\Engine\Math\Geometry;$(ProjectDir)\Engine\Math\Scalar;$(ProjectDir)\Engine\Animation;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir)\Engine\Editor;$(ProjectDir)\Application\Player;$(ProjectDir)\Engine\Presentation\Cinematic;$(ProjectDir)\Engine\JsonLoader;$(ProjectDir)\Engine\Game;$(ProjectDir)\Application\Scene\PlayScene;$(ProjectDir)\Application\Scene\Manager;$(ProjectDir)\Engine\Backroom\Log;$(ProjectDir)\Engine\Backroom;$(ProjectDir)\Engine\Backroom\ImGui;$(ProjectDir)\Engine\3d\SkyBox;$(ProjectDir)\Engine\Lighting;$(ProjectDir)externels\assimp\include;$(ProjectDir)\Engine\Particle;$(ProjectDir)\Engine\LoadManager\TextureManager;$(ProjectDir)\Engine\LoadManager\ModelManager;$(ProjectDir)\Engine\Core;$(ProjectDir)\Engine\Core\WinApp;$(ProjectDir)\Engine\Core\Input;$(ProjectDir)\Engine\Core\SrvManager;$(ProjectDir)\Engine\Core\BaseEngine;$(ProjectDir)\Engine\Collision;$(ProjectDir)\Engine\Backroom\LeakChecker;$(ProjectDir)\Engine\Audio;$(ProjectDir)\Engine\2d\UI;$(ProjectDir)\Engine\2d\Render2DBase;$(ProjectDir)\Engine\2d\Sprite;$(ProjectDir)\Engine\Math;$(ProjectDir)\Engine\3d\Object\Object3dBase;$(ProjectDir)\Engine\3d\Object\Object3d;$(ProjectDir)\Engine\3d\Model\ModelBase;$(ProjectDir)\Engine\3d\Model\Model;$(ProjectDir)\Engine\3d\Camera;$(ProjectDir)\Application\Scene;$(ProjectDir)\Application\FrameWork;$(ProjectDir)\Application;$(ProjectDir);$(ProjectDir)\Engine\Core\Timer;$(ProjectDir)\Application\StageManager;$(ProjectDir)externals\assimp\include;$(ProjectDir)\Engine\3d\DebugLine;$(ProjectDir)\Application\Setting;$(ProjectDir)\Engine\Math\Matrix;$(ProjectDir)\Engine\Math\Quaternion;$(ProjectDir)\Engine\Math\Vector;$(ProjectDir)\Engine\Math\Geometry;$(ProjectDir)\Engine\Math\Scalar;$(ProjectDir)\Engine\Animation;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
@@ -129,6 +129,18 @@ xcopy "$(SolutionDir)Resources" "$(TargetDir)Resources\" /E /I /Y /D</Command>
     <ClCompile Include="Engine\Backroom\Log\StringUtility.cpp" />
     <ClCompile Include="Engine\Collision\CollisionManager.cpp" />
     <ClCompile Include="Engine\Core\BaseEngine\OffScreenRendering.cpp" />
+    <ClCompile Include="Engine\Editor\StageEditor.cpp">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
+    </ClCompile>
+    <ClCompile Include="Engine\Editor\TranslationGizmo.cpp">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
+    </ClCompile>
+    <ClCompile Include="Engine\Editor\StageEditorUI.cpp">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
+    </ClCompile>
+    <ClCompile Include="Engine\Editor\StageEditorJson.cpp">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
+    </ClCompile>
     <ClCompile Include="Engine\Particle\ParticleSystem.cpp" />
     <ClCompile Include="Engine\Particle\ParticleEmitter.cpp" />
     <ClCompile Include="Engine\Particle\ParticleRenderer.cpp" />
@@ -153,6 +165,7 @@ xcopy "$(SolutionDir)Resources" "$(TargetDir)Resources\" /E /I /Y /D</Command>
     <ClCompile Include="Application\Scene\MyGame.cpp" />
     <ClCompile Include="Engine\Lighting\Light.cpp" />
     <ClCompile Include="Engine\Core\SrvManager\SrvManager.cpp" />
+    <ClCompile Include="Engine\Backroom\ImGui\DebugUI.cpp" />
     <ClCompile Include="Engine\Backroom\ImGui\ImGuiManager.cpp" />
     <ClCompile Include="Application\Scene\Manager\SceneManager.cpp" />
     <ClCompile Include="Application\Scene\PlayScene\TitleScene.cpp" />
@@ -165,6 +178,10 @@ xcopy "$(SolutionDir)Resources" "$(TargetDir)Resources\" /E /I /Y /D</Command>
     <ClCompile Include="Engine\Core\Timer\GameTime.cpp" />
     <ClCompile Include="Application\StageManager\StageCount.cpp" />
     <ClCompile Include="externals\imgui\imgui.cpp" />
+    <ClCompile Include="externals\ImGuizmo\ImGuizmo.cpp">
+      <AdditionalIncludeDirectories>$(ProjectDir)externals\imgui;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
+    </ClCompile>
     <ClCompile Include="externals\imgui\imgui_demo.cpp" />
     <ClCompile Include="externals\imgui\imgui_draw.cpp" />
     <ClCompile Include="externals\imgui\imgui_impl_dx12.cpp" />
@@ -227,6 +244,12 @@ xcopy "$(SolutionDir)Resources" "$(TargetDir)Resources\" /E /I /Y /D</Command>
     <ClInclude Include="Engine\Core\BaseEngine\OffScreenRendering.h" />
     <ClInclude Include="Engine\JsonLoader\json.hpp" />
     <ClInclude Include="Engine\JsonLoader\JsonLoader.h" />
+    <ClInclude Include="Engine\Editor\StageEditor.h" />
+    <ClInclude Include="Engine\Editor\StageEditorUI.h" />
+    <ClInclude Include="Engine\Editor\StageEditorJson.h" />
+    <ClInclude Include="Engine\Editor\StageEditorObject.h" />
+    <ClInclude Include="Engine\Editor\StagePicking.h" />
+    <ClInclude Include="Engine\Editor\TranslationGizmo.h" />
     <ClInclude Include="Engine\Particle\Particle.h" />
     <ClInclude Include="Engine\Particle\ParticleSettings.h" />
     <ClInclude Include="Engine\Particle\ParticleSystem.h" />
@@ -271,6 +294,7 @@ xcopy "$(SolutionDir)Resources" "$(TargetDir)Resources\" /E /I /Y /D</Command>
     <ClInclude Include="Application\Scene\MyGame.h" />
     <ClInclude Include="Engine\Lighting\Light.h" />
     <ClInclude Include="Engine\Core\SrvManager\SrvManager.h" />
+    <ClInclude Include="Engine\Backroom\ImGui\DebugUI.h" />
     <ClInclude Include="Engine\Backroom\ImGui\ImGuiManager.h" />
     <ClInclude Include="Application\Scene\Manager\SceneManager.h" />
     <ClInclude Include="Application\Scene\PlayScene\TitleScene.h" />
@@ -283,6 +307,7 @@ xcopy "$(SolutionDir)Resources" "$(TargetDir)Resources\" /E /I /Y /D</Command>
     <ClInclude Include="Application\StageManager\StageCount.h" />
     <ClInclude Include="externals\imgui\imconfig.h" />
     <ClInclude Include="externals\imgui\imgui.h" />
+    <ClInclude Include="externals\ImGuizmo\ImGuizmo.h" />
     <ClInclude Include="externals\imgui\imgui_impl_dx12.h" />
     <ClInclude Include="externals\imgui\imgui_impl_win32.h" />
     <ClInclude Include="externals\imgui\imgui_internal.h" />

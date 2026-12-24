@@ -15,7 +15,7 @@ public:
     void SetContext(AppContext& context) { m_appContext = &context; }
     void SetPlayer(Player& player) { m_player = &player; }
 
-    void Initialize();
+    void Initialize(const Transform& transform);
     void Update();
     void Draw();
 

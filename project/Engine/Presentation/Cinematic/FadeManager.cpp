@@ -4,6 +4,7 @@
 #include "TextureManager.h"
 #include "GameTime.h"
 #include "ImGuiManager.h"
+#include "DebugUI.h"
 #include "EasingUtility.h"
 #include "SrvManager.h"
 #include "DirectXBase.h"
@@ -67,26 +68,17 @@ void FadeManager::Update() {
 
 #ifndef NDEBUG
 	maxDeltaTime_ = (std::max)(maxDeltaTime_, deltaTime);
-	ImGui::Begin("FadeInOut");
-	ImGui::SliderFloat("fadeTimer", &fadeTimer_, 0.0f, 1.0f);
-	ImGui::DragFloat("alpha", &alpha_, 0.01f);
-	ImGui::DragFloat("DeltaTime", &deltaTime);
-	ImGui::Text("MaxDeltaTime: %.6f", maxDeltaTime_);
-	if (ImGui::Button("ResetMaxDeltaTime"))
-	{
-		maxDeltaTime_ = 0.0f;
-	}
-	if (ImGui::Button("FadeIn"))
-	{
-		FadeIn(1.0f);
-	}
-	if (ImGui::Button("FadeOut"))
-	{
-		FadeOut(1.0f);
-	}
-
-	ImGui::End();
-
+    if (DebugUI::Panel panel{ DebugUI::Fade }) {
+        ImGui::SeparatorText("フェード");
+        ImGui::SliderFloat("進行度", &fadeTimer_, 0.0f, 1.0f);
+        ImGui::DragFloat("不透明度", &alpha_, 0.01f);
+        if (ImGui::Button("フェードイン")) FadeIn(1.0f);
+        ImGui::SameLine();
+        if (ImGui::Button("フェードアウト")) FadeOut(1.0f);
+        ImGui::SeparatorText("フレーム時間");
+        ImGui::Text("現在  %.2f ms    最大  %.2f ms", deltaTime * 1000.0f, maxDeltaTime_ * 1000.0f);
+        if (ImGui::Button("最大値をリセット")) maxDeltaTime_ = 0.0f;
+    }
 #endif // !NDEBUG
 
 }

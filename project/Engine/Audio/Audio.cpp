@@ -3,9 +3,8 @@
 #include <algorithm>
 #include "Logger.h"
 
+#include "DebugUI.h"
 #include "externals/imgui/imgui.h"
-#include "externals/imgui/imgui_impl_dx12.h"
-#include "externals/imgui/imgui_impl_win32.h"
 
 using namespace Logger;
 
@@ -571,32 +570,46 @@ void Audio::Resume(const std::string soundName) {
 void Audio::Update() {
 
 #ifndef NDEBUG
-	ImGui::Begin("Audio");
-	ImGui::SliderFloat("MasterVolume", &masterVolume, 0.0f, 1.0f);
-	for (AudioList list : audioList)
-	{
-		float matrix[16];
-		float volume = list.soundData.volume;
-		list.sourceVoice->GetOutputMatrix(nullptr, list.soundData.sourceVoiceDetails.InputChannels, masterVoiceDetails.InputChannels, matrix);
-		ImGui::Separator();
-		ImGui::Text("AudioList");
-		ImGui::SliderFloat("Front Left", &matrix[0], 0.0f, 1.0f);
-		ImGui::SliderFloat("Front Right", &matrix[2], 0.0f, 1.0f);
-		ImGui::SliderFloat("Center", &matrix[4], 0.0f, 1.0f);
-		ImGui::SliderFloat("LFE", &matrix[6], 0.0f, 1.0f);
-		ImGui::SliderFloat("Back Left", &matrix[8], 0.0f, 1.0f);
-		ImGui::SliderFloat("Back Right", &matrix[10], 0.0f, 1.0f);
-		ImGui::SliderFloat("Side Left", &matrix[12], 0.0f, 1.0f);
-		ImGui::SliderFloat("Side Right", &matrix[14], 0.0f, 1.0f);
-		ImGui::SliderFloat("Volume", &volume, 0.0f, 1.0f);
-		list.sourceVoice->SetVolume(volume);
-		list.soundData.volume = volume;
-		list.sourceVoice->SetOutputMatrix(nullptr, list.soundData.sourceVoiceDetails.InputChannels, masterVoiceDetails.InputChannels, matrix);
-	};
-	ImGui::End();
-
-	masterVoice->SetVolume(masterVolume);
-
+	if (DebugUI::Panel panel{ DebugUI::Audio }) {
+        if (ImGui::SliderFloat("全体音量", &masterVolume, 0.0f, 1.0f)) {
+            SetMasterVolume(masterVolume);
+        }
+        ImGui::SeparatorText("再生中");
+        if (audioList.empty()) ImGui::TextDisabled("再生中の音声はありません");
+        for (const auto& entry : audioList) {
+            const auto& path = entry.soundData.filePath;
+            const auto file = path.substr(path.find_last_of("/\\") + 1);
+            ImGui::PushID(entry.sourceVoice);
+            if (ImGui::TreeNode("voice", "%s", file.c_str())) {
+                float volume = 0.0f;
+                entry.sourceVoice->GetVolume(&volume);
+                if (ImGui::SliderFloat("音量", &volume, 0.0f, 1.0f)) {
+                    entry.sourceVoice->SetVolume(volume);
+                }
+                if (ImGui::TreeNode("出力チャンネル")) {
+                    XAUDIO2_VOICE_DETAILS details{};
+                    entry.sourceVoice->GetVoiceDetails(&details);
+                    const auto inputs = details.InputChannels;
+                    const auto outputs = masterVoiceDetails.InputChannels;
+                    std::vector<float> matrix(inputs * outputs);
+                    entry.sourceVoice->GetOutputMatrix(nullptr, inputs, outputs, matrix.data());
+                    bool changed = false;
+                    for (uint32_t output = 0; output < outputs; ++output) {
+                        ImGui::PushID(static_cast<int>(output));
+                        for (uint32_t input = 0; input < inputs; ++input) {
+                            const std::string label = "入力" + std::to_string(input + 1) + " > 出力" + std::to_string(output + 1);
+                            changed |= ImGui::SliderFloat(label.c_str(), &matrix[output * inputs + input], 0.0f, 1.0f);
+                        }
+                        ImGui::PopID();
+                    }
+                    if (changed) entry.sourceVoice->SetOutputMatrix(nullptr, inputs, outputs, matrix.data());
+                    ImGui::TreePop();
+                }
+                ImGui::TreePop();
+            }
+            ImGui::PopID();
+        }
+    }
 #endif // _DEBUG
 
 	// audioListのサイズが0なら早期return

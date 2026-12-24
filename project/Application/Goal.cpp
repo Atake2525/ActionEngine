@@ -27,6 +27,11 @@ void Goal::Initialize(const std::string jsonName, Player* player) {
 	m_result = std::make_unique<Result>();
 	m_result->SetContext(*m_pContext);
 	m_result->Initialize();
+    LoadObjects(jsonName);
+}
+
+void Goal::LoadObjects(const std::string& jsonName) {
+    m_goalObjects.clear();
 
 	if (m_pContext->engine.assets.json.CheckJsonLoaded(jsonName))
 	{

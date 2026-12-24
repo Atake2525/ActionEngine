@@ -17,11 +17,6 @@ public:
 	/// </summary>
 	void Initialize(DirectXBase& directXBase);
 
-#ifndef NDEBUG
-	void DrawImGui();
-#endif // !NDEBUG
-
-
 	/// <summary>
     /// DeltaTimeの取得
 	/// </summary>

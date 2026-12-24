@@ -3,6 +3,7 @@
 #include "Camera.h"
 #include "Input.h"
 #include "ImGuiManager.h"
+#include "DebugUI.h"
 #include "MathUtility.h"
 #include "GameTime.h"
 #include "CollisionManager.h"
@@ -136,6 +137,7 @@ void Player::Update()
         if (m_pInput->TriggerKey(DIK_F3))
         {
             m_debugMode = !m_debugMode;
+            if (m_debugMode && DebugUI::IsVisible()) ImGui::SetNextWindowFocus();
         }
         if (m_debugMode)
         {
@@ -911,175 +913,101 @@ void Player::UpdateModelAnimation() {
 
 #ifndef NDEBUG
 void Player::UpdateDebugUI() {
+    DebugUI::Panel panel{ DebugUI::Player };
+    if (!panel) return;
 
-    if (!ImGui::Begin("Player Debug")) {
-        ImGui::End();
-        return;
-    }
-    // --- God Mode ---
-    if (ImGui::Checkbox("God Mode", &m_godMode) && !m_godMode)
-    {
+    static constexpr const char* movement[] = { "待機", "移動", "落下" };
+    static constexpr const char* states[] = { "Run", "Crouch", "Jump", "WallJump", "Climbing", "AirControl", "Slide" };
+    const char* current = m_pCurrentState ? states[static_cast<int>(m_pCurrentState->GetStateId())] : "-";
+    ImGui::Text("状態  %s    動作  %s", current, movement[static_cast<int>(m_state)]);
+    ImGui::TextDisabled("前の動作  %s    速度  %.2f", movement[static_cast<int>(m_statePre)], m_playerSpeed);
+    if (ImGui::Checkbox("無敵移動 (God Mode)", &m_godMode) && !m_godMode) {
         m_cameraBaseTransform.position = Math::Vector3::Zero;
     }
 
-    // --- Control Mode ---
-    ImGui::Text("Control Mode: %s",
-        m_controlMode == ControlMode::KeyboardMouse ? "Keyboard & Mouse" : "Gamepad");
-    // Control Mode 切り替え
-    if (ImGui::Button("Toggle Control Mode"))
-    {
-        if (m_controlMode == ControlMode::KeyboardMouse)
-        {
-            m_controlMode = ControlMode::Gamepad;
+    if (ImGui::CollapsingHeader("操作と接触", ImGuiTreeNodeFlags_DefaultOpen)) {
+        const bool keyboard = m_controlMode == ControlMode::KeyboardMouse;
+        ImGui::TextUnformatted(keyboard ? "キーボード・マウス" : "ゲームパッド");
+        ImGui::SameLine();
+        if (ImGui::SmallButton("操作切替")) {
+            m_controlMode = keyboard ? ControlMode::Gamepad : ControlMode::KeyboardMouse;
         }
-        else
-        {
-            m_controlMode = ControlMode::KeyboardMouse;
-        }
+        ImGui::Checkbox("接地", &m_onGround);
+        ImGui::SameLine();
+        ImGui::Checkbox("登れる", &m_canClimbing);
+        ImGui::SameLine();
+        ImGui::Text("壁接触  %s", Math::Length(m_wallJumpNormal) > 0.0f ? "あり" : "なし");
+        ImGui::DragFloat("しゃがみ高さ", &m_crouchHeight, 0.01f);
+        ImGui::DragFloat("高さ補正", &m_crouchHeightOffset, 0.01f);
     }
 
-    // --- Player State ---
-    ImGui::Text("State: %d", static_cast<int>(m_state));
-    ImGui::Text("Prev State: %d", static_cast<int>(m_statePre));
-
-    static const char* stateItems[] = { "Idle", "Move", "Falling" };
-    int stateIndex = static_cast<int>(m_state);
-
-
-    ImGui::Text("PlayerMoveState: %s", stateItems[stateIndex]);
-
-    static const char* statePatterns[] = { "Run", "Crouch", "Jump", "WallJump", "Climbing", "AirControl", "Slide" };
-    stateIndex = static_cast<int>(m_pCurrentState->GetStateId());
-    ImGui::Text("PlayerState: %s", statePatterns[stateIndex]);
-
-    ImGui::Checkbox("OnGround", &m_onGround);
-
-    ImGui::Text("Touching Wall: %s", Math::Length(m_wallJumpNormal) > 0.0f ? "true" : "false");
-
-    ImGui::Checkbox("CanClimbing", &m_canClimbing);
-
-    ImGui::DragFloat("CrouchHeihgt", &m_crouchHeight, 0.0f);
-    ImGui::DragFloat("CrouchHeightOffset", &m_crouchHeightOffset, 0.01f);
-
-    ImGui::Separator();
-
-    // --- Movement ---
-    if (ImGui::CollapsingHeader("Movement")) {
-        ImGui::Text("Move Input: (%f, %f)", m_command.move.x, m_command.move.y);
-
-        ImGui::Text("Gravity: (%.2f, %.2f, %.2f)",
-            m_gravity.x, m_gravity.y, m_gravity.z);
-        ImGui::DragFloat("Jump Height", &m_jumpHeight, 0.01f, 0.0f, 10.0f);
-        ImGui::DragFloat3("Gravity", &m_gravity.x, 0.1f);
-
-        float groundDist = m_pContext->world.collision.GetMaxGroundDistanceForAABB(m_playerAABB);
-        ImGui::Text("Ground Distance: %.2f", groundDist);
-
-        AABB pAABB = m_playerAABB + m_velocity.position;
-        groundDist = m_pContext->world.collision.GetGroundDistanceForAABB(pAABB);
-        ImGui::Text("Ground Object Distance: %.2f", groundDist);
-        // 貫通量
-        Math::Vector3 penetration = m_pContext->world.collision.GetPenetration();
-        ImGui::Text("Penetration: (%.2f, %.2f, %.2f)",
-            penetration.x, penetration.y, penetration.z);
-
-        ImGui::Text("Wall Jump Normal: (%.2f, %.2f, %.2f)",
-            m_wallJumpNormal.x, m_wallJumpNormal.y, m_wallJumpNormal.z);
-
-        // Transform
-        if (ImGui::TreeNode("Transform")) {
-            ImGui::DragFloat3("##Position", &m_transform.position.x, 0.1f);
-            ImGui::DragFloat3("##Rotate", &m_transform.rotate.x, 0.1f);
-            ImGui::Text("Scale:(%.2f, %.2f, %.2f)",
-                m_transform.scale.x, m_transform.scale.y, m_transform.scale.z);
+    if (ImGui::CollapsingHeader("移動と姿勢")) {
+        ImGui::Text("移動入力  %.2f, %.2f", m_command.move.x, m_command.move.y);
+        ImGui::DragFloat("ジャンプ高さ", &m_jumpHeight, 0.01f, 0.0f, 10.0f);
+        ImGui::DragFloat3("重力", &m_gravity.x, 0.1f, 0, 0, "%.2f");
+        const auto& collision = m_pContext->world.collision;
+        const float ground = collision.GetMaxGroundDistanceForAABB(m_playerAABB);
+        const float nextGround = collision.GetGroundDistanceForAABB(m_playerAABB + m_velocity.position);
+        ImGui::Text("地面まで  %.2f    移動先  %.2f", ground, nextGround);
+        const auto& p = collision.GetPenetration();
+        ImGui::Text("貫通量  %.2f, %.2f, %.2f", p.x, p.y, p.z);
+        ImGui::Text("壁法線  %.2f, %.2f, %.2f", m_wallJumpNormal.x, m_wallJumpNormal.y, m_wallJumpNormal.z);
+        if (ImGui::TreeNode("座標変換")) {
+            ImGui::DragFloat3("位置", &m_transform.position.x, 0.1f, 0, 0, "%.2f");
+            ImGui::DragFloat3("回転 (rad)", &m_transform.rotate.x, 0.1f, 0, 0, "%.2f");
+            ImGui::Text("拡大率  %.2f, %.2f, %.2f", m_transform.scale.x, m_transform.scale.y, m_transform.scale.z);
             ImGui::TreePop();
         }
-
-        // Velocity
-        if (ImGui::TreeNode("Velocity")) {
-            ImGui::DragFloat3("##Velocity Position", &m_velocity.position.x, 0.1f);
-            ImGui::DragFloat3("##Vel Rotate", &m_velocity.rotate.x, 0.1f);
-            float moveSpeed = Math::Length({ m_velocity.position.x, 0.0f, m_velocity.position.z });
-            ImGui::Text("Speed : %f", moveSpeed);
+        if (ImGui::TreeNode("移動量")) {
+            ImGui::DragFloat3("位置変化", &m_velocity.position.x, 0.1f);
+            ImGui::DragFloat3("回転変化", &m_velocity.rotate.x, 0.1f);
+            ImGui::Text("水平移動  %.3f", Math::Length({ m_velocity.position.x, 0.0f, m_velocity.position.z }));
             ImGui::TreePop();
-        }
-
-        if (ImGui::TreeNode("Speed")) {
-            // プレイヤーの速度
-            ImGui::Text("Speed : %f", m_playerSpeed);
-            // 歩行速度
-            ImGui::Text("Run Speed : %f", m_runSpeed);
-            ImGui::Text("Crouch Speed : %f", m_crounchSpeed);
-            ImGui::DragFloat("Slide Start Speed", &m_slideStartSpeed, 0.1f, 0.0f, 100.0f);
-            ImGui::DragFloat("Slide End Speed", &m_slideEndSpeed, 0.1f, 0.0f, 100.0f);
-            ImGui::DragFloat("Slide Deceleration", &m_slideDeceleration, 0.1f, 0.0f, 100.0f);
-            ImGui::DragFloat("Slide Max Time", &m_slideMaxTime, 0.05f, 0.05f, 5.0f);
-            ImGui::Text("Slide Time : %.2f", m_slideTimer);
-            ImGui::TreePop();
-        }
-
-        if (ImGui::CollapsingHeader("GamePad")) {
-            // 左スティック入力
-            Math::Vector2 leftStick = m_pInput->GetLeftJoyStickPos2(0.0f) / 1000.0f;
-            ImGui::Text("Left Stick: (%.2f, %.2f)",
-                leftStick.x, leftStick.y);
-            // 右スティック入力
-            Math::Vector3 rightStick = m_pInput->GetRightJoyStickPos3(0.0f);
-            ImGui::Text("Right Stick: (%.2f, %.2f, %.2f)",
-                rightStick.x, rightStick.y, rightStick.z);
-
         }
     }
-
-    ImGui::Separator();
-
-    // --- Camera ---
-    if (ImGui::CollapsingHeader("Camera")) {
-
-        ImGui::DragFloat("Camera Height", &m_cameraHeight, 0.01f);
-
-        if (ImGui::TreeNode("Base"))
-        {
-            ImGui::Text("Transform");
-            ImGui::Separator();
-            ImGui::Text("Pos:  (%.2f, %.2f, %.2f)",
-                m_cameraBaseTransform.position.x, m_cameraBaseTransform.position.y, m_cameraBaseTransform.position.z);
-            ImGui::Text("Rot:  (%.2f, %.2f, %.2f)",
-                m_cameraBaseTransform.rotate.x, m_cameraBaseTransform.rotate.y, m_cameraBaseTransform.rotate.z);
-
-            ImGui::Text("Velocity");
-            ImGui::Text("Vel Pos: (%.2f, %.2f, %.2f)",
-                m_cameraVelocity.position.x, m_cameraVelocity.position.y, m_cameraVelocity.position.z);
-            ImGui::Text("Vel Rot: (%.2f, %.2f, %.2f)",
-                m_cameraVelocity.rotate.x, m_cameraVelocity.rotate.y, m_cameraVelocity.rotate.z);
-            ImGui::TreePop();
-        }
-        if (ImGui::TreeNode("Effect"))
-        {
-            ImGui::Text("Transform");
-            ImGui::Separator();
-            ImGui::Text("Pos:  (%.2f, %.2f, %.2f)",
-                m_cameraEffectTransform.position.x, m_cameraEffectTransform.position.y, m_cameraEffectTransform.position.z);
-            ImGui::Text("Rot:  (%.2f, %.2f, %.2f)",
-                m_cameraEffectTransform.rotate.x, m_cameraEffectTransform.rotate.y, m_cameraEffectTransform.rotate.z);
-            ImGui::TreePop();
-        }
-        if (ImGui::TreeNode("OrbitCamera"))
-        {
-            ImGui::Text("Pos: (%.2f, %.2f, %.2f", m_orbitCameraParam.target.x, m_orbitCameraParam.target.y, m_orbitCameraParam.target.z);
-            ImGui::Text("Pitch: %.2f", m_orbitCameraParam.pitch);
-            ImGui::Text("Yaw: %.2f", m_orbitCameraParam.yaw);
-            ImGui::Separator();
-            ImGui::DragFloat("Distance", &m_orbitCameraParam.distance, 0.1f);
-            ImGui::TreePop();
-        }
-
-        ImGui::SliderFloat("FOV", &m_fov, 30.0f, 120.0f);
-        ImGui::SliderFloat("DefaultFov", &m_fovDefault, 0.0f, 200.0f);
-        ImGui::SliderFloat("DefaultFov", &m_fovRun, 0.0f, 200.0f);
+    if (ImGui::CollapsingHeader("速度とスライディング")) {
+        ImGui::Text("走り  %.2f    しゃがみ  %.2f", m_runSpeed, m_crounchSpeed);
+        ImGui::Text("経過時間  %.2f 秒", m_slideTimer);
+        ImGui::DragFloat("開始速度", &m_slideStartSpeed, 0.1f, 0.0f, 100.0f);
+        ImGui::DragFloat("終了速度", &m_slideEndSpeed, 0.1f, 0.0f, 100.0f);
+        ImGui::DragFloat("減速度", &m_slideDeceleration, 0.1f, 0.0f, 100.0f);
+        ImGui::DragFloat("最大時間 (秒)", &m_slideMaxTime, 0.05f, 0.05f, 5.0f);
     }
 
-    ImGui::End();
+    if (ImGui::CollapsingHeader("ゲームパッド")) {
+        const auto left = m_pInput->GetLeftJoyStickPos2(0.0f) / 1000.0f;
+        const auto right = m_pInput->GetRightJoyStickPos3(0.0f);
+        ImGui::Text("左スティック  %.2f, %.2f", left.x, left.y);
+        ImGui::Text("右スティック  %.2f, %.2f, %.2f", right.x, right.y, right.z);
+    }
+
+    if (ImGui::CollapsingHeader("プレイヤーカメラ")) {
+        ImGui::DragFloat("高さ", &m_cameraHeight, 0.01f);
+        ImGui::SliderFloat("現在の画角", &m_fov, 30.0f, 120.0f);
+        ImGui::SliderFloat("通常時の画角", &m_fovDefault, 0.0f, 200.0f);
+        ImGui::SliderFloat("走行時の画角", &m_fovRun, 0.0f, 200.0f);
+        auto showTransform = [](const Transform& t) {
+            ImGui::Text("位置  %.2f, %.2f, %.2f", t.position.x, t.position.y, t.position.z);
+            ImGui::Text("回転  %.2f, %.2f, %.2f", t.rotate.x, t.rotate.y, t.rotate.z);
+        };
+        if (ImGui::TreeNode("基本姿勢")) {
+            showTransform(m_cameraBaseTransform);
+            ImGui::SeparatorText("変化量");
+            showTransform(m_cameraVelocity);
+            ImGui::TreePop();
+        }
+        if (ImGui::TreeNode("カメラ効果")) {
+            showTransform(m_cameraEffectTransform);
+            ImGui::TreePop();
+        }
+        if (ImGui::TreeNode("周回カメラ")) {
+            const auto& target = m_orbitCameraParam.target;
+            ImGui::Text("注視点  %.2f, %.2f, %.2f", target.x, target.y, target.z);
+            ImGui::Text("ピッチ  %.2f    ヨー  %.2f", m_orbitCameraParam.pitch, m_orbitCameraParam.yaw);
+            ImGui::DragFloat("距離", &m_orbitCameraParam.distance, 0.1f);
+            ImGui::TreePop();
+        }
+    }
 }
 
 void Player::MovementGodMode()

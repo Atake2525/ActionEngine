@@ -60,6 +60,13 @@ void GameScene::Initialize() {
 void GameScene::Update() {
     AppContext& context = *m_pContext;
 
+#ifndef NDEBUG
+    if (m_scenePhase == ScenePhase::Game && !m_pPause->IsPause() && m_pStage->UpdateEditor(m_cursorShow)) {
+        context.world.particles.SetPaused(true);
+        return;
+    }
+#endif
+
     // ポーズはどのフェーズでも行えるようにする
     m_pPause->Update();
     context.world.particles.SetPaused(m_pPause->IsPause());
@@ -151,6 +158,12 @@ void GameScene::Draw() {
     context.engine.graphics.object3DBase.ShaderDraw();
 
     m_pStage->DrawObject3d();
+#ifndef NDEBUG
+    if (m_pStage->IsEditing()) {
+        context.engine.graphics.dx.SaveDepth();
+        return;
+    }
+#endif
     context.world.particles.Draw();
 
     context.engine.graphics.dx.SaveDepth();

@@ -61,6 +61,9 @@
     <Filter Include="externals\assimp">
       <UniqueIdentifier>{0d968454-fcb7-4de0-5b96-af006177a48d}</UniqueIdentifier>
     </Filter>
+    <Filter Include="externals\ImGuizmo">
+      <UniqueIdentifier>{ee818cd5-9467-4be2-a519-40beb2ea4bfa}</UniqueIdentifier>
+    </Filter>
     <Filter Include="externals\imgui">
       <UniqueIdentifier>{101949ef-2749-446f-c324-56b4785dac42}</UniqueIdentifier>
     </Filter>
@@ -123,6 +126,9 @@
     </Filter>
     <Filter Include="Engine\LoadManager\ModelManager">
       <UniqueIdentifier>{9e3157fd-4135-541b-0ba7-0507a062afc4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\Editor">
+      <UniqueIdentifier>{623ed7a3-e62b-437f-9487-27a44109e767}</UniqueIdentifier>
     </Filter>
     <Filter Include="Engine\Particle">
       <UniqueIdentifier>{5bc9c1b8-f777-5d80-fed6-9aa78a462a08}</UniqueIdentifier>
@@ -216,6 +222,18 @@
     <ClCompile Include="Engine\Core\BaseEngine\OffScreenRendering.cpp">
       <Filter>Engine\Core\BaseEngine</Filter>
     </ClCompile>
+    <ClCompile Include="Engine\Editor\StageEditor.cpp">
+      <Filter>Engine\Editor</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Editor\TranslationGizmo.cpp">
+      <Filter>Engine\Editor</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Editor\StageEditorUI.cpp">
+      <Filter>Engine\Editor</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Editor\StageEditorJson.cpp">
+      <Filter>Engine\Editor</Filter>
+    </ClCompile>
     <ClCompile Include="Engine\Particle\ParticleSystem.cpp">
       <Filter>Engine\Particle</Filter>
     </ClCompile>
@@ -288,6 +306,9 @@
     <ClCompile Include="Engine\Core\SrvManager\SrvManager.cpp">
       <Filter>Engine\Core\SrvManager</Filter>
     </ClCompile>
+    <ClCompile Include="Engine\Backroom\ImGui\DebugUI.cpp">
+      <Filter>Engine\Backroom\ImGui</Filter>
+    </ClCompile>
     <ClCompile Include="Engine\Backroom\ImGui\ImGuiManager.cpp">
       <Filter>Engine\Backroom\ImGui</Filter>
     </ClCompile>
@@ -320,6 +341,9 @@
     </ClCompile>
     <ClCompile Include="Application\StageManager\StageCount.cpp">
       <Filter>Application\StageManager</Filter>
+    </ClCompile>
+    <ClCompile Include="externals\ImGuizmo\ImGuizmo.cpp">
+      <Filter>externals\ImGuizmo</Filter>
     </ClCompile>
     <ClCompile Include="externals\imgui\imgui.cpp">
       <Filter>externals\imgui</Filter>
@@ -474,6 +498,24 @@
     <ClInclude Include="Engine\JsonLoader\JsonLoader.h">
       <Filter>Engine\JsonLoader</Filter>
     </ClInclude>
+    <ClInclude Include="Engine\Editor\StageEditor.h">
+      <Filter>Engine\Editor</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Editor\StageEditorUI.h">
+      <Filter>Engine\Editor</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Editor\StageEditorJson.h">
+      <Filter>Engine\Editor</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Editor\StageEditorObject.h">
+      <Filter>Engine\Editor</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Editor\StagePicking.h">
+      <Filter>Engine\Editor</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Editor\TranslationGizmo.h">
+      <Filter>Engine\Editor</Filter>
+    </ClInclude>
     <ClInclude Include="Engine\Particle\Particle.h">
       <Filter>Engine\Particle</Filter>
     </ClInclude>
@@ -603,6 +645,9 @@
     <ClInclude Include="Engine\Core\SrvManager\SrvManager.h">
       <Filter>Engine\Core\SrvManager</Filter>
     </ClInclude>
+    <ClInclude Include="Engine\Backroom\ImGui\DebugUI.h">
+      <Filter>Engine\Backroom\ImGui</Filter>
+    </ClInclude>
     <ClInclude Include="Engine\Backroom\ImGui\ImGuiManager.h">
       <Filter>Engine\Backroom\ImGui</Filter>
     </ClInclude>
@@ -635,6 +680,9 @@
     </ClInclude>
     <ClInclude Include="externals\imgui\imconfig.h">
       <Filter>externals\imgui</Filter>
+    </ClInclude>
+    <ClInclude Include="externals\ImGuizmo\ImGuizmo.h">
+      <Filter>externals\ImGuizmo</Filter>
     </ClInclude>
     <ClInclude Include="externals\imgui\imgui.h">
       <Filter>externals\imgui</Filter>

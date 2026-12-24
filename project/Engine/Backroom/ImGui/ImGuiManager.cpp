@@ -1,4 +1,5 @@
 #include "ImGuiManager.h"
+#include "DebugUI.h"
 #include "DirectXBase.h"
 #include "SrvManager.h"
 #include "Logger.h"
@@ -34,9 +35,9 @@ void ImGuiManager::Initialize(DirectXBase& directXBase, SrvManager& srvManager, 
 	io.ConfigFlags |= ImGuiConfigFlags_DockingEnable;
 	io.ConfigDockingWithShift = false;
 
-	ImGui::StyleColorsDark();
-	ImGuiStyle& style = ImGui::GetStyle();
-	style.WindowMenuButtonPosition = ImGuiDir_Left;
+#ifndef NDEBUG
+	DebugUI::ApplyStyle();
+#endif
 
 	ImGui_ImplWin32_Init(m_pWinApp->GetHwnd());
 	ImGui_ImplDX12_Init(
@@ -48,22 +49,11 @@ void ImGuiManager::Initialize(DirectXBase& directXBase, SrvManager& srvManager, 
 }
 
 
-void ImGuiManager::Update() {
+void ImGuiManager::Update(GameTime& time) {
 	ImGui_ImplDX12_NewFrame();
 	ImGui_ImplWin32_NewFrame();
 	ImGui::NewFrame();
-	BeginDockSpace();
+#ifndef NDEBUG
+	DebugUI::DrawLayout(time);
+#endif
 }
-
-void ImGuiManager::BeginDockSpace()
-{
-	ImGuiIO& io = ImGui::GetIO();
-	if ((io.ConfigFlags & ImGuiConfigFlags_DockingEnable) == 0)
-	{
-		return;
-	}
-
-	const ImGuiDockNodeFlags dockspaceFlags = ImGuiDockNodeFlags_PassthruCentralNode;
-	ImGui::DockSpaceOverViewport(0, ImGui::GetMainViewport(), dockspaceFlags);
-}
-

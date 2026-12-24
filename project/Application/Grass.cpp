@@ -13,7 +13,7 @@ Grass::~Grass() {
     }
 }
 
-void Grass::Initialize() {
+void Grass::Initialize(const Transform& transform) {
     m_appContext->world.particles.CreateSystem("GlassShards", ParticlePresets::GlassShards());
     m_appContext->engine.assets.audio.LoadMP3("Resources/sound/grass_break.mp3", "break", 0.7f);
 
@@ -23,7 +23,7 @@ void Grass::Initialize() {
     m_object->SetModel(m_model);
 
     m_appContext->world.collision.AddCollision(m_object.get());
-    m_object->SetPosition({ 0.0f, 1.0f, 5.0f });
+    m_object->SetTransform(transform);
     m_object->SetColor({ 0.5f, 0.5f, 0.5f, 0.5f });
     m_object->SetEnvironmentCoefficient(1.0f);
     m_object->Update();

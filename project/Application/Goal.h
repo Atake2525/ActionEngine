@@ -47,7 +47,9 @@ public:
 
 #ifndef NDEBUG
 	void SetGoal() { m_isGoal = true; }
-#endif // !NDEBUG
+    bool IsGoal() const { return m_isGoal; }
+#endif
+    void LoadObjects(const std::string& jsonName);
 
 
 private:

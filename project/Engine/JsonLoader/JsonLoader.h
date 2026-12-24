@@ -5,7 +5,8 @@
 #include <sstream>
 #include <fstream>
 #include <Windows.h>
-#include <map>
+#include <unordered_map>
+#include <vector>
 #include <memory>
 #include "Vector2.h"
 
@@ -53,7 +54,7 @@ struct LevelData
 {
 	std::string name;
 
-	std::unordered_map<std::string, JsonData> datas;
+	std::vector<JsonData> datas;
 };
 
 class JsonLoader
@@ -61,6 +62,7 @@ class JsonLoader
 public:
 	JsonLoader();
     ~JsonLoader();
+    static JsonData ReadObject(const nlohmann::ordered_json& object);
 	/// <summary>
 	/// 初期化
 	/// </summary>

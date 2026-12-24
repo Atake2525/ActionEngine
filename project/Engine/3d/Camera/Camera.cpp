@@ -2,6 +2,7 @@
 #include "MathUtility.h"
 #include "WinApp.h"
 #include "ImGuiManager.h"
+#include "DebugUI.h"
 
 Camera::Camera(WinApp& winApp)
 	: m_pWinApp(&winApp)
@@ -58,32 +59,26 @@ void Camera::Update() {
 
 	viewProjectionMatrix = Math::Multiply(viewMatrix, projectionMatrix);
 
-	Math::Vector3 cameraRightDir = {
-		std::cos(transform.rotate.y),
-		0.0f,
-		std::sin(transform.rotate.y)
-	};
-
 #ifndef NDEBUG
-	Math::Vector3 rotate = Math::SwapDegree(transform.rotate);
+    if (DebugUI::Panel panel{ DebugUI::Camera }) {
+        ImGui::SeparatorText("姿勢");
+        ImGui::DragFloat3("位置", &transform.position.x, 0.1f, 0, 0, "%.2f");
+        Math::Vector3 degrees = Math::SwapDegree(transform.rotate);
+        if (ImGui::DragFloat3("回転 (度)", &degrees.x, 0.5f, 0, 0, "%.1f")) {
+            transform.rotate = Math::SwapRadian(degrees);
+        }
+        ImGui::SeparatorText("投影");
+        ImGui::DragFloat("画角 (rad)", &fovY, 0.01f);
+        ImGui::DragFloat("遠クリップ", &farClipDistance, 1.0f, 0, 0, "%.1f");
+        ImGui::DragFloat("描画の高さ", &drawHeihgt, 0.1f, 0, 0, "%.2f");
+        if (ImGui::CollapsingHeader("方向ベクトル")) {
+            ImGui::Text("前方   % .2f   % .2f   % .2f", direction.x, direction.y, direction.z);
+            ImGui::Text("視線   % .2f   % .2f   % .2f", -worldMatrix.m[0][2], -worldMatrix.m[1][2], worldMatrix.m[2][2]);
+            ImGui::Text("右方   % .2f   % .2f   % .2f", std::cos(transform.rotate.y), 0.0f, std::sin(transform.rotate.y));
+        }
+    }
+#endif
 
-	Math::Vector3 dirc = { -worldMatrix.m[0][2], -worldMatrix.m[1][2], worldMatrix.m[2][2] };
-
-	ImGui::SetNextWindowPos(ImVec2{ float(m_pWinApp->GetkClientWidth()) - 300.0f, 18.0f * number }, ImGuiCond_FirstUseEver);
-	ImGui::SetNextWindowSize(ImVec2{ 300.0f, 128.0f }, ImGuiCond_FirstUseEver);
-	ImGui::Begin("CameraStatus");
-	ImGui::DragFloat3("Position", &transform.position.x, 0.1f);
-	ImGui::DragFloat3("Rotation", &rotate.x, 0.5f);
-	ImGui::DragFloat3("Direction1", &direction.x);
-	ImGui::DragFloat3("Direction2", &dirc.x);
-	ImGui::DragFloat3("Direction3", &cameraRightDir.x);
-	ImGui::DragFloat("Fov", &fovY, 0.01f);
-	ImGui::DragFloat("farClipDist", &farClipDistance, 1.0f);
-	ImGui::DragFloat("drawHeihgt", &drawHeihgt, 0.1f);
-	ImGui::End();
-
-	transform.rotate = Math::SwapRadian(rotate);
-#endif // _CAMERADEBUG
 }
 
 const Math::Vector3 Camera::GetWorldPosition() const

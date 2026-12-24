@@ -5,25 +5,11 @@
 #include "DirectXBase.h"
 #pragma comment(lib, "pdh.lib")
 
-#ifndef NDEBUG
-#include "ImGuiManager.h"
-#endif // !NDEBUG
-
 void GameTime::Initialize(DirectXBase& directXBase) {
     m_pDirectXBase = &directXBase;
     deltaTime = 0.0f;
     maxFPS = m_pDirectXBase->GetMaxFPS();
 }
-
-#ifndef NDEBUG
-void GameTime::DrawImGui()
-{
-    ImGui::Begin("TimeScale");
-    ImGui::DragFloat("TimeScale", &timeScale, 0.01f);
-    ImGui::End();
-
-}
-#endif // !NDEBUG
 
 int GameTime::CreateTimer(float time, bool loop)
 {

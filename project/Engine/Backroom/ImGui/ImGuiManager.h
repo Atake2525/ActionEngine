@@ -10,6 +10,7 @@
 
 #pragma once
 
+class GameTime;
 class DirectXBase;
 class SrvManager;
 class WinApp;
@@ -23,9 +24,7 @@ public:
     // 初期化
     void Initialize(DirectXBase& directXBase, SrvManager& srvManager, WinApp& winApp);
 
-    void Update();
-
-    void BeginDockSpace();
+    void Update(GameTime& time);
 
 private:
     DirectXBase* m_pDirectXBase;

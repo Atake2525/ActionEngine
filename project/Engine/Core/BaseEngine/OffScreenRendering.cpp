@@ -7,6 +7,7 @@
 #include "TextureManager.h"
 #include <algorithm>
 #include "ImGuiManager.h"
+#include "DebugUI.h"
 #include "Camera.h"
 
 using namespace Microsoft::WRL;
@@ -98,45 +99,38 @@ void OffScreenRendering::Initialize(DirectXBase& directXBase, SrvManager& srvMan
 
 void OffScreenRendering::Update() {
 #ifndef NDEBUG
-	ImGui::SetNextWindowPos(ImVec2{ 0.0f, 18.0f }, ImGuiCond_FirstUseEver);
-	ImGui::SetNextWindowSize(ImVec2{ 300.0f, float(m_pWinApp->GetkClientHeight()) - 18.0f }, ImGuiCond_FirstUseEver);
-	ImGui::Begin("PostEffect");
-	/*if (ImGui::IsPopupOpen("PostEffect"))
-	{
-		Log("openPostEffect");
-	}*/
-	if (ImGui::CollapsingHeader("Grayscale / グレイスケール", ImGuiTreeNodeFlags_DefaultOpen)) {
-		ImGui::SliderFloat("グレースケール強度", &grayscale->grayscaleIntensity, 0.0f, 1.0f);
-		ImGui::ColorEdit3("ColTone", &grayscale->toneColor.x);
-		ImGui::DragFloat("Alpha", &grayscale->alpah);
-	}
-	if (ImGui::CollapsingHeader("Vignette / ビネット")) {
-		ImGui::Checkbox("enable Vignette", &vignette->enableVignette);
-		ImGui::DragFloat("intensity", &vignette->intensity, 0.1f);
-		ImGui::DragFloat("scale", &vignette->scale, 0.1f);
-	}
-	if (ImGui::CollapsingHeader("BoxFilter / ボックスフィルター")) {
-		ImGui::SliderFloat("enable BoxFilter", &boxFilter->boxFilterIntensity, 0.0f, 1.0f);
-		ImGui::SliderInt("size", &boxFilter->size, 1, 50);
-	}
-	if (ImGui::CollapsingHeader("GaussianFilter / ガウシアンフィルター")) {
-		ImGui::Checkbox("enable GaussianFilter", &gaussianFilter->enableGaussianFilter);
-		ImGui::SliderInt("size", &boxFilter->size, 1, 50);
-	}
-	if (ImGui::CollapsingHeader("Dissolve / ディゾルブ")) {
-        ImGui::ColorEdit3("EdgeColor", &dissolve->edgeColor.x);
-        ImGui::SliderFloat("Threshold", &dissolve->threshold, 0.0f, 1.0f);
-	}
-	if (ImGui::CollapsingHeader("MotionBlur / モーションブラー")) 
-	{
-		ImGui::DragFloat("strength", &motionBlur->strength, 0.01f);
-		ImGui::DragFloat("exposureScale", &motionBlur->exposureScale, 0.01f);
-		ImGui::DragFloat("MaxBlurPixels", &motionBlur->maxBlurPixels, 1.0f);
-	}
-	ImGui::End();
-#endif _DEBUG
+    DebugUI::Panel panel{ DebugUI::Effects };
+    if (!panel) return;
 
-
+    if (ImGui::CollapsingHeader("グレースケール", ImGuiTreeNodeFlags_DefaultOpen)) {
+        ImGui::SliderFloat("強さ##Gray", &grayscale->grayscaleIntensity, 0.0f, 1.0f);
+        ImGui::ColorEdit3("色調", &grayscale->toneColor.x);
+        ImGui::DragFloat("不透明度", &grayscale->alpah, 0.01f);
+    }
+    if (ImGui::CollapsingHeader("ビネット")) {
+        ImGui::Checkbox("有効##Vignette", &vignette->enableVignette);
+        ImGui::DragFloat("強さ##Vignette", &vignette->intensity, 0.1f);
+        ImGui::DragFloat("範囲", &vignette->scale, 0.1f);
+    }
+    if (ImGui::CollapsingHeader("ボックスフィルター")) {
+        ImGui::SliderFloat("強さ##Box", &boxFilter->boxFilterIntensity, 0.0f, 1.0f);
+        ImGui::SliderInt("サイズ", &boxFilter->size, 1, 50);
+    }
+    if (ImGui::CollapsingHeader("ガウシアンフィルター")) {
+        ImGui::TextDisabled("現在のシェーダーでは無効です");
+        ImGui::Checkbox("有効##Gaussian", &gaussianFilter->enableGaussianFilter);
+        ImGui::DragFloat("標準偏差", &gaussianFilter->sigma, 0.01f, 0.01f, 50.0f);
+    }
+    if (ImGui::CollapsingHeader("ディゾルブ")) {
+        ImGui::ColorEdit3("境界色", &dissolve->edgeColor.x);
+        ImGui::SliderFloat("しきい値", &dissolve->threshold, 0.0f, 1.0f);
+    }
+    if (ImGui::CollapsingHeader("モーションブラー")) {
+        ImGui::DragFloat("強さ##Blur", &motionBlur->strength, 0.01f);
+        ImGui::DragFloat("露出倍率", &motionBlur->exposureScale, 0.01f);
+        ImGui::DragFloat("最大幅 (px)", &motionBlur->maxBlurPixels, 1.0f);
+    }
+#endif
 }
 
 void OffScreenRendering::CreateRootSignature() {

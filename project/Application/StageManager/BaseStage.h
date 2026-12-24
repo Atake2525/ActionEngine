@@ -28,6 +28,10 @@ public:
     /// 更新処理
     /// </summary>
     virtual void Update();
+#ifndef NDEBUG
+    virtual bool UpdateEditor(bool) { return false; }
+    virtual bool IsEditing() const { return false; }
+#endif
     
     /// <summary>
     /// 3Dオブジェクトの描画処理

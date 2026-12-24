@@ -1,4 +1,5 @@
 #include "TutorialStage.h"
+#include "DebugUI.h"
 #include "JsonLoader.h"
 #include "WinApp.h"
 #include "CollisionManager.h"
@@ -23,12 +24,15 @@ void TutorialStage::Initialize(Player* player, Camera* camera)
     AppContext& ctx = *m_pContext;
     ctx.engine.graphics.offScreen.SetGrayscaleColor(GRAYSCALE_SEPIA);
 
-    ctx.engine.assets.json.LoadJson("Resources/Json/Stage/Tutorial3.json", "TutorialStage", false);
+    ctx.engine.assets.json.LoadJson(kStagePath, GetJsonName(), false);
 
     // ステージオブジェクトの初期化
     m_pStageObject = ctx.game.object3dFactory.Create();
     Model* model = ctx.engine.assets.models.LoadModel("Resources/Model/obj/Stage/TutorialStage3", "Model.obj");
     m_pStageObject->SetModel(model);
+#ifndef NDEBUG
+    m_stageModel = model;
+#endif
     m_pStageObject->SetEnableLighting(true);
     m_pStageObject->Update();
 
@@ -39,24 +43,72 @@ void TutorialStage::Initialize(Player* player, Camera* camera)
     
     ctx.world.collision.AddCollision(m_pCollisionObject.get());
 
-    // トラップの初期化
-    m_pMoveObject = make_unique<MoveObject>();
-    m_pMoveObject->SetContext(ctx);
-    m_pMoveObject->Initialize("TutorialStage");
-
-    // ゴールの初期化
+m_player = player;
+    m_camera = camera;
     m_pGoal = make_unique<Goal>();
     m_pGoal->SetContext(ctx);
-    m_pGoal->Initialize("TutorialStage", player);
-
-    m_player = player;
-    m_camera = camera;
-
-    m_grass = make_unique<Grass>();
-    m_grass->SetContext(ctx);
-    m_grass->Initialize();
-    m_grass->SetPlayer(*player);
+    m_pGoal->Initialize(GetJsonName(), player);
+    LoadPlacement();
 }
+
+void TutorialStage::LoadPlacement() {
+    auto& ctx = *m_pContext;
+    m_pMoveObject = make_unique<MoveObject>();
+    m_pMoveObject->SetContext(ctx);
+    m_pMoveObject->Initialize(GetJsonName());
+
+    m_grass.clear();
+    for (const auto& data : ctx.engine.assets.json.GetJsonData(GetJsonName(), "grass")) {
+        auto glass = make_unique<Grass>();
+        glass->SetContext(ctx);
+        glass->SetPlayer(*m_player);
+        glass->Initialize(data.transform);
+        m_grass.push_back(std::move(glass));
+    }
+}
+
+#ifndef NDEBUG
+bool TutorialStage::UpdateEditor(bool cursorShown) {
+    auto& ctx = *m_pContext;
+    auto& input = ctx.engine.platform.input;
+    if (input.TriggerKey(DIK_F4)) {
+        DebugUI::Show();
+        if (m_editor.IsActive()) {
+            m_editor.RequestClose();
+        } else {
+            if (m_pGoal->IsGoal() || ctx.engine.presentation.fade.IsFade()) return false;
+            m_editor.Open(ctx, *m_camera, *m_stageModel, kStagePath);
+            input.ShowMouseCursor(true);
+            m_scanRadius = ctx.world.light.GetScanRadius();
+            ctx.world.light.SetRadius(1000.0f);
+            m_pStageObject->SetCamera(&m_editor.GetCamera());
+            ctx.world.skyBox.SetCamera(&m_editor.GetCamera());
+        }
+    } else if (!m_editor.IsActive()) {
+        return false;
+    }
+
+    m_editor.Update();
+    if (m_editor.IsActive()) {
+        m_pStageObject->Update();
+        ctx.world.skyBox.Update(ctx.world.light);
+        ctx.engine.graphics.offScreen.UpdateMotionBlurCamera(m_editor.GetCamera(), true);
+        return true;
+    }
+
+    input.ShowMouseCursor(cursorShown);
+    ctx.world.light.SetRadius(m_scanRadius);
+    m_pStageObject->SetCamera(m_camera);
+    ctx.world.skyBox.SetCamera(m_camera);
+    ctx.engine.graphics.offScreen.UpdateMotionBlurCamera(*m_camera, true);
+    if (m_editor.NeedsReload()) {
+        ctx.engine.assets.json.LoadJson(kStagePath, GetJsonName(), true);
+        m_pGoal->LoadObjects(GetJsonName());
+        LoadPlacement();
+    }
+    return false;
+}
+#endif
 
 std::string TutorialStage::GetJsonName()
 {
@@ -91,15 +143,21 @@ void TutorialStage::Update()
 
     m_pGoal->Update();
 
-    m_grass->Update();
+    for (auto& glass : m_grass) glass->Update();
 }
 
 void TutorialStage::DrawObject3d()
 {
     m_pStageObject->Draw();
+#ifndef NDEBUG
+    if (m_editor.IsActive()) {
+        m_editor.Draw();
+        return;
+    }
+#endif
     m_pMoveObject->Draw();
     m_pGoal->DrawGoalObject();
-    m_grass->Draw();
+    for (auto& glass : m_grass) glass->Draw();
 }
 
 void TutorialStage::DrawFrontSprite() {}

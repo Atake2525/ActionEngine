@@ -29,249 +29,83 @@ void JsonLoader::DeleteJson(const std::string& jsonName)
     }
 }
 
-void JsonLoader::LoadJson(const std::string& path, const std::string& jsonName, const bool overwrite)
-{
-    LevelData lvData;
+// ゲームとエディターで同じ座標変換・移動設定を使う。
+JsonData JsonLoader::ReadObject(const nlohmann::ordered_json& object) {
+    JsonData data{};
+    data.type = object.at("type").get<std::string>();
+    data.name = object.at("name").get<std::string>();
+    data.file_name = object.at("file_name").get<std::string>();
 
-    if (levelDatas.contains(jsonName) && !overwrite)
-    {
-        Log("指定したjsonNameは既に使用されています\n");
+    const auto xyz = [](const nlohmann::ordered_json& values) -> Math::Vector3 {
+        return { values.at(0).get<float>(), values.at(1).get<float>(), values.at(2).get<float>() };
+    };
+    const auto xzy = [&](const nlohmann::ordered_json& values) -> Math::Vector3 {
+        const auto v = xyz(values);
+        return { v.x, v.z, v.y };
+    };
+    const auto& transform = object.at("transform");
+    data.transform.position = xzy(transform.at("translation"));
+    data.transform.scale = xzy(transform.at("scaling"));
+    data.transform.rotate = -Math::SwapRadian(xzy(transform.at("rotation")));
+    if (data.type == "CAMERA") data.transform.rotate.x += Math::SwapRadian(90.0f);
+
+    if (!object.contains("moveObject")) return data;
+    const auto& motion = object.at("moveObject");
+    auto& m = data.moveObject;
+    m.move = motion.value("move", "false") == "true";
+    if (!m.move) return data;
+    m.velocity.position = xyz(motion.at("velocity_translation"));
+    m.velocity.rotate = Math::SwapRadian(xyz(motion.at("velocity_rotation")));
+    m.velocity.scale = xyz(motion.at("velocity_scale"));
+    m.runTime = motion.at("runtime").get<float>();
+    m.loop = motion.value("loop", "false") == "true";
+    m.reverse = motion.value("reverse", "false") == "true";
+    m.spawner = motion.value("enable_spawner", "false") == "true";
+    if (m.spawner) {
+        const auto& spawn = motion.at("spawner");
+        const auto& interval = spawn.at("spawn_time");
+        if (spawn.at("type") == "constant") {
+            m.spawnerTime = { interval.get<float>(), -1.0f };
+        } else {
+            m.spawnerTime = { interval.at(0).get<float>(), interval.at(1).get<float>() };
+        }
+    }
+    return data;
+}
+
+void JsonLoader::LoadJson(const std::string& path, const std::string& jsonName, const bool overwrite) {
+    if (!overwrite && CheckJsonLoaded(jsonName)) return;
+
+    std::ifstream file(path);
+    if (!file) {
+        Log("ステージJSONを開けません: " + path);
         return;
     }
-
-    Transform tl = { {0.0f, 0.0f, 0.0f},{0.0f, 0.0f, 0.0f},{0.0f, 0.0f,0.0f} };
-    JsonData data;
-    data.transform = tl;
-    data.file_name = "null";
-    data.name = "null";
-    data.type = "null";
-    lvData.datas["null"] = data;
-    lvData.name = "null";
-
-    // 連結してファイルパスを得る
-    const std::string fullpath = path;
-
-    // ファイルストリーム
-    std::ifstream file;
-
-    // ファイルを開く
-    file.open(fullpath);
-    // ファイルオープン失敗をチェック
-    if (file.fail())
-    {
-        Log("ファイルの展開に失敗しました\nファイルパスが正しい確認してください\n");
-        return;
-    }
-
-    // JSON文字列から解凍したデータ
-    nlohmann::json deserialized;
-
-    // 解凍
-    file >> deserialized;
-
-    // 正しいレベルデータファイルかチェック
-    if (!deserialized.is_object())
-    {
-        Log("正しいレベルデータファイルではありません\nBlockPoint is_object\n");
-        return;
-    }
-    if (!deserialized.contains("name"))
-    {
-        Log("正しいレベルデータファイルではありません\nBlockPoint contains\n");
-        return;
-    }
-    if (!deserialized["name"].is_string())
-    {
-        Log("正しいレベルデータファイルではありません\nBlockPoint is_string\n");
-        return;
-    }
-
-    // "name"を文字列として取得
-    std::string name = deserialized["name"].get<std::string>();
-    // 正しいレベルデータファイルかチェック
-    if (name.compare("scene") != 0)
-    {
-        Log("正しいレベルデータファイルではありません\nBlockPoint compare\n");
-        return;
-    }
-
-    // レベルデータ格納用インスタンスを生成
-    LevelData levelData;
-
-    // "name"を文字列として取得
-    levelData.name = deserialized["name"].get<std::string>();
-    if (levelData.name != "scene")
-    {
-        Log("シーンではない");
-        return;
-    }
-
-    // "object"の全オブジェクトを走査
-    for (nlohmann::json& object : deserialized["objects"])
-    {
-        if (!object.contains("type"))
-        {
-            Log("objectにtypeが存在しません\n");
+    try {
+        const auto document = nlohmann::ordered_json::parse(file);
+        if (document.at("name") != "scene" || !document.at("objects").is_array()) {
+            Log("ステージJSONの形式が違います: " + path);
             return;
         }
-
-        // 種別をMESHかCAMERAのみ通るようにする
-        if (object["type"].get<std::string>() == "MESH" || object["type"].get<std::string>() == "CAMERA")
-        {
-            if (!object.contains("file_name"))
-            {
-                Log("objectにfile_nameが存在しません\n");
-                return;
-            }
-            // 1個分の要素の準備
-            JsonData& jsonData = levelData.datas[object["file_name"].get<std::string>()];
-
-            jsonData.type = object["type"].get<std::string>(); // "type"
-            jsonData.name = object["name"].get<std::string>(); // "name"
-
-            // transformのパラメータ読み込み
-            nlohmann::json& transform = object["transform"];
-            // 平行移動 "translation"
-            jsonData.transform.position.x = (float)transform["translation"][0];
-            jsonData.transform.position.y = (float)transform["translation"][2];
-            jsonData.transform.position.z = (float)transform["translation"][1];
-            if (object["type"].get<std::string>() == "MESH")
-            {
-                // 回転角 "rotation"
-                jsonData.transform.rotate.x = -Math::SwapRadian((float)transform["rotation"][0]);
-                jsonData.transform.rotate.y = -Math::SwapRadian((float)transform["rotation"][2]);
-                jsonData.transform.rotate.z = -Math::SwapRadian((float)transform["rotation"][1]);
-            }
-            else if (object["type"].get<std::string>() == "CAMERA")
-            {
-                // 回転角 "rotation"
-                jsonData.transform.rotate.x = Math::SwapRadian(90.0f) - Math::SwapRadian((float)transform["rotation"][0]);
-                jsonData.transform.rotate.y = -Math::SwapRadian((float)transform["rotation"][2]);
-                jsonData.transform.rotate.z = -Math::SwapRadian((float)transform["rotation"][1]);
-            }
-            // 拡大縮小 "scaling"
-            jsonData.transform.scale.x = (float)transform["scaling"][0];
-            jsonData.transform.scale.y = (float)transform["scaling"][2];
-            jsonData.transform.scale.z = (float)transform["scaling"][1];
-            
-            nlohmann::json moveObject = object["moveObject"];
-
-            nlohmann::json& translate = moveObject["velocity_translation"];
-            nlohmann::json& rotate = moveObject["velocity_rotation"];
-            nlohmann::json& scale = moveObject["velocity_scale"];
-            nlohmann::json& runtime = moveObject["runtime"];
-            if (moveObject["move"].get<std::string>() == "true")
-            {
-                jsonData.moveObject.move = true;
-
-                jsonData.moveObject.velocity.position.x = (float)translate[0];
-                jsonData.moveObject.velocity.position.y = (float)translate[1];
-                jsonData.moveObject.velocity.position.z = (float)translate[2];
-
-                jsonData.moveObject.velocity.rotate.x = Math::SwapRadian((float)rotate[0]);
-                jsonData.moveObject.velocity.rotate.y = Math::SwapRadian((float)rotate[1]);
-                jsonData.moveObject.velocity.rotate.z = Math::SwapRadian((float)rotate[2]);
-
-                jsonData.moveObject.velocity.scale.x = (float)scale[0];
-                jsonData.moveObject.velocity.scale.y = (float)scale[1];
-                jsonData.moveObject.velocity.scale.z = (float)scale[2];
-
-                jsonData.moveObject.runTime = (float)runtime;
-
-                if (moveObject["loop"].get<std::string>() == "true")
-                {
-                    jsonData.moveObject.loop = true;
-                } 
-                else 
-                { 
-                    jsonData.moveObject.loop = false; 
-                }
-                if (moveObject["reverse"].get<std::string>() == "true")
-                {
-                    jsonData.moveObject.reverse = true;
-                }
-                else
-                {
-                    jsonData.moveObject.reverse = false;
-                }
-
-                if (moveObject["enable_spawner"].get<std::string>() == "true")
-                {
-                    jsonData.moveObject.spawner = true;
-                    nlohmann::json spawner = moveObject["spawner"];
-                    nlohmann::json& spawnTime = spawner["spawn_time"];
-                    if (spawner["type"].get<std::string>() == "constant")
-                    {
-                        jsonData.moveObject.spawnerTime = { (float)spawnTime, -1.0f };
-                    }
-                    else if (spawner["type"].get<std::string>() == "random")
-                    {
-                        jsonData.moveObject.spawnerTime = { (float)spawnTime[0], (float)spawnTime[1] };
-                    }
-                }
-
-            }
-            else
-            {
-                jsonData.moveObject.move = false;
-            }
-            // "file_name"
-            if (object.contains("file_name"))
-            {
-                jsonData.file_name = object["file_name"].get<std::string>();
-            }
-
-            if (object.contains("children"))
-            {
-                for (nlohmann::json& children : object["children"])
-                {
-                    // transformのパラメータ読み込み
-                    nlohmann::json& childTransform = children["transform"];
-                    // 平行移動 "translation"
-                    Transform transformchild;
-                    JsonData data;
-                    transformchild.position.x = (float)childTransform["translation"][0];
-                    transformchild.position.y = (float)childTransform["translation"][1];
-                    transformchild.position.z = (float)childTransform["translation"][2];
-                    // 回転角 "rotation"
-                    transformchild.rotate.x = -(float)childTransform["rotation"][0];
-                    transformchild.rotate.y = -(float)childTransform["rotation"][1];
-                    transformchild.rotate.z = -(float)childTransform["rotation"][2];
-                    // 拡大縮小 "scaling"
-                    transformchild.scale.x = (float)childTransform["scaling"][0];
-                    transformchild.scale.y = (float)childTransform["scaling"][1];
-                    transformchild.scale.z = (float)childTransform["scaling"][2];
-
-                    data.transform = transformchild;
-                    if (children["file_name"] == NULL)
-                    {
-                        Log("file_nameがNULLです\nfile_nameが記入されているか確認してください");
-                        continue;
-                    }
-                    data.file_name = children["file_name"].get<std::string>();
-                    data.name = children["name"].get<std::string>();
-                    data.type = children["type"].get<std::string>();
-
-                }
-            }
+        LevelData level;
+        level.name = "scene";
+        for (const auto& object : document.at("objects")) {
+            const auto type = object.value("type", "");
+            if (type != "MESH" && type != "CAMERA") continue;
+            level.datas.push_back(ReadObject(object));
         }
+        levelDatas[jsonName] = std::move(level);
+    } catch (const nlohmann::json::exception& e) {
+        Log(path + ": " + e.what());
     }
-    if (overwrite)
-    {
-        levelDatas[jsonName].datas.clear();
-        levelDatas[jsonName].name = "NULL";
-    }
-    levelDatas[jsonName] = levelData;
 }
 
 const std::vector<JsonData> JsonLoader::GetJsonData(const std::string& jsonName, const std::string file_name) {
     std::vector<JsonData> result;
-    for (const auto& data : levelDatas[jsonName].datas)
-    {
-        if (data.second.file_name.find(file_name) == !std::string::npos)
-        {
-            result.push_back(data.second);
-        }
+    const auto level = levelDatas.find(jsonName);
+    if (level == levelDatas.end()) return result;
+    for (const auto& data : level->second.datas) {
+        if (data.file_name.starts_with(file_name)) result.push_back(data);
     }
     return result;
 }

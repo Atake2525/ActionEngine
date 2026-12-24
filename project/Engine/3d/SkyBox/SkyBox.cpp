@@ -10,6 +10,7 @@
 
 #ifndef NDEBUG
 #include "ImGuiManager.h"
+#include "DebugUI.h"
 #endif // !NDEBUG
 
 
@@ -322,27 +323,17 @@ void SkyBox::Update(Light& light) {
 	transformationMatrix->World = worldMatrix;
 
 #ifndef NDEBUG
-	ImGui::Begin("Sun Settings");
-
-	// Power
-	ImGui::SliderFloat("Power", &sunData->power, 0.0f, 1.0f);
-
-	// Direction
-	ImGui::Text("Sun Direction");
-	ImGui::DragFloat3("Direction", &sunData->sunDirection.x, 0.01f);
-	// 正規化したい場合
-	if (ImGui::Button("Normalize Direction"))
-	{
-		sunData->sunDirection = Math::Normalize(sunData->sunDirection);
-	}
-
-	// Top Color
-	ImGui::ColorEdit3("Top Color", &sunData->topColor.x);
-
-	// Bottom Color
-	ImGui::ColorEdit3("Bottom Color", &sunData->bottomColor.x);
-
-	ImGui::End();
+    if (DebugUI::Panel panel{ DebugUI::Sky }) {
+        ImGui::SeparatorText("太陽");
+        ImGui::SliderFloat("強さ", &sunData->power, 0.0f, 1.0f);
+        ImGui::DragFloat3("方向", &sunData->sunDirection.x, 0.01f);
+        if (ImGui::Button("方向を正規化")) {
+            sunData->sunDirection = Math::Normalize(sunData->sunDirection);
+        }
+        ImGui::SeparatorText("空の色");
+        ImGui::ColorEdit3("上部", &sunData->topColor.x);
+        ImGui::ColorEdit3("下部", &sunData->bottomColor.x);
+    }
 #endif // !NDEBUG
 
 

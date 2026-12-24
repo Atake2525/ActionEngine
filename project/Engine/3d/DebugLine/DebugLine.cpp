@@ -3,6 +3,7 @@
 #include "DebugLineBase.h"
 #include "MathUtility.h"
 #include "ImGuiManager.h"
+#include "DebugUI.h"
 #include "Camera.h"
 #include <algorithm>
 #include <cmath>
@@ -128,64 +129,64 @@ void DebugLine::AddCapsule(float height, float radius, const Math::Vector4& colo
 
 void DebugLine::Update() {
 #ifndef NDEBUG
-    ImGui::Begin("Debug Collision Visualizer");
+    if (DebugUI::Panel panel{ DebugUI::Collision }) {
 
-    // --- Transform設定 ---
-    if (ImGui::CollapsingHeader("Transform", ImGuiTreeNodeFlags_DefaultOpen)) {
-        ImGui::DragFloat3("Position", &transform.position.x, 0.1f);
-        ImGui::DragFloat3("Rotation", &transform.rotate.x, 0.01f);
-        ImGui::DragFloat3("Scale", &transform.scale.x, 0.01f);
+        // --- Transform設定 ---
+        if (ImGui::CollapsingHeader("座標変換", ImGuiTreeNodeFlags_DefaultOpen)) {
+            ImGui::DragFloat3("位置", &transform.position.x, 0.1f);
+            ImGui::DragFloat3("回転 (rad)", &transform.rotate.x, 0.01f);
+            ImGui::DragFloat3("拡大率", &transform.scale.x, 0.01f);
+        }
+
+        // --- プリミティブ追加 ---
+        static float color[4] = { 1.0f, 1.0f, 0.0f, 1.0f }; // デフォルトは黄色
+        ImGui::ColorEdit4("表示色", color);
+        Math::Vector4 col = { color[0], color[1], color[2], color[3] };
+
+        if (ImGui::CollapsingHeader("形状を追加", ImGuiTreeNodeFlags_DefaultOpen)) {
+
+            // AABB
+            static float boxSize[3] = { 2.0f, 2.0f, 2.0f };
+            ImGui::DragFloat3("箱のサイズ", boxSize, 0.1f);
+            if (ImGui::Button("AABBを追加")) {
+                AddBox({ boxSize[0], boxSize[1], boxSize[2] }, col);
+            }
+
+            ImGui::Separator();
+
+            // OBB (rotationを使う)
+            if (ImGui::Button("OBBを追加")) {
+                AddOBB({ boxSize[0], boxSize[1], boxSize[2] }, col);
+            }
+
+            ImGui::Separator();
+
+            // Sphere
+            static float sphereRadius = 1.0f;
+            ImGui::DragFloat("球の半径", &sphereRadius, 0.1f);
+            if (ImGui::Button("球を追加")) {
+                AddSphere(sphereRadius, col);
+            }
+
+            ImGui::Separator();
+
+            // Capsule
+            static float capsuleHeight = 3.0f;
+            static float capsuleRadius = 0.5f;
+            ImGui::DragFloat("高さ", &capsuleHeight, 0.1f);
+            ImGui::DragFloat("半径", &capsuleRadius, 0.1f);
+            if (ImGui::Button("カプセルを追加")) {
+                AddCapsule(capsuleHeight, capsuleRadius, col);
+            }
+        }
+
+        // --- クリア ---
+        if (ImGui::Button("全形状を消去")) {
+            baseVertices.clear();
+        }
+
+        ImGui::Text("頂点数  %d", (int)baseVertices.size());
     }
-
-    // --- プリミティブ追加 ---
-    static float color[4] = { 1.0f, 1.0f, 0.0f, 1.0f }; // デフォルトは黄色
-    ImGui::ColorEdit4("Primitive Color", color);
-    Math::Vector4 col = { color[0], color[1], color[2], color[3] };
-
-    if (ImGui::CollapsingHeader("Add Primitives", ImGuiTreeNodeFlags_DefaultOpen)) {
-
-        // AABB
-        static float boxSize[3] = { 2.0f, 2.0f, 2.0f };
-        ImGui::DragFloat3("Box Size", boxSize, 0.1f);
-        if (ImGui::Button("Add AABB")) {
-            AddBox({ boxSize[0], boxSize[1], boxSize[2] }, col);
-        }
-
-        ImGui::Separator();
-
-        // OBB (rotationを使う)
-        if (ImGui::Button("Add OBB (uses rotation)")) {
-            AddOBB({ boxSize[0], boxSize[1], boxSize[2] }, col);
-        }
-
-        ImGui::Separator();
-
-        // Sphere
-        static float sphereRadius = 1.0f;
-        ImGui::DragFloat("Sphere Radius", &sphereRadius, 0.1f);
-        if (ImGui::Button("Add Sphere")) {
-            AddSphere(sphereRadius, col);
-        }
-
-        ImGui::Separator();
-
-        // Capsule
-        static float capsuleHeight = 3.0f;
-        static float capsuleRadius = 0.5f;
-        ImGui::DragFloat("Capsule Height", &capsuleHeight, 0.1f);
-        ImGui::DragFloat("Capsule Radius", &capsuleRadius, 0.1f);
-        if (ImGui::Button("Add Capsule")) {
-            AddCapsule(capsuleHeight, capsuleRadius, col);
-        }
-    }
-
-    // --- クリア ---
-    if (ImGui::Button("Clear All Shapes")) {
-        baseVertices.clear();
-    }
-
-    ImGui::Text("Vertices: %d", (int)baseVertices.size());
-    ImGui::End();
 #endif // !NDEBUG
 
     // --- Transform適用 ---

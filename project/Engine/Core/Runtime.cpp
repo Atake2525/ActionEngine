@@ -16,33 +16,8 @@ void Runtime::Update() {
     m_context.engine.platform.input.Update();
 
 #ifndef NDEBUG
-    m_context.engine.graphics.imgui.Update();
-    m_context.engine.platform.time.DrawImGui();
+    m_context.engine.graphics.imgui.Update(m_context.engine.platform.time);
     m_context.engine.graphics.offScreen.Update();
-    ImGui::Begin("Performance");
-    float timeScale = m_context.engine.platform.time.GetTimeScale();
-    ImGui::DragFloat("TimeScale", &timeScale, 0.01f, 0.0f, 10.0f);
-    m_context.engine.platform.time.SetTimeScale(timeScale);
-    float framePerSecond = 1.0f / m_context.engine.platform.time.GetDeltaTime();
-    ImGui::Text("FPS: %.1f", framePerSecond);
-    ImGui::End();
-
-    float fps = 1.0f / m_context.engine.platform.time.GetDeltaTime();
-    ImGui::Begin("performance");
-    if (fps > 50)
-    {
-        ImGui::TextColored(ImVec4(0, 1, 0, 1), "FPS: %.1f", fps);
-    }
-    else if (fps > 30)
-    {
-        ImGui::TextColored(ImVec4(1, 1, 0, 1), "FPS: %.1f", fps);
-    }
-    else
-    {
-        ImGui::TextColored(ImVec4(1, 0, 0, 1), "FPS: %.1f", fps);
-    }
-    ImGui::End();
-
 #endif // !NDEBUG
 
     m_context.world.light.Update();
@@ -58,7 +33,9 @@ void Runtime::Update() {
 
 void Runtime::Draw() {
 
+#ifndef NDEBUG
     ImGui::Render();
+#endif
 
     m_context.engine.graphics.dx.BeginOffScreenRendering(m_context.engine.graphics.offScreen.GetRenderTextureResource(), m_context.engine.graphics.offScreen.GetRenderTargetDescriptorHandle());
 

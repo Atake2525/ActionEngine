@@ -5,6 +5,9 @@
 #include "Goal.h"
 
 #include "Grass.h"
+#ifndef NDEBUG
+#include "StageEditor.h"
+#endif
 
 #pragma once
 class TutorialStage : public BaseStage
@@ -24,6 +27,10 @@ public:
     /// 更新処理
     /// </summary>
     void Update() override;
+#ifndef NDEBUG
+    bool UpdateEditor(bool cursorShown) override;
+    bool IsEditing() const override { return m_editor.IsActive(); }
+#endif
     /// <summary>
     /// 3Dオブジェクトの描画処理
     /// </summary>
@@ -49,6 +56,13 @@ private:
     std::unique_ptr<Object3d> m_pCollisionObject;
     std::unique_ptr<MoveObject> m_pMoveObject;
     std::unique_ptr<Goal> m_pGoal;
-    std::unique_ptr<Grass> m_grass;
+    std::vector<std::unique_ptr<Grass>> m_grass;
+    void LoadPlacement();
+    static constexpr const char* kStagePath = "Resources/Json/Stage/Tutorial3.json";
+#ifndef NDEBUG
+    ActionEngine::Editor::StageEditor m_editor;
+    Model* m_stageModel = nullptr;
+    float m_scanRadius = 0.0f;
+#endif
 };
 

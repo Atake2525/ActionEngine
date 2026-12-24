@@ -2,6 +2,7 @@
 #include "Logger.h"
 #include "GameTime.h"
 #include "ImGuiManager.h"
+#include "DebugUI.h"
 #include "StageCount.h"
 #include "CollisionManager.h"
 #include "ModelManager.h"
@@ -38,6 +39,7 @@ void MoveObject::Initialize(std::string jsonName) {
 	m_randomEngine = random;
 	m_num = 0;
 	m_gameTimer = 0.0f;
+    m_start = false;
 	m_moveObjects.clear();
 	string str;
 	vector<JsonData> json;
@@ -126,21 +128,17 @@ void MoveObject::Update() {
     // -----------------------------
     // デバッグ用 ImGui ウィンドウ
     // -----------------------------
-    ImGui::Begin("Trap");
-    ImGui::TextColored({ 1.0f, 1.0f, 1.0f, 1.0f }, "経過時間 %.1f", m_gameTimer);
-
-    // JSON 再読み込みボタン
-    if (ImGui::Button("Json再読み込み"))
-    {
-        // 既存コリジョン削除
-        for (int i = 0; i < m_moveObjects.size(); i++)
-        {
-            m_pContext->world.collision.DeleteCollision(m_moveObjects[i].object.get());
+    if (DebugUI::Panel panel{ DebugUI::Traps }) {
+        ImGui::SeparatorText("ステージ");
+        ImGui::Text("経過時間  %.1f 秒", m_gameTimer);
+        ImGui::Text("トラップ数  %zu", m_moveObjects.size());
+        if (ImGui::Button("JSONを再読み込み")) {
+            for (const auto& trap : m_moveObjects) {
+                m_pContext->world.collision.DeleteCollision(trap.object.get());
+            }
+            Initialize(m_jsonName);
         }
-        // JSON 再ロード
-        Initialize(m_jsonName);
     }
-    ImGui::End();
 #endif
 
     // -----------------------------
@@ -207,6 +205,12 @@ void MoveObject::Update() {
         }
 
         // -----------------------------------------
+        // 静止物は初期位置を維持し、ゼロ秒での補間を避ける。
+        if (!m_moveObjects[i].trapData.move || m_moveObjects[i].trapData.runTime <= 0.0f) {
+            m_moveObjects[i].object->Update();
+            continue;
+        }
+
         // トラップの Transform を補間して更新
         // -----------------------------------------
         Transform newTransform = m_moveObjects[i].object->GetTransform();
