@@ -124,7 +124,7 @@
     <Filter Include="Engine\LoadManager\ModelManager">
       <UniqueIdentifier>{9e3157fd-4135-541b-0ba7-0507a062afc4}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Engine\LoadManager\ParticleManager">
+    <Filter Include="Engine\Particle">
       <UniqueIdentifier>{5bc9c1b8-f777-5d80-fed6-9aa78a462a08}</UniqueIdentifier>
     </Filter>
     <Filter Include="Engine\LoadManager\TextureManager">
@@ -216,8 +216,17 @@
     <ClCompile Include="Engine\Core\BaseEngine\OffScreenRendering.cpp">
       <Filter>Engine\Core\BaseEngine</Filter>
     </ClCompile>
-    <ClCompile Include="Engine\LoadManager\ParticleManager\ParticleManager.cpp">
-      <Filter>Engine\LoadManager\ParticleManager</Filter>
+    <ClCompile Include="Engine\Particle\ParticleSystem.cpp">
+      <Filter>Engine\Particle</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Particle\ParticleEmitter.cpp">
+      <Filter>Engine\Particle</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Particle\ParticleRenderer.cpp">
+      <Filter>Engine\Particle</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Particle\ParticleManager.cpp">
+      <Filter>Engine\Particle</Filter>
     </ClCompile>
     <ClCompile Include="Engine\Audio\Audio.cpp">
       <Filter>Engine\Audio</Filter>
@@ -465,8 +474,23 @@
     <ClInclude Include="Engine\JsonLoader\JsonLoader.h">
       <Filter>Engine\JsonLoader</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\LoadManager\ParticleManager\ParticleManager.h">
-      <Filter>Engine\LoadManager\ParticleManager</Filter>
+    <ClInclude Include="Engine\Particle\Particle.h">
+      <Filter>Engine\Particle</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Particle\ParticleSettings.h">
+      <Filter>Engine\Particle</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Particle\ParticleSystem.h">
+      <Filter>Engine\Particle</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Particle\ParticleEmitter.h">
+      <Filter>Engine\Particle</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Particle\ParticleRenderer.h">
+      <Filter>Engine\Particle</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Particle\ParticleManager.h">
+      <Filter>Engine\Particle</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Math\Geometry\AABB.h">
       <Filter>Engine\Math</Filter>
@@ -726,6 +750,7 @@
     <ClInclude Include="Engine\Math\Vector\VectorMath.h" />
     <ClInclude Include="Engine\Math\Scalar\ScalarMath.h" />
     <ClInclude Include="Application\Grass.h" />
+    <ClInclude Include="Application\ParticlePresets.h" />
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="Resources\shaders\DebugLine\DebugLine.PS.hlsl">

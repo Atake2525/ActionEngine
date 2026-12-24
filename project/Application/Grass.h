@@ -3,7 +3,7 @@
 #include "Object3d.h"
 #include <memory>
 
-class AppContext;
+struct AppContext;
 class Player;
 
 class Grass

@@ -29,6 +29,8 @@ void SceneManager::Update() {
             m_scene->Finalize();
         }
 
+        m_pContext->world.particles.ResetScene();
+
         // シーン切り替え
         m_scene = move(m_nextScene);
         m_nextScene = nullptr;

@@ -201,6 +201,7 @@ void TitleScene::Draw() {
         context.engine.graphics.object3DBase.ShaderDraw();
 
         m_renderList.DrawObject3d();
+        context.world.particles.Draw();
 
         context.engine.graphics.render2DBase.ShaderDraw();
 
@@ -212,6 +213,7 @@ void TitleScene::Draw() {
         context.engine.graphics.object3DBase.ShaderDraw();
 
         m_renderList.DrawObject3d();
+        context.world.particles.Draw();
 
         context.engine.graphics.render2DBase.ShaderDraw();
 

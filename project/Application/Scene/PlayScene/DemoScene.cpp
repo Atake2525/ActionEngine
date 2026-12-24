@@ -1,4 +1,5 @@
 #include "DemoScene.h"
+#include "ParticlePresets.h"
 #include "externals/imgui/imgui.h"
 #include "externals/imgui/imgui_impl_dx12.h"
 #include "externals/imgui/imgui_impl_win32.h"
@@ -26,6 +27,12 @@ void DemoScene::Initialize() {
 	context.engine.graphics.object3DBase.SetDefaultCamera(camera.get());
 
 	context.world.particles.SetCamera(camera.get());
+
+	// 連続発生の例。更新はParticleManagerが行う。
+	auto& smoke = context.world.particles.CreateSystem("Smoke", ParticlePresets::Smoke());
+	auto& emitter = smoke.GetEmitter("Demo");
+	emitter.spawn.position = { 0, 0.5f, 0 };
+	emitter.Start(0.08f);
 }
 
 void DemoScene::Update() {

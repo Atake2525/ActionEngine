@@ -355,7 +355,7 @@ void Player::ApplyStateTransitionPlan(const PlayerStateTransitionPlan& plan)
     }
 }
 
-void Player::UpdateWallContact()
+AABB Player::GetWallContactAABB() const
 {
     // 水平面だけを少し広げ、押し出し後に接している壁も取得する。
     // 判定は現在位置を使い、前フレームの移動量や視線・落下方向には依存しない。
@@ -364,9 +364,13 @@ void Player::UpdateWallContact()
     contactAABB.min.z -= m_wallContactDistance;
     contactAABB.max.x += m_wallContactDistance;
     contactAABB.max.z += m_wallContactDistance;
+    return contactAABB;
+}
 
+void Player::UpdateWallContact()
+{
     const std::vector<AABB> collisions =
-        m_pContext->world.collision.GetCollisionObjectAABBsForAABB(contactAABB);
+        m_pContext->world.collision.GetCollisionObjectAABBsForAABB(GetWallContactAABB());
     m_wallJumpNormal = PlayerMovementCalculator::CalculateWallContactNormal(
         m_playerAABB, collisions, m_wallContactDistance);
 }
