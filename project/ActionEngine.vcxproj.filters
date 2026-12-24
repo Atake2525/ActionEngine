@@ -216,7 +216,7 @@
     <ClCompile Include="Engine\Core\BaseEngine\OffScreenRendering.cpp">
       <Filter>Engine\Core\BaseEngine</Filter>
     </ClCompile>
-    <ClCompile Include="Engine\LoadManager\ParticleManager\ParticleManager.cpp">
+    <ClCompile Include="Engine\Particle\ParticleManager.cpp">
       <Filter>Engine\LoadManager\ParticleManager</Filter>
     </ClCompile>
     <ClCompile Include="Engine\Audio\Audio.cpp">
@@ -464,7 +464,7 @@
     <ClInclude Include="Engine\JsonLoader\JsonLoader.h">
       <Filter>Engine\JsonLoader</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\LoadManager\ParticleManager\ParticleManager.h">
+    <ClInclude Include="Engine\Particle\ParticleManager.h">
       <Filter>Engine\LoadManager\ParticleManager</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Math\Geometry\AABB.h">
