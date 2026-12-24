@@ -384,10 +384,10 @@
     <ClCompile Include="Application\Player\CrouchState.cpp">
       <Filter>Application\Player\State</Filter>
     </ClCompile>
-    <ClCompile Include="Application\Player\ClimbingState.cpp">
+    <ClCompile Include="Application\Player\SlideState.cpp">
       <Filter>Application\Player\State</Filter>
     </ClCompile>
-    <ClCompile Include="Application\Player\WallRunState.cpp">
+    <ClCompile Include="Application\Player\ClimbingState.cpp">
       <Filter>Application\Player\State</Filter>
     </ClCompile>
     <ClCompile Include="Application\Player\WallJumpState.cpp">
@@ -414,6 +414,7 @@
     <ClCompile Include="Engine\Math\Quaternion\QuaternionMath.cpp" />
     <ClCompile Include="Engine\Math\Vector\VectorMath.cpp" />
     <ClCompile Include="Engine\Math\Scalar\ScalarMath.cpp" />
+    <ClCompile Include="Application\Grass.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Application\Setting\KeyboardConfig.h">
@@ -689,10 +690,10 @@
     <ClInclude Include="Application\Player\CrouchState.h">
       <Filter>Application\Player\State</Filter>
     </ClInclude>
-    <ClInclude Include="Application\Player\ClimbingState.h">
+    <ClInclude Include="Application\Player\SlideState.h">
       <Filter>Application\Player\State</Filter>
     </ClInclude>
-    <ClInclude Include="Application\Player\WallRunState.h">
+    <ClInclude Include="Application\Player\ClimbingState.h">
       <Filter>Application\Player\State</Filter>
     </ClInclude>
     <ClInclude Include="Application\Player\WallJumpState.h">
@@ -724,6 +725,7 @@
     <ClInclude Include="Engine\Math\Quaternion\QuaternionMath.h" />
     <ClInclude Include="Engine\Math\Vector\VectorMath.h" />
     <ClInclude Include="Engine\Math\Scalar\ScalarMath.h" />
+    <ClInclude Include="Application\Grass.h" />
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="Resources\shaders\DebugLine\DebugLine.PS.hlsl">

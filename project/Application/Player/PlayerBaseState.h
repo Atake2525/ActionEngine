@@ -7,10 +7,10 @@ enum class PlayerStateId {
     Run,
     Crouch,
     Jump,
-    WallRun,
     WallJump,
     Climbing,
-    AirControl
+    AirControl,
+    Slide
 };
 
 class PlayerBaseState {

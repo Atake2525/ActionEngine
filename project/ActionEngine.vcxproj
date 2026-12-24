@@ -120,6 +120,7 @@ xcopy "$(SolutionDir)Resources" "$(TargetDir)Resources\" /E /I /Y /D</Command>
     <ClCompile Include="Application\Setting\ControllerConfig.cpp" />
     <ClCompile Include="Application\Setting\AudioConfig.cpp" />
     <ClCompile Include="Application\Player\CrouchState.cpp" />
+    <ClCompile Include="Application\Player\SlideState.cpp" />
     <ClCompile Include="Application\Player\ClimbingState.cpp" />
     <ClCompile Include="Engine\2d\UI\UIElement.cpp" />
     <ClCompile Include="Engine\3d\DebugLine\DebugLine.cpp" />
@@ -183,7 +184,6 @@ xcopy "$(SolutionDir)Resources" "$(TargetDir)Resources\" /E /I /Y /D</Command>
     <ClCompile Include="Application\Player\PlayerBaseState.cpp" />
     <ClCompile Include="Application\Player\JumpState.cpp" />
     <ClCompile Include="Application\Player\RunState.cpp" />
-    <ClCompile Include="Application\Player\WallRunState.cpp" />
     <ClCompile Include="Application\Player\WallJumpState.cpp" />
     <ClCompile Include="Engine\Core\Runtime.cpp" />
     <ClCompile Include="Engine\LoadManager\ModelLoader.cpp" />
@@ -193,6 +193,7 @@ xcopy "$(SolutionDir)Resources" "$(TargetDir)Resources\" /E /I /Y /D</Command>
     <ClCompile Include="Engine\Math\Quaternion\QuaternionMath.cpp" />
     <ClCompile Include="Engine\Math\Vector\VectorMath.cpp" />
     <ClCompile Include="Engine\Math\Scalar\ScalarMath.cpp" />
+    <ClCompile Include="Application\Grass.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Application\Player\AirControlState.h" />
@@ -209,6 +210,7 @@ xcopy "$(SolutionDir)Resources" "$(TargetDir)Resources\" /E /I /Y /D</Command>
     <ClInclude Include="Application\Setting\SettingUtility.h" />
     <ClInclude Include="Application\Setting\AudioConfig.h" />
     <ClInclude Include="Application\Player\CrouchState.h" />
+    <ClInclude Include="Application\Player\SlideState.h" />
     <ClInclude Include="Application\Player\ClimbingState.h" />
     <ClInclude Include="Engine\3d\Model\Model\ModelLoader.h" />
     <ClInclude Include="Engine\Core\BaseEngine\ShaderSourceLoader.h" />
@@ -297,7 +299,6 @@ xcopy "$(SolutionDir)Resources" "$(TargetDir)Resources\" /E /I /Y /D</Command>
     <ClInclude Include="Application\Player\PlayerBaseState.h" />
     <ClInclude Include="Application\Player\JumpState.h" />
     <ClInclude Include="Application\Player\RunState.h" />
-    <ClInclude Include="Application\Player\WallRunState.h" />
     <ClInclude Include="Application\Player\WallJumpState.h" />
     <ClInclude Include="Engine\Core\Runtime.h" />
     <ClInclude Include="Engine\3d\Camera\OrbitCameraController.h" />
@@ -306,6 +307,7 @@ xcopy "$(SolutionDir)Resources" "$(TargetDir)Resources\" /E /I /Y /D</Command>
     <ClInclude Include="Engine\Math\Quaternion\QuaternionMath.h" />
     <ClInclude Include="Engine\Math\Vector\VectorMath.h" />
     <ClInclude Include="Engine\Math\Scalar\ScalarMath.h" />
+    <ClInclude Include="Application\Grass.h" />
   </ItemGroup>
   <ItemGroup>
     <Library Include="externals\assimp\lib\Release\assimp-vc143-mtd.lib">

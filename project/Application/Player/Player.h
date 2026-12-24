@@ -14,6 +14,7 @@ struct PlayerCommand {
     Math::Vector2 move = Math::Vector2::Zero;
     Math::Vector3 eye = Math::Vector3::Zero;
     bool crouch = false;
+    bool crouchPressed = false;
     bool jump = false;
 };
 
@@ -78,6 +79,8 @@ public:
 
     const OrbitCameraController::OrbitCameraParam& GetOrbitCameraParam() const { return m_orbitCameraParam; }
 
+    const PlayerStateId& GetPlayerStateId() const { return m_pCurrentState->GetStateId(); }
+
 private: // プレイヤーステート管理
     /// <summary>
     /// 状態の更新
@@ -95,11 +98,9 @@ private: // プレイヤーステート管理
     void ApplyStateTransitionPlan(const PlayerStateTransitionPlan& plan);
 
     /// <summary>
-    /// ウォールランができるかを確認する
+    /// 現在接している壁の外向き法線を更新する
     /// </summary>
-    const bool CheckWallRunStart();
-
-    const bool CheckWallRunEnd();
+    void UpdateWallContact();
 
     /// <summary>
     /// しゃがみ状態を解除できるかどうかを確認する(ステート)
@@ -133,16 +134,6 @@ private: // プレイヤーステート管理
     void HorizontalMove(float speed, float accelerationTime);
 
     /// <summary>
-    /// ウォールランの開始処理
-    /// </summary>
-    void WallRunStart();
-
-    /// <summary>
-    /// ウォールラン処理
-    /// </summary>
-    void WallRun();
-
-    /// <summary>
     /// クライミング(よじ登り)処理
     /// </summary>
     void Climbing();
@@ -161,6 +152,16 @@ private: // プレイヤーステート管理
     /// ウォールジャンプ開始処理
     /// </summary>
     void WallJumpStart();
+
+    /// <summary>
+    /// スライディングの開始処理
+    /// </summary>
+    void StartSliding();
+
+    /// <summary>
+    /// スライディング処理
+    /// </summary>
+    void Sliding();
 
     /// <summary>
     /// 衝突判定の適用
@@ -189,8 +190,6 @@ private: // プレイヤーステート管理
 
     void UpdateCameraFov();
     
-    void UpdateWallRunCameraTilt();
-
     void UpdateHeadBob();
 
     void UpdateCrouchCamera();
@@ -241,7 +240,7 @@ private:
     friend class RunState;
     friend class JumpState;
     friend class CrouchState;
-    friend class WallRunState;
+    friend class SlideState;
     friend class ClimbingState;
     friend class WallJumpState;
     friend class AirControlState;
@@ -263,24 +262,12 @@ private:
     Math::Vector3 m_gravity = { 0.0f, -60.0f, 0.0f };     // 加速度(ワールド単位/秒^2)
 
     //================
-    // ウォールラン関連
+    // 壁ジャンプ関連
     //================
-    bool m_isWallRunning = false;
-    Math::Vector3 m_wallRunDirection = Math::Vector3::Zero;
-    Math::Vector3 m_wallPenetration = Math::Vector3::Zero;
-    bool m_completeGetRotateInfo = false;
-    float m_wallRunRotateAfter = 0.0f;
-    float m_wallRunRotateAngle = Math::SwapRadian(15.0f);
-    float m_wallRunTimer = 0.0f;
-    float m_wallRunTime = 0.14f;
-
-    bool m_isDecelVelY = false;
-    float m_wallRunFallThreshold = -12.0f; // 落下速度を減衰し始める閾値(ワールド単位/秒)
-    float m_velYBefore = 0.0f;
-    float m_wallRunFallTimer = 0.0f;
-    float m_wallRunFallTime = 0.0f;
-    const float m_maxwallRunFallTime = 1.0f;
-
+    Math::Vector3 m_wallJumpNormal = Math::Vector3::Zero;
+    const float m_wallContactDistance = 0.02f;
+    float m_wallJumpControlTimer = 0.0f;
+    const float m_wallJumpControlTime = 0.12f;
 
     //================
     // しゃがみ関連
@@ -289,6 +276,15 @@ private:
     float m_cameraHeight = 1.5f;
     float m_crouchHeight = 0.0f;
     float m_crouchHeightOffset = -0.8f;
+
+    //================
+    // スライディング関連
+    //================
+    float m_slideTimer = 0.0f;
+    float m_slideStartSpeed = 20.0f;
+    float m_slideEndSpeed = 2.0f;
+    float m_slideDeceleration = 25.0f;
+    float m_slideMaxTime = 5.0f;
 
     //================
     // よじ登り関連
@@ -313,7 +309,7 @@ private:
     const float m_crouchAccelerationTime = 0.05f;
     const float m_airSpeed = 20.0f;
     const float m_airAccelerationTime = 0.2f;
-    const float m_wallJumpHorizontalSpeed = 42.0f;
+    const float m_wallJumpHorizontalSpeed = 22.0f;
 
     float m_playerSpeed = 0.0f; // 現在の水平速度(ワールド単位/秒)
     float m_jumpHeight = 3.0f; // 最終的なジャンプ高さ
